@@ -3,13 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<link rel="icon" type="image/png" href="./app-icon.JPG" />
+<link rel="icon" type="image/jpeg" href="./app-icon.JPG" />
 <link rel="apple-touch-icon" sizes="180x180" href="./app-icon.JPG" />
 <meta name="apple-mobile-web-app-title" content="旅遊街機" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.1</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.1.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --sky: #88C6F2;
@@ -37,7 +40,7 @@
     margin: 0;
     padding: 0;
     min-height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
     color: var(--ink);
     background-color: var(--sky);
     background-image: radial-gradient(var(--sky-dot) 2.2px, transparent 2.2px);
@@ -45,15 +48,17 @@
   }
 
   .pixel-font {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    letter-spacing: 0.03em;
+    font-family: 'Silkscreen', 'Noto Sans TC', monospace;
+    letter-spacing: 0.04em;
   }
 
+  /* Top App Bar */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(136, 198, 242, 0.96);
+    background: rgba(136, 198, 242, 0.94);
+    backdrop-filter: blur(8px);
     border-bottom: var(--border-w) solid var(--ink);
     padding: 10px 12px;
   }
@@ -89,20 +94,24 @@
     font-size: 15px;
   }
 
-  .brand-titles { min-width: 0; }
+  .brand-titles {
+    min-width: 0;
+  }
+
   .brand-titles h1 {
     margin: 0;
     font-size: 13px;
-    line-height: 1.15;
+    line-height: 1.1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
   .brand-titles span {
     display: block;
     font-size: 11px;
     font-weight: 700;
-    opacity: 0.88;
+    opacity: 0.85;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -114,6 +123,7 @@
     flex-shrink: 0;
   }
 
+  /* Arcade Buttons & Cards */
   .arcade-btn {
     appearance: none;
     border: var(--border-w) solid var(--ink);
@@ -123,13 +133,13 @@
     font-family: inherit;
     font-weight: 800;
     font-size: 12px;
-    padding: 6px 10px;
+    padding: 6px 11px;
     box-shadow: 2px 3px 0 var(--ink);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
     transition: transform 0.08s ease, box-shadow 0.08s ease;
     white-space: nowrap;
   }
@@ -144,13 +154,13 @@
   .arcade-btn.mint { background: var(--mint); }
   .arcade-btn.lilac { background: var(--lilac); }
   .arcade-btn.blue { background: var(--blue-pill); }
-  .arcade-btn.sm { padding: 5px 8px; font-size: 11px; }
+  .arcade-btn.sm { padding: 5px 9px; font-size: 11px; }
   .arcade-btn.block { width: 100%; border-radius: 14px; padding: 11px 14px; font-size: 14px; }
 
   .container {
     max-width: 560px;
     margin: 0 auto;
-    padding: 14px 14px 112px;
+    padding: 14px 14px 104px;
   }
 
   .window-card {
@@ -199,8 +209,11 @@
     display: inline-block;
   }
 
-  .window-body { padding: 14px; }
+  .window-body {
+    padding: 14px;
+  }
 
+  /* Hero Banner */
   .hero-banner {
     background: var(--cream);
     border: var(--border-w) solid var(--ink);
@@ -219,14 +232,21 @@
 
   .hero-title {
     margin: 0;
-    font-size: 22px;
-    line-height: 1.2;
+    font-size: 24px;
+    line-height: 1.15;
     color: var(--ink);
     text-shadow: 2px 2px 0 #FFFFFF;
   }
 
-  .hero-title .accent { color: #2563EB; }
-  .hero-sub { margin: 8px 0 0; font-size: 13px; font-weight: 800; }
+  .hero-title .accent {
+    color: #2563EB;
+  }
+
+  .hero-sub {
+    margin: 8px 0 0;
+    font-size: 13px;
+    font-weight: 800;
+  }
 
   .countdown-grid {
     display: grid;
@@ -244,8 +264,18 @@
     text-align: center;
   }
 
-  .count-box .num { font-size: 20px; font-weight: 900; line-height: 1.1; }
-  .count-box .lbl { font-size: 10px; font-weight: 800; margin-top: 3px; opacity: 0.8; }
+  .count-box .num {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .count-box .lbl {
+    font-size: 10px;
+    font-weight: 800;
+    margin-top: 3px;
+    opacity: 0.8;
+  }
 
   .pill-row {
     display: flex;
@@ -265,6 +295,7 @@
     box-shadow: 0 2px 0 var(--ink);
   }
 
+  /* Progress Bar */
   .progress-track {
     width: 100%;
     height: 16px;
@@ -280,6 +311,7 @@
     transition: width 0.25s ease;
   }
 
+  /* Level Tabs */
   .level-tabs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
@@ -304,9 +336,18 @@
     transform: translateY(-2px);
   }
 
-  .level-tab .lv { font-size: 11px; display: block; }
-  .level-tab .dt { font-size: 11px; display: block; margin-top: 2px; }
+  .level-tab .lv {
+    font-size: 11px;
+    display: block;
+  }
 
+  .level-tab .dt {
+    font-size: 11px;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Polaroid Banner */
   .polaroid-card {
     background: var(--white);
     border: var(--border-w) solid var(--ink);
@@ -322,7 +363,7 @@
     border-radius: 12px;
     overflow: hidden;
     background: linear-gradient(135deg, #1E3A8A, #0EA5E9, #F472B6);
-    min-height: 120px;
+    min-height: 124px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -337,7 +378,11 @@
     background: linear-gradient(to top, rgba(24,24,27,0.82), rgba(24,24,27,0.12));
   }
 
-  .polaroid-content { position: relative; z-index: 2; }
+  .polaroid-content {
+    position: relative;
+    z-index: 2;
+  }
+
   .polaroid-meta {
     display: flex;
     justify-content: space-between;
@@ -346,6 +391,7 @@
     gap: 8px;
   }
 
+  /* Quest Item Card */
   .quest-card {
     background: var(--white);
     border: var(--border-w) solid var(--ink);
@@ -355,7 +401,9 @@
     margin-bottom: 12px;
   }
 
-  .quest-card.done { background: #F0FDF4; }
+  .quest-card.done {
+    background: #F0FDF4;
+  }
 
   .quest-top {
     display: flex;
@@ -378,7 +426,9 @@
     cursor: pointer;
   }
 
-  .check-box.checked { background: var(--mint); }
+  .check-box.checked {
+    background: var(--mint);
+  }
 
   .tag-pill {
     display: inline-block;
@@ -396,9 +446,23 @@
   .tag-pill.mint { background: var(--mint); }
   .tag-pill.blue { background: var(--blue-pill); }
 
-  .quest-title { margin: 2px 0 4px; font-size: 16px; font-weight: 900; }
-  .quest-card.done .quest-title { text-decoration: line-through; opacity: 0.7; }
-  .quest-note { margin: 0; font-size: 12px; color: #374151; line-height: 1.45; }
+  .quest-title {
+    margin: 2px 0 4px;
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  .quest-card.done .quest-title {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  .quest-note {
+    margin: 0;
+    font-size: 12px;
+    color: #374151;
+    line-height: 1.45;
+  }
 
   .nav-btn-grid {
     display: flex;
@@ -416,6 +480,7 @@
     border-top: 2px dashed #D1D5DB;
   }
 
+  /* Chip Filters */
   .chip-group {
     display: flex;
     flex-wrap: wrap;
@@ -434,8 +499,12 @@
     cursor: pointer;
   }
 
-  .chip.active { background: var(--ink); color: var(--white); }
+  .chip.active {
+    background: var(--ink);
+    color: var(--white);
+  }
 
+  /* Coin Bank */
   .stat-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -453,11 +522,21 @@
 
   .stat-box.pink { background: #FCE7F3; }
   .stat-box.mint { background: #DCFCE7; }
+
   .stat-box .k { font-size: 11px; font-weight: 800; opacity: 0.75; }
   .stat-box .v { font-size: 15px; font-weight: 900; margin-top: 4px; word-break: break-all; }
 
-  .field { margin-bottom: 10px; }
-  .field label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+  /* Forms */
+  .field {
+    margin-bottom: 10px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
 
   .input, select, textarea {
     width: 100%;
@@ -471,8 +550,13 @@
     color: var(--ink);
   }
 
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
 
+  /* Bottom Navigation */
   .bottom-nav {
     position: fixed;
     left: 0;
@@ -534,25 +618,19 @@
   .nav-circle.c-coin { background: var(--amber); }
   .nav-circle.c-ready { background: var(--lilac); }
 
-  .nav-en { font-size: 9px; font-weight: 900; line-height: 1; }
-  .nav-zh { font-size: 11px; font-weight: 900; line-height: 1.1; }
-
-  .version-footer {
-    text-align: center;
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--ink);
-    opacity: 0.78;
-    margin-top: 18px;
-    padding: 6px 10px;
-    background: rgba(255, 255, 255, 0.7);
-    border: 2px solid var(--ink);
-    border-radius: 999px;
-    display: inline-block;
+  .nav-en {
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1;
   }
 
-  .footer-wrap { text-align: center; margin-top: 8px; }
+  .nav-zh {
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
 
+  /* Modal */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -564,7 +642,9 @@
     padding: 12px;
   }
 
-  .modal-backdrop.open { display: flex; }
+  .modal-backdrop.open {
+    display: flex;
+  }
 
   .modal-box {
     width: 100%;
@@ -578,6 +658,7 @@
     padding: 14px;
   }
 
+  /* Toast */
   .toast {
     position: fixed;
     top: 66px;
@@ -597,7 +678,10 @@
     white-space: nowrap;
   }
 
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 
   .callout-box {
     background: #EFF6FF;
@@ -628,25 +712,18 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.1 · 載入中</span>
+        <span id="topTripSub">v3.0.1.1 · 旅行遊戲儀表板</span>
       </div>
     </div>
     <div class="top-actions">
       <button class="arcade-btn cream sm" onclick="toggleMode()">預設/空白</button>
       <button class="arcade-btn mint sm" onclick="openSettingsModal()">⚙ 設定</button>
-      <button class="arcade-btn lilac sm" onclick="openBackupModal()">💾 Synology</button>
+      <button class="arcade-btn lilac sm" onclick="openBackupModal()">💾 Synology同步</button>
     </div>
   </div>
 </header>
 
-<main class="container" id="appMain">
-  <div class="window-card">
-    <div class="window-body" style="text-align:center;padding:24px 14px;">
-      <div style="font-weight:900;font-size:15px;">旅遊街機 v3.0.1 啟動中...</div>
-      <div style="font-size:12px;margin-top:6px;opacity:0.75;">若持續停在此畫面，請點選右上角「⚙ 設定」或「預設/空白」初始化。</div>
-    </div>
-  </div>
-</main>
+<main class="container" id="appMain"></main>
 
 <nav class="bottom-nav">
   <div class="bottom-dock">
@@ -685,25 +762,10 @@
 <div class="toast" id="toastEl">MISSION CLEAR!</div>
 
 <script>
-const APP_VERSION = 'v3.0.1';
-const BUILD_STAMP = '2026-12-13';
-const STORAGE_KEY = 'travel_arcade_v3_state';
+const STORAGE_KEY = 'travel_arcade_v2_state';
 const WEEKDAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
-const DEFAULT_ICON_URI = "./app-icon.JPG";
 
-const safeStorage = {
-  _mem: {},
-  get(key) {
-    try { return window.localStorage.getItem(key); }
-    catch (e) { return Object.prototype.hasOwnProperty.call(this._mem, key) ? this._mem[key] : null; }
-  },
-  set(key, val) {
-    this._mem[key] = val;
-    try { window.localStorage.setItem(key, val); }
-    catch (e) {}
-  }
-};
-
+// 內建熱門目的地對照表（自動切換時區、時差、幣別、參考匯率與緯經度天氣）
 const DESTINATION_PRESETS = [
   {
     keywords: ['釜山', 'busan', '韓國', 'korea', '首爾', 'seoul', '濟州', 'jeju', '大邱'],
@@ -714,7 +776,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'KRW',
     currencySymbol: '₩',
     currencyName: '韓元',
-    defaultRate: 43.5,
+    defaultRate: 43.5, // 1 TWD = 43.5 KRW
     lat: 35.1796,
     lon: 129.0756
   },
@@ -727,7 +789,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'JPY',
     currencySymbol: '¥',
     currencyName: '日圓',
-    defaultRate: 4.65,
+    defaultRate: 4.65, // 1 TWD = 4.65 JPY
     lat: 35.6762,
     lon: 139.6503
   },
@@ -740,7 +802,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'CHF',
     currencySymbol: 'CHF ',
     currencyName: '瑞士法郎',
-    defaultRate: 0.0275,
+    defaultRate: 0.0275, // 1 TWD = 0.0275 CHF (約 1 CHF = 36.3 TWD)
     lat: 47.3769,
     lon: 8.5417
   },
@@ -753,7 +815,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'EUR',
     currencySymbol: '€',
     currencyName: '歐元',
-    defaultRate: 0.029,
+    defaultRate: 0.029, // 1 TWD = 0.029 EUR (約 1 EUR = 34.5 TWD)
     lat: 48.1351,
     lon: 11.5820
   },
@@ -766,7 +828,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'THB',
     currencySymbol: '฿',
     currencyName: '泰銖',
-    defaultRate: 1.06,
+    defaultRate: 1.06, // 1 TWD = 1.06 THB
     lat: 13.7563,
     lon: 100.5018
   },
@@ -826,10 +888,11 @@ const DESTINATION_PRESETS = [
 
 function matchDestinationPreset(destText) {
   if (!destText) return null;
-  const lower = String(destText).toLowerCase();
-  for (let i = 0; i < DESTINATION_PRESETS.length; i++) {
-    const preset = DESTINATION_PRESETS[i];
-    if (preset.keywords.some(function(k) { return lower.includes(k); })) return preset;
+  const lower = destText.toLowerCase();
+  for (const preset of DESTINATION_PRESETS) {
+    if (preset.keywords.some(k => lower.includes(k))) {
+      return preset;
+    }
   }
   return null;
 }
@@ -838,27 +901,31 @@ function calcDaysBetween(startStr, endStr) {
   if (!startStr || !endStr) return 1;
   const s = new Date(startStr + 'T00:00:00');
   const e = new Date(endStr + 'T00:00:00');
-  if (isNaN(s.getTime()) || isNaN(e.getTime())) return 1;
-  const diff = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
+  if (isNaN(s) || isNaN(e)) return 1;
+  const diff = Math.round((e - s) / 86400000) + 1;
   return diff >= 1 ? Math.min(diff, 30) : 1;
 }
 
 function formatDayShort(startStr, dayOffset) {
-  if (!startStr) return 'Day ' + (dayOffset + 1);
+  if (!startStr) return `Day ${dayOffset + 1}`;
   const d = new Date(startStr + 'T00:00:00');
-  if (isNaN(d.getTime())) return 'Day ' + (dayOffset + 1);
+  if (isNaN(d)) return `Day ${dayOffset + 1}`;
   d.setDate(d.getDate() + dayOffset);
-  return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + ' (' + WEEKDAYS_ZH[d.getDay()] + ')';
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const wd = WEEKDAYS_ZH[d.getDay()];
+  return `${mm}/${dd} (${wd})`;
 }
 
 function formatRangeHeader(startStr, endStr, destination) {
-  if (!startStr) return destination || '未設定目的地';
+  if (!startStr) return `${destination || '未設定目的地'}`;
   const s = new Date(startStr + 'T00:00:00');
   const e = endStr ? new Date(endStr + 'T00:00:00') : s;
-  if (isNaN(s.getTime())) return destination || '';
-  const sText = s.getFullYear() + '/' + String(s.getMonth() + 1).padStart(2, '0') + '/' + String(s.getDate()).padStart(2, '0') + ' (' + WEEKDAYS_ZH[s.getDay()] + ')';
-  const eText = String(e.getMonth() + 1).padStart(2, '0') + '/' + String(e.getDate()).padStart(2, '0') + ' (' + WEEKDAYS_ZH[e.getDay()] + ')';
-  return sText + ' － ' + eText + ' · ' + calcDaysBetween(startStr, endStr) + '天 · ' + (destination || '');
+  if (isNaN(s)) return `${destination || ''}`;
+  const sText = `${s.getFullYear()}/${String(s.getMonth() + 1).padStart(2, '0')}/${String(s.getDate()).padStart(2, '0')} (${WEEKDAYS_ZH[s.getDay()]})`;
+  const eText = `${String(e.getMonth() + 1).padStart(2, '0')}/${String(e.getDate()).padStart(2, '0')} (${WEEKDAYS_ZH[e.getDay()]})`;
+  const days = calcDaysBetween(startStr, endStr);
+  return `${sText} － ${eText} · ${days}天 · ${destination || ''}`;
 }
 
 function getDemoState() {
@@ -871,8 +938,6 @@ function getDemoState() {
     lastSyncNote: '',
     trip: {
       arcadeTitle: 'BUSAN TRAVEL ARCADE',
-      homeName: '旅遊街機',
-      customIcon: '',
       destination: '韓國釜山',
       startDate: '2027-01-13',
       endDate: '2027-01-17',
@@ -884,7 +949,7 @@ function getDemoState() {
       exchangeRate: 43.5,
       lat: 35.1796,
       lon: 129.0756,
-      companions: ['我', '旅伴'],
+      companions: ['Belinda', '旅伴'],
       flightInfo: 'BR194 台北 TPE 07:45 → 釜山 PUS 11:00 (1/13)\nBR193 釜山 PUS 11:15 → 台北 TPE 12:45 (1/17)\n長榮航空經濟艙 · 2 人 · 各 23kg 托運 + 7kg 手提',
       stayInfo: 'Airbnb 已訂，確認信待收到後填入名稱與地址',
       alerts: [
@@ -947,7 +1012,7 @@ function getDemoState() {
       { id: 'b3', cat: '必買伴手禮', name: '海雲台焦糖奶油餅乾', localName: '해운대 샌드', note: '買兩盒回台灣分送' }
     ],
     expenses: [
-      { id: 'e1', dayIndex: 0, title: '機場巴士＋儲值 T-money', amount: 30000, type: 'shared', payer: '我', note: '兩人交通卡儲值' },
+      { id: 'e1', dayIndex: 0, title: '機場巴士＋儲值 T-money', amount: 30000, type: 'shared', payer: 'Belinda', note: '兩人交通卡儲值' },
       { id: 'e2', dayIndex: 0, title: '海景咖啡廳下午茶', amount: 22000, type: 'shared', payer: '旅伴', note: '兩杯拿鐵＋蛋糕' }
     ],
     readyList: [
@@ -965,9 +1030,9 @@ function getBlankState() {
   const today = new Date();
   const s = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14);
   const e = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 18);
-  const fmt = function(d) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  };
+  const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const startStr = fmt(s);
+  const endStr = fmt(e);
   return {
     mode: 'blank',
     activeTab: 'start',
@@ -977,11 +1042,9 @@ function getBlankState() {
     lastSyncNote: '',
     trip: {
       arcadeTitle: 'MY TRAVEL ARCADE',
-      homeName: '旅遊街機',
-      customIcon: '',
       destination: '日本東京',
-      startDate: fmt(s),
-      endDate: fmt(e),
+      startDate: startStr,
+      endDate: endStr,
       timezone: 'Asia/Tokyo',
       utcOffset: 9,
       currencyCode: 'JPY',
@@ -991,7 +1054,7 @@ function getBlankState() {
       lat: 35.6762,
       lon: 139.6503,
       companions: ['我', '旅伴'],
-      flightInfo: '尚未填寫航班資訊（點「編輯」修改）',
+      flightInfo: '尚未填寫航班資訊（點右上角編輯）',
       stayInfo: '尚未填寫住宿資訊',
       alerts: [],
       budgetLocal: 100000
@@ -1002,13 +1065,11 @@ function getBlankState() {
       ootdAdvice: '依當地早晚溫差準備好穿脫的外套與好走的鞋子。',
       ootdTags: ['薄長袖', '防風外套', '好走球鞋']
     },
-    days: Array.from({ length: 5 }, function(_, idx) {
-      return {
-        title: 'STAGE 0' + (idx + 1),
-        subtitle: '點擊「＋新增行程景點」規劃今天關卡',
-        items: []
-      };
-    }),
+    days: Array.from({ length: 5 }, (_, idx) => ({
+      title: `STAGE 0${idx + 1}`,
+      subtitle: '點擊「＋新增行程」規劃今天關卡',
+      items: []
+    })),
     bagItems: [],
     expenses: [],
     readyList: [
@@ -1019,9 +1080,11 @@ function getBlankState() {
   };
 }
 
+let state = loadState();
+
 function loadState() {
   try {
-    const raw = safeStorage.get(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return getDemoState();
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.trip || !Array.isArray(parsed.days)) return getDemoState();
@@ -1031,20 +1094,24 @@ function loadState() {
   }
 }
 
-let state = loadState();
-function saveState() { safeStorage.set(STORAGE_KEY, JSON.stringify(state)); }
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error(e);
+  }
+}
 
 function showToast(msg) {
   const el = document.getElementById('toastEl');
-  if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2200);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
 function esc(str) {
-  return String(str == null ? '' : str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -1053,94 +1120,116 @@ function esc(str) {
 
 function formatMoney(val) {
   const num = Number(val) || 0;
-  return (state.trip.currencySymbol || '') + num.toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+  return `${state.trip.currencySymbol}${num.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}`;
 }
 
 function toTwd(localVal) {
   const rate = Number(state.trip.exchangeRate) || 1;
-  return rate <= 0 ? 0 : Math.round((Number(localVal) || 0) / rate);
+  if (rate <= 0) return 0;
+  return Math.round((Number(localVal) || 0) / rate);
 }
 
 function switchTab(tab) {
   state.activeTab = tab;
   saveState();
-  applyAppIconAndTitle(state.trip && state.trip.homeName, state.trip && state.trip.customIcon);
   renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function toggleMode() {
   const nextIsBlank = state.mode === 'demo';
-  if (!confirm(nextIsBlank
-    ? '要切換成「空白自訂旅程」嗎？目前畫面資料會被重置（建議先點「Synology」匯出備份）。'
-    : '要載入「釜山 5 天示範行程」嗎？目前畫面資料會被覆蓋。')) return;
+  const ok = confirm(nextIsBlank
+    ? '要切換成「空白自訂旅程」嗎？目前畫面資料會被重置（建議先點「Synology同步」匯出備份）。'
+    : '要載入「釜山 5 天示範行程」嗎？目前畫面資料會被覆蓋。');
+  if (!ok) return;
   state = nextIsBlank ? getBlankState() : getDemoState();
   saveState();
-  applyAppIconAndTitle(state.trip && state.trip.homeName, state.trip && state.trip.customIcon);
   renderAll();
   showToast(nextIsBlank ? '已切換為空白旅程！' : '已載入釜山示範關卡！');
 }
 
+// 計算當地時間與與台灣（UTC+8）的時差字串
 function getLocalClockInfo() {
   const now = new Date();
   const tz = state.trip.timezone || 'Asia/Seoul';
   let localTimeStr = '';
   try {
-    localTimeStr = new Intl.DateTimeFormat('zh-TW', { timeZone: tz, hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now);
+    localTimeStr = new Intl.DateTimeFormat('zh-TW', {
+      timeZone: tz,
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    }).format(now);
   } catch (e) {
     localTimeStr = now.toTimeString().slice(0, 8);
   }
+
+  // 計算與台灣 UTC+8 的即時小時差（自動支援夏令時間）
   let diffText = '';
   try {
     const twParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now);
     const locParts = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now);
-    const toDate = function(parts) {
+    const toDate = parts => {
       const m = {};
-      parts.forEach(function(p) { m[p.type] = p.value; });
-      return new Date(m.year + '-' + m.month + '-' + m.day + 'T' + (m.hour === '24' ? '00' : m.hour) + ':' + m.minute + ':00Z');
+      parts.forEach(p => m[p.type] = p.value);
+      return new Date(`${m.year}-${m.month}-${m.day}T${m.hour === '24' ? '00' : m.hour}:${m.minute}:00Z`);
     };
-    const diffHours = Math.round((toDate(locParts).getTime() - toDate(twParts).getTime()) / 3600000);
-    diffText = diffHours === 0 ? '與台灣無時差' : (diffHours > 0 ? '比台灣快 ' + diffHours + ' 小時' : '比台灣慢 ' + Math.abs(diffHours) + ' 小時');
+    const diffHours = Math.round((toDate(locParts) - toDate(twParts)) / 3600000);
+    if (diffHours === 0) diffText = '與台灣無時差';
+    else if (diffHours > 0) diffText = `比台灣快 ${diffHours} 小時`;
+    else diffText = `比台灣慢 ${Math.abs(diffHours)} 小時`;
   } catch (e) {
     const fallbackDiff = (Number(state.trip.utcOffset) || 8) - 8;
-    diffText = fallbackDiff === 0 ? '與台灣無時差' : (fallbackDiff > 0 ? '比台灣快 ' + fallbackDiff + ' 小時' : '比台灣慢 ' + Math.abs(fallbackDiff) + ' 小時');
+    diffText = fallbackDiff === 0 ? '與台灣無時差' : (fallbackDiff > 0 ? `比台灣快 ${fallbackDiff} 小時` : `比台灣慢 ${Math.abs(fallbackDiff)} 小時`);
   }
-  return { localTimeStr: localTimeStr, diffText: diffText };
+
+  return { localTimeStr, diffText };
 }
 
 function getCountdownParts() {
   const startStr = state.trip.startDate;
   if (!startStr) return { d: '00', h: '00', m: '00', s: '00', label: '請設定出發日期' };
   const target = new Date(startStr + 'T00:00:00');
-  const diff = target.getTime() - Date.now();
-  if (isNaN(target.getTime())) return { d: '00', h: '00', m: '00', s: '00', label: '日期格式錯誤' };
-  if (diff <= 0) return { d: '00', h: '00', m: '00', s: '00', label: '🎮 冒險進行中 / 已出發！' };
+  const now = new Date();
+  const diff = target - now;
+  if (isNaN(target)) return { d: '00', h: '00', m: '00', s: '00', label: '日期格式錯誤' };
+  if (diff <= 0) {
+    return { d: '00', h: '00', m: '00', s: '00', label: '🎮 冒險進行中 / 已出發！' };
+  }
   const totalSec = Math.floor(diff / 1000);
-  return {
-    d: String(Math.floor(totalSec / 86400)).padStart(2, '0'),
-    h: String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0'),
-    m: String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0'),
-    s: String(totalSec % 60).padStart(2, '0'),
-    label: '距離出發還有'
-  };
+  const d = String(Math.floor(totalSec / 86400)).padStart(2, '0');
+  const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return { d, h, m, s, label: '距離出發還有' };
 }
 
 async function fetchLiveWeather() {
   const lat = Number(state.trip.lat);
   const lon = Number(state.trip.lon);
-  if (!lat || !lon) { showToast('請先在設定輸入旅遊地點'); return; }
+  if (!lat || !lon) {
+    showToast('請先在設定輸入旅遊地點');
+    return;
+  }
   showToast('正在抓取當地即時氣象...');
   try {
-    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1');
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+    const res = await fetch(url);
     const data = await res.json();
-    const t = Math.round(data.current.temperature_2m);
-    const appT = Math.round(data.current.apparent_temperature);
-    const minT = Math.round(data.daily.temperature_2m_min[0]);
-    const maxT = Math.round(data.daily.temperature_2m_max[0]);
-    const code = data.current.weather_code;
+    const cur = data.current;
+    const daily = data.daily;
+    const t = Math.round(cur.temperature_2m);
+    const appT = Math.round(cur.apparent_temperature);
+    const minT = Math.round(daily.temperature_2m_min[0]);
+    const maxT = Math.round(daily.temperature_2m_max[0]);
+    const code = cur.weather_code;
     const skyDesc = code === 0 ? '晴朗' : (code <= 3 ? '多雲時晴' : (code >= 71 ? '降雪' : (code >= 51 ? '有雨' : '陰天')));
-    state.weather.tempText = state.trip.destination + ' ' + skyDesc + ' ' + t + '°C · 體感 ' + appT + '°C · 今日 ' + minT + '~' + maxT + '°C';
-    state.weather.updatedAt = 'Open-Meteo 即時更新於 ' + new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+
+    state.weather.tempText = `${state.trip.destination} ${skyDesc} ${t}°C · 體感 ${appT}°C · 今日 ${minT}~${maxT}°C`;
+    const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+    state.weather.updatedAt = `Open-Meteo 即時更新於 ${nowStr}`;
+
     if (appT <= 5) {
       state.weather.ootdAdvice = '氣溫極冷，務必穿著發熱衣與防風厚羽絨外套，留意保暖配件。';
       state.weather.ootdTags = ['發熱衣', '厚毛衣', '防風羽絨', '圍巾手套'];
@@ -1154,6 +1243,7 @@ async function fetchLiveWeather() {
       state.weather.ootdAdvice = '天氣炎熱，穿著透氣排汗衣物並注意防曬與補充水分。';
       state.weather.ootdTags = ['透氣短袖', '防曬遮陽帽', '太陽眼鏡'];
     }
+
     saveState();
     renderAll();
     showToast('天氣與穿搭建議已更新！');
@@ -1171,435 +1261,702 @@ async function fetchLiveExchangeRate() {
     showToast('幣別為台幣，匯率已設為 1');
     return;
   }
-  showToast('正在查詢 1 TWD → ' + code + ' 匯率...');
+  showToast(`正在查詢 1 TWD → ${code} 匯率...`);
   try {
     const res = await fetch('https://open.er-api.com/v6/latest/TWD');
     const data = await res.json();
     if (data && data.rates && data.rates[code]) {
-      state.trip.exchangeRate = Number(data.rates[code].toFixed(4));
+      const rate = Number(data.rates[code].toFixed(4));
+      state.trip.exchangeRate = rate;
       saveState();
       renderAll();
-      showToast('已更新匯率：1 台幣 ≈ ' + state.trip.exchangeRate + ' ' + code);
+      showToast(`已更新匯率：1 台幣 ≈ ${rate} ${code}`);
     } else {
-      showToast('找不到 ' + code + ' 匯率，請手動填寫');
+      showToast(`找不到 ${code} 匯率，請手動填寫`);
     }
   } catch (e) {
     showToast('匯率查詢失敗，請手動輸入');
   }
 }
 
-function renderVersionFooter() {
-  return '<div class="footer-wrap"><div class="version-footer pixel-font">' + APP_VERSION + ' · ' + BUILD_STAMP + ' · ' + esc(state.mode === 'demo' ? 'DEMO' : 'CUSTOM') + '</div></div>';
-}
-
-function applyAppIconAndTitle(homeName, customIcon) {
-  const titleText = homeName || (state.trip && state.trip.homeName) || '旅遊街機';
-  const iconHref = customIcon || (state.trip && state.trip.customIcon) || DEFAULT_ICON_URI;
-  let titleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-  if (!titleMeta) {
-    titleMeta = document.createElement('meta');
-    titleMeta.name = 'apple-mobile-web-app-title';
-    document.head.appendChild(titleMeta);
-  }
-  titleMeta.content = titleText;
-  ['apple-touch-icon', 'icon'].forEach(function(relVal) {
-    let link = document.querySelector('link[rel="' + relVal + '"]');
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = relVal;
-      document.head.appendChild(link);
-    }
-    link.href = iconHref;
-  });
-}
-
 function renderAll() {
-  try {
-    const titleEl = document.getElementById('topArcadeTitle');
-    const subEl = document.getElementById('topTripSub');
-    if (titleEl) titleEl.textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
-    if (subEl) subEl.textContent = APP_VERSION + ' · ' + (state.trip.destination || '未設定') + ' · ' + state.days.length + '天';
+  document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
+  const totalDays = state.days.length;
+  document.getElementById('topTripSub').textContent = `${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
-    document.querySelectorAll('.nav-item').forEach(function(btn) {
-      btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
-    });
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+  });
 
-    const main = document.getElementById('appMain');
-    if (!main) return;
-    let html = '';
-    if (state.activeTab === 'start') html = renderStartTab();
-    else if (state.activeTab === 'level') html = renderLevelTab();
-    else if (state.activeTab === 'bag') html = renderBagTab();
-    else if (state.activeTab === 'coin') html = renderCoinTab();
-    else if (state.activeTab === 'ready') html = renderReadyTab();
-    else html = renderStartTab();
-
-    main.innerHTML = html + renderVersionFooter();
-  } catch (err) {
-    const main = document.getElementById('appMain');
-    if (main) {
-      main.innerHTML = '<div class="window-card"><div class="window-body"><strong>畫面渲染發生例外（' + APP_VERSION + '）</strong><div style="margin-top:6px;font-size:12px;">' + esc(err && err.message ? err.message : String(err)) + '</div><button class="arcade-btn pink" style="margin-top:10px;" onclick="localStorage.clear();location.reload();">重置本機資料並重載</button></div></div>';
-    }
-  }
+  const main = document.getElementById('appMain');
+  if (state.activeTab === 'start') main.innerHTML = renderStartTab();
+  else if (state.activeTab === 'level') main.innerHTML = renderLevelTab();
+  else if (state.activeTab === 'bag') main.innerHTML = renderBagTab();
+  else if (state.activeTab === 'coin') main.innerHTML = renderCoinTab();
+  else if (state.activeTab === 'ready') main.innerHTML = renderReadyTab();
 }
 
 function renderStartTab() {
   const cd = getCountdownParts();
   const clk = getLocalClockInfo();
-  const allQuests = state.days.flatMap(function(d) { return d.items || []; });
-  const doneQuests = allQuests.filter(function(q) { return q.done; }).length;
+  const allQuests = state.days.flatMap(d => d.items);
+  const doneQuests = allQuests.filter(q => q.done).length;
   const pct = allQuests.length ? Math.round((doneQuests / allQuests.length) * 100) : 0;
-  const readyDone = state.readyList.filter(function(r) { return r.done; }).length;
-  const totalSpent = state.expenses.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+
+  const readyDone = state.readyList.filter(r => r.done).length;
+  const totalSpent = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const budget = Number(state.trip.budgetLocal) || 0;
   const remain = budget - totalSpent;
+
   const titleWords = (state.trip.arcadeTitle || 'TRAVEL ARCADE').split(' ');
   const firstWord = titleWords[0] || 'TRAVEL';
   const restWords = titleWords.slice(1).join(' ') || 'ARCADE';
 
-  const alertsHtml = state.trip.alerts.length === 0
-    ? '<div style="opacity:0.75;">目前沒有重要提醒，可點右上角「＋ 新增」加入訂票或集合時間提醒。</div>'
-    : state.trip.alerts.map(function(al, i) {
-        const jumpBtn = (typeof al.targetDay === 'number' && state.days[al.targetDay])
-          ? '<button class="arcade-btn blue sm" style="margin-top:5px;" onclick="jumpToDay(' + al.targetDay + ')">前往 LEVEL 0' + (al.targetDay + 1) + '</button>'
-          : '';
-        return '<div style="padding:8px 0;' + (i > 0 ? 'border-top:2px dashed #E5E7EB;' : '') + 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-          '<div><div style="font-weight:800;">🎫 ' + esc(al.text) + '</div>' + jumpBtn + '</div>' +
-          '<button class="arcade-btn sm" onclick="removeAlert(' + i + ')">✕</button></div>';
-      }).join('');
+  return `
+    <section class="hero-banner">
+      <div class="hero-top">
+        <h2 class="hero-title pixel-font">${esc(firstWord)} <span class="accent">${esc(restWords)}</span></h2>
+        <p class="hero-sub">${esc(formatRangeHeader(state.trip.startDate, state.trip.endDate, state.trip.destination))}</p>
 
-  return '' +
-    '<section class="hero-banner">' +
-      '<div class="hero-top">' +
-        '<h2 class="hero-title pixel-font">' + esc(firstWord) + ' <span class="accent">' + esc(restWords) + '</span></h2>' +
-        '<p class="hero-sub">' + esc(formatRangeHeader(state.trip.startDate, state.trip.endDate, state.trip.destination)) + '</p>' +
-        '<div style="margin-top:12px;font-size:12px;font-weight:900;">' + esc(cd.label) + '</div>' +
-        '<div class="countdown-grid">' +
-          '<div class="count-box"><div class="num pixel-font" id="cdDays">' + cd.d + '</div><div class="lbl">DAYS 天</div></div>' +
-          '<div class="count-box"><div class="num pixel-font" id="cdHours">' + cd.h + '</div><div class="lbl">HRS 時</div></div>' +
-          '<div class="count-box"><div class="num pixel-font" id="cdMins">' + cd.m + '</div><div class="lbl">MIN 分</div></div>' +
-          '<div class="count-box"><div class="num pixel-font" id="cdSecs">' + cd.s + '</div><div class="lbl">SEC 秒</div></div>' +
-        '</div>' +
-        '<div class="pill-row">' +
-          '<span class="info-pill" id="localClockPill">🕒 ' + esc(state.trip.destination) + '時間 ' + esc(clk.localTimeStr) + '（' + esc(clk.diffText) + '）</span>' +
-          '<span class="info-pill">💱 1 台幣 ≈ ' + esc(state.trip.exchangeRate) + ' ' + esc(state.trip.currencyCode) + '</span>' +
-        '</div>' +
-        '<div class="pill-row"><span class="info-pill">☀ ' + esc(state.weather.tempText) + '</span></div>' +
-        '<div style="margin-top:10px;"><button class="arcade-btn cream sm" onclick="fetchLiveWeather()">🔄 更新當地天氣</button></div>' +
-        '<div style="margin-top:6px;font-size:11px;opacity:0.75;font-weight:700;">' + esc(state.weather.updatedAt) + ' · 版本 ' + APP_VERSION + '</div>' +
-      '</div>' +
-    '</section>' +
-    '<section class="window-card">' +
-      '<div class="window-body">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-          '<span class="pixel-font" style="font-size:13px;font-weight:900;">⭐ QUEST PROGRESS</span>' +
-          '<span style="font-size:13px;font-weight:900;">已完成 ' + doneQuests + ' / ' + allQuests.length + ' 個景點（' + pct + '%）</span>' +
-        '</div>' +
-        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-        '<div style="margin-top:12px;"><button class="arcade-btn pink block" onclick="switchTab('level')">▶ PRESS START · 看 DAY 1 關卡</button></div>' +
-        '<div class="row-2" style="margin-top:8px;">' +
-          '<button class="arcade-btn lilac" onclick="switchTab('ready')">☑ 行前準備 ' + readyDone + '/' + state.readyList.length + '</button>' +
-          '<button class="arcade-btn cream" onclick="switchTab('coin')">🪙 剩餘 ' + (budget > 0 ? formatMoney(remain) : '未設預算') + '</button>' +
-        '</div>' +
-      '</div>' +
-    '</section>' +
-    '<section class="window-card">' +
-      '<div class="window-header">' +
-        '<div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">FLIGHT & STAY</span><span>航空 · 住宿</span></div>' +
-        '<button class="arcade-btn sm" onclick="openFlightStayModal()">✎ 編輯</button>' +
-      '</div>' +
-      '<div class="window-body" style="font-size:13px;line-height:1.6;">' +
-        '<div style="font-weight:900;margin-bottom:4px;">✈ 航班資訊</div>' +
-        '<div style="white-space:pre-line;margin-bottom:10px;">' + esc(state.trip.flightInfo) + '</div>' +
-        '<div style="font-weight:900;margin-bottom:4px;">🏨 住宿資訊</div>' +
-        '<div style="white-space:pre-line;">' + esc(state.trip.stayInfo) + '</div>' +
-      '</div>' +
-    '</section>' +
-    '<section class="window-card">' +
-      '<div class="window-header pink">' +
-        '<div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">IMPORTANT!</span><span>重要提醒</span></div>' +
-        '<button class="arcade-btn sm" onclick="openAlertModal()">＋ 新增</button>' +
-      '</div>' +
-      '<div class="window-body" style="font-size:13px;line-height:1.55;">' + alertsHtml + '</div>' +
-    '</section>';
+        <div style="margin-top:12px;font-size:12px;font-weight:900;">${esc(cd.label)}</div>
+        <div class="countdown-grid">
+          <div class="count-box"><div class="num pixel-font" id="cdDays">${cd.d}</div><div class="lbl">DAYS 天</div></div>
+          <div class="count-box"><div class="num pixel-font" id="cdHours">${cd.h}</div><div class="lbl">HRS 時</div></div>
+          <div class="count-box"><div class="num pixel-font" id="cdMins">${cd.m}</div><div class="lbl">MIN 分</div></div>
+          <div class="count-box"><div class="num pixel-font" id="cdSecs">${cd.s}</div><div class="lbl">SEC 秒</div></div>
+        </div>
+
+        <div class="pill-row">
+          <span class="info-pill" id="localClockPill">🕒 ${esc(state.trip.destination)}時間 ${esc(clk.localTimeStr)}（${esc(clk.diffText)}）</span>
+          <span class="info-pill">💱 1 台幣 ≈ ${esc(state.trip.exchangeRate)} ${esc(state.trip.currencyCode)}</span>
+        </div>
+        <div class="pill-row">
+          <span class="info-pill">☀ ${esc(state.weather.tempText)}</span>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="arcade-btn cream sm" onclick="fetchLiveWeather()">🔄 更新當地天氣</button>
+        </div>
+        <div style="margin-top:6px;font-size:11px;opacity:0.75;font-weight:700;">${esc(state.weather.updatedAt)}</div>
+      </div>
+    </section>
+
+    <section class="window-card">
+      <div class="window-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="pixel-font" style="font-size:13px;font-weight:900;">⭐ QUEST PROGRESS</span>
+          <span style="font-size:13px;font-weight:900;">已完成 ${doneQuests} / ${allQuests.length} 個景點（${pct}%）</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="arcade-btn pink block" onclick="switchTab('level')">▶ PRESS START · 看 DAY 1 關卡</button>
+        </div>
+        <div class="row-2" style="margin-top:8px;">
+          <button class="arcade-btn lilac" onclick="switchTab('ready')">☑ 行前準備 ${readyDone}/${state.readyList.length}</button>
+          <button class="arcade-btn cream" onclick="switchTab('coin')">🪙 剩餘 ${budget > 0 ? formatMoney(remain) : '未設預算'}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="window-card">
+      <div class="window-header">
+        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">FLIGHT & STAY</span><span>航空 · 住宿</span></div>
+        <button class="arcade-btn sm" onclick="openFlightStayModal()">✎ 編輯</button>
+      </div>
+      <div class="window-body" style="font-size:13px;line-height:1.6;">
+        <div style="font-weight:900;margin-bottom:4px;">✈ 航班資訊</div>
+        <div style="white-space:pre-line;margin-bottom:10px;">${esc(state.trip.flightInfo)}</div>
+        <div style="font-weight:900;margin-bottom:4px;">🏨 住宿資訊</div>
+        <div style="white-space:pre-line;">${esc(state.trip.stayInfo)}</div>
+      </div>
+    </section>
+
+    <section class="window-card">
+      <div class="window-header pink">
+        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">IMPORTANT!</span><span>重要提醒</span></div>
+        <button class="arcade-btn sm" onclick="openAlertModal()">＋ 新增</button>
+      </div>
+      <div class="window-body" style="font-size:13px;line-height:1.55;">
+        ${state.trip.alerts.length === 0
+          ? '<div style="opacity:0.75;">目前沒有重要提醒，可點右上角「＋ 新增」加入訂票或集合時間提醒。</div>'
+          : state.trip.alerts.map((al, i) => `
+            <div style="padding:8px 0;${i > 0 ? 'border-top:2px dashed #E5E7EB;' : ''}display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div style="font-weight:800;">🎫 ${esc(al.text)}</div>
+                ${typeof al.targetDay === 'number' && state.days[al.targetDay]
+                  ? `<button class="arcade-btn blue sm" style="margin-top:5px;" onclick="jumpToDay(${al.targetDay})">前往 LEVEL 0${al.targetDay + 1}</button>`
+                  : ''}
+              </div>
+              <button class="arcade-btn sm" onclick="removeAlert(${i})">✕</button>
+            </div>
+          `).join('')}
+      </div>
+    </section>
+  `;
 }
 
-function jumpToDay(idx) { state.activeDayIndex = Math.max(0, Math.min(idx, state.days.length - 1)); switchTab('level'); }
-function removeAlert(idx) { state.trip.alerts.splice(idx, 1); saveState(); renderAll(); }
+function jumpToDay(idx) {
+  state.activeDayIndex = Math.max(0, Math.min(idx, state.days.length - 1));
+  switchTab('level');
+}
+
+function removeAlert(idx) {
+  state.trip.alerts.splice(idx, 1);
+  saveState();
+  renderAll();
+}
 
 function renderLevelTab() {
   if (state.activeDayIndex >= state.days.length) state.activeDayIndex = 0;
   const dayIdx = state.activeDayIndex;
   const day = state.days[dayIdx];
-  const doneCount = day.items.filter(function(i) { return i.done; }).length;
-  const tabsHtml = state.days.map(function(d, i) {
-    return '<div class="level-tab ' + (i === dayIdx ? 'active' : '') + '" onclick="selectDay(' + i + ')">' +
-      '<span class="lv pixel-font">LV.0' + (i + 1) + '</span>' +
-      '<span class="dt">' + esc(formatDayShort(state.trip.startDate, i)) + '</span>' +
-    '</div>';
-  }).join('');
-  const itemsHtml = day.items.length === 0
-    ? '<div class="window-card"><div class="window-body" style="text-align:center;padding:24px 14px;">' +
-        '<div style="font-size:28px;margin-bottom:6px;">🕹</div>' +
-        '<div style="font-weight:900;margin-bottom:4px;">這一天還沒有安排任務關卡</div>' +
-        '<div style="font-size:12px;opacity:0.75;margin-bottom:12px;">點擊上方「＋ 新增行程景點」或從「背包」一鍵加入！</div>' +
-      '</div></div>'
-    : day.items.map(function(item, idx) { return renderQuestCard(dayIdx, idx, item); }).join('');
+  const doneCount = day.items.filter(i => i.done).length;
 
-  return '' +
-    '<div class="level-tabs">' + tabsHtml + '</div>' +
-    '<div class="polaroid-card">' +
-      '<div class="polaroid-frame">' +
-        '<div class="polaroid-content">' +
-          '<div class="pixel-font" style="font-size:11px;opacity:0.9;">LEVEL 0' + (dayIdx + 1) + ' · ' + esc(formatDayShort(state.trip.startDate, dayIdx)) + '</div>' +
-          '<div class="pixel-font" style="font-size:20px;font-weight:900;margin:3px 0;">' + esc(day.title) + '</div>' +
-          '<div style="font-size:13px;font-weight:800;">' + esc(day.subtitle) + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="polaroid-meta">' +
-        '<div><span class="tag-pill cream">' + doneCount + '/' + day.items.length + ' CLEAR</span><span class="tag-pill blue">' + esc(state.trip.destination) + '</span></div>' +
-        '<button class="arcade-btn sm" onclick="openEditDayHeaderModal(' + dayIdx + ')">✎ 關卡標題</button>' +
-      '</div>' +
-    '</div>' +
-    '<section class="window-card">' +
-      '<div class="window-header sky">' +
-        '<div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">WEATHER & OOTD</span><span>今日穿搭</span></div>' +
-        '<button class="arcade-btn sm" onclick="fetchLiveWeather()">🔄 更新</button>' +
-      '</div>' +
-      '<div class="window-body">' +
-        '<div style="font-size:14px;font-weight:900;margin-bottom:4px;">' + esc(state.weather.tempText) + '</div>' +
-        '<div style="font-size:12px;line-height:1.5;margin-bottom:8px;">' + esc(state.weather.ootdAdvice) + '</div>' +
-        '<div>' + state.weather.ootdTags.map(function(t) { return '<span class="tag-pill cream">👕 ' + esc(t) + '</span>'; }).join('') + '</div>' +
-      '</div>' +
-    '</section>' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;">' +
-      '<span class="pixel-font" style="font-size:13px;font-weight:900;">QUEST LIST (' + day.items.length + ')</span>' +
-      '<button class="arcade-btn pink" onclick="openQuestModal(' + dayIdx + ', -1)">＋ 新增行程景點</button>' +
-    '</div>' +
-    itemsHtml;
+  return `
+    <div class="level-tabs">
+      ${state.days.map((d, i) => `
+        <div class="level-tab ${i === dayIdx ? 'active' : ''}" onclick="selectDay(${i})">
+          <span class="lv pixel-font">LV.0${i + 1}</span>
+          <span class="dt">${esc(formatDayShort(state.trip.startDate, i))}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="polaroid-card">
+      <div class="polaroid-frame">
+        <div class="polaroid-content">
+          <div class="pixel-font" style="font-size:11px;opacity:0.9;">LEVEL 0${dayIdx + 1} · ${esc(formatDayShort(state.trip.startDate, dayIdx))}</div>
+          <div class="pixel-font" style="font-size:21px;font-weight:900;margin:3px 0;">${esc(day.title)}</div>
+          <div style="font-size:13px;font-weight:800;">${esc(day.subtitle)}</div>
+        </div>
+      </div>
+      <div class="polaroid-meta">
+        <div>
+          <span class="tag-pill cream">${doneCount}/${day.items.length} CLEAR</span>
+          <span class="tag-pill blue">${esc(state.trip.destination)}</span>
+        </div>
+        <button class="arcade-btn sm" onclick="openEditDayHeaderModal(${dayIdx})">✎ 關卡標題</button>
+      </div>
+    </div>
+
+    <section class="window-card">
+      <div class="window-header sky">
+        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">WEATHER & OOTD</span><span>今日穿搭</span></div>
+        <button class="arcade-btn sm" onclick="fetchLiveWeather()">🔄 更新</button>
+      </div>
+      <div class="window-body">
+        <div style="font-size:14px;font-weight:900;margin-bottom:4px;">${esc(state.weather.tempText)}</div>
+        <div style="font-size:12px;line-height:1.5;margin-bottom:8px;">${esc(state.weather.ootdAdvice)}</div>
+        <div>
+          ${state.weather.ootdTags.map(t => `<span class="tag-pill cream">👕 ${esc(t)}</span>`).join('')}
+        </div>
+      </div>
+    </section>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;">
+      <span class="pixel-font" style="font-size:13px;font-weight:900;">QUEST LIST (${day.items.length})</span>
+      <button class="arcade-btn pink" onclick="openQuestModal(${dayIdx}, -1)">＋ 新增行程景點</button>
+    </div>
+
+    ${day.items.length === 0
+      ? `<div class="window-card"><div class="window-body" style="text-align:center;padding:24px 14px;">
+          <div style="font-size:28px;margin-bottom:6px;">🕹</div>
+          <div style="font-weight:900;margin-bottom:4px;">這一天還沒有安排任務關卡</div>
+          <div style="font-size:12px;opacity:0.75;margin-bottom:12px;">點擊上方「＋ 新增行程景點」或從「背包」一鍵加入！</div>
+        </div></div>`
+      : day.items.map((item, idx) => renderQuestCard(dayIdx, idx, item)).join('')}
+  `;
 }
 
 function renderQuestCard(dayIdx, idx, item) {
-  const query = encodeURIComponent((item.localName || item.title) + ' ' + state.trip.destination);
-  const googleMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + query;
-  const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(item.localName || item.title);
-  const isKorea = /韓|釜山|首爾|濟州|korea|busan|seoul/i.test(state.trip.destination || '');
-  const safeCopyVal = esc(item.localName || item.title).replace(/'/g, '&#39;');
-  return '' +
-    '<div class="quest-card ' + (item.done ? 'done' : '') + '">' +
-      '<div class="quest-top">' +
-        '<button class="check-box ' + (item.done ? 'checked' : '') + '" onclick="toggleQuestDone(' + dayIdx + ', ' + idx + ')">' + (item.done ? '✔' : '') + '</button>' +
-        '<div style="flex:1;min-width:0;">' +
-          '<div>' +
-            (item.time ? '<span class="tag-pill">' + esc(item.time) + '</span>' : '') +
-            '<span class="tag-pill ' + (item.done ? 'mint' : 'pink') + '">' + (item.done ? '已完成' : esc(item.badge || '想去')) + '</span>' +
-            '<span class="tag-pill blue">' + esc(item.cat || '景點') + '</span>' +
-          '</div>' +
-          '<div class="quest-title">' + esc(item.title) + '</div>' +
-          (item.localName ? '<div style="font-size:12px;font-weight:800;color:#4B5563;margin-bottom:3px;">' + esc(item.localName) + '</div>' : '') +
-          (item.note ? '<p class="quest-note">' + esc(item.note) + '</p>' : '') +
-        '</div>' +
-      '</div>' +
-      '<div class="nav-btn-grid">' +
-        '<a class="arcade-btn sm" href="' + googleMapUrl + '" target="_blank" rel="noopener" style="text-decoration:none;">📍 Google 地圖</a>' +
-        (isKorea ? '<a class="arcade-btn mint sm" href="' + naverUrl + '" target="_blank" rel="noopener" style="text-decoration:none;">🧭 NAVER Map</a>' : '') +
-        '<button class="arcade-btn blue sm" onclick="copyText('' + safeCopyVal + '')">📋 複製地名</button>' +
-      '</div>' +
-      '<div class="quest-controls">' +
-        '<button class="arcade-btn sm" onclick="moveQuest(' + dayIdx + ', ' + idx + ', -1)" ' + (idx === 0 ? 'disabled style="opacity:0.4;"' : '') + '>▲</button>' +
-        '<button class="arcade-btn sm" onclick="moveQuest(' + dayIdx + ', ' + idx + ', 1)" ' + (idx === state.days[dayIdx].items.length - 1 ? 'disabled style="opacity:0.4;"' : '') + '>▼</button>' +
-        '<button class="arcade-btn cream sm" onclick="openQuestModal(' + dayIdx + ', ' + idx + ')">✎ 編輯</button>' +
-        '<button class="arcade-btn sm" onclick="deleteQuest(' + dayIdx + ', ' + idx + ')">🗑</button>' +
-      '</div>' +
-    '</div>';
+  const query = encodeURIComponent(`${item.localName || item.title} ${state.trip.destination}`);
+  const googleMapUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
+  const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(item.localName || item.title)}`;
+  const isKorea = /韓|釜山|首爾|濟州|korea|busan|seoul/i.test(state.trip.destination);
+
+  return `
+    <div class="quest-card ${item.done ? 'done' : ''}">
+      <div class="quest-top">
+        <button class="check-box ${item.done ? 'checked' : ''}" onclick="toggleQuestDone(${dayIdx}, ${idx})">
+          ${item.done ? '✔' : ''}
+        </button>
+        <div style="flex:1;min-width:0;">
+          <div>
+            ${item.time ? `<span class="tag-pill">${esc(item.time)}</span>` : ''}
+            <span class="tag-pill ${item.done ? 'mint' : 'pink'}">${item.done ? '已完成' : esc(item.badge || '想去')}</span>
+            <span class="tag-pill blue">${esc(item.cat || '景點')}</span>
+          </div>
+          <div class="quest-title">${esc(item.title)}</div>
+          ${item.localName ? `<div style="font-size:12px;font-weight:800;color:#4B5563;margin-bottom:3px;">${esc(item.localName)}</div>` : ''}
+          ${item.note ? `<p class="quest-note">${esc(item.note)}</p>` : ''}
+        </div>
+      </div>
+
+      <div class="nav-btn-grid">
+        <a class="arcade-btn sm" href="${googleMapUrl}" target="_blank" rel="noopener" style="text-decoration:none;">📍 Google 地圖</a>
+        ${isKorea ? `<a class="arcade-btn mint sm" href="${naverUrl}" target="_blank" rel="noopener" style="text-decoration:none;">🧭 NAVER Map</a>` : ''}
+        <button class="arcade-btn blue sm" onclick="copyText('${esc((item.localName || item.title).replace(/'/g, "\\'"))}')">📋 複製地名</button>
+      </div>
+
+      <div class="quest-controls">
+        <button class="arcade-btn sm" onclick="moveQuest(${dayIdx}, ${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.4;"' : ''}>▲</button>
+        <button class="arcade-btn sm" onclick="moveQuest(${dayIdx}, ${idx}, 1)" ${idx === state.days[dayIdx].items.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>▼</button>
+        <button class="arcade-btn cream sm" onclick="openQuestModal(${dayIdx}, ${idx})">✎ 編輯</button>
+        <button class="arcade-btn sm" onclick="deleteQuest(${dayIdx}, ${idx})">🗑</button>
+      </div>
+    </div>
+  `;
 }
 
-function selectDay(idx) { state.activeDayIndex = idx; saveState(); renderAll(); }
+function selectDay(idx) {
+  state.activeDayIndex = idx;
+  saveState();
+  renderAll();
+}
+
 function toggleQuestDone(dayIdx, idx) {
   const item = state.days[dayIdx].items[idx];
   item.done = !item.done;
   saveState();
   renderAll();
-  if (item.done) showToast('MISSION CLEAR！' + item.title);
+  if (item.done) showToast(`MISSION CLEAR！${item.title}`);
 }
+
 function moveQuest(dayIdx, idx, dir) {
   const arr = state.days[dayIdx].items;
   const target = idx + dir;
   if (target < 0 || target >= arr.length) return;
-  const tmp = arr[idx]; arr[idx] = arr[target]; arr[target] = tmp;
-  saveState(); renderAll();
+  [arr[idx], arr[target]] = [arr[target], arr[idx]];
+  saveState();
+  renderAll();
 }
+
 function deleteQuest(dayIdx, idx) {
   if (!confirm('確定要刪除這個行程景點嗎？')) return;
   state.days[dayIdx].items.splice(idx, 1);
-  saveState(); renderAll(); showToast('已刪除景點');
+  saveState();
+  renderAll();
+  showToast('已刪除景點');
 }
+
 function copyText(txt) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function() { showToast('已複製：' + txt); }).catch(function() { showToast(txt); });
-  } else { showToast('地名：' + txt); }
+    navigator.clipboard.writeText(txt).then(() => showToast(`已複製：${txt}`)).catch(() => showToast(txt));
+  } else {
+    showToast(`地名：${txt}`);
+  }
 }
 
 function renderBagTab() {
   const cats = ['全部', '必吃美食', '咖啡廳', '購物血拼', '美妝保養', '必買伴手禮', '拍照景點', '備用景點'];
-  const filtered = state.bagCategory === '全部' ? state.bagItems : state.bagItems.filter(function(b) { return b.cat === state.bagCategory; });
-  const listHtml = filtered.length === 0
-    ? '<div class="window-card"><div class="window-body" style="text-align:center;padding:28px 14px;">' +
-        '<div style="font-size:32px;margin-bottom:6px;">🎒</div>' +
-        '<div class="pixel-font" style="font-size:15px;font-weight:900;">EMPTY BAG</div>' +
-        '<div style="font-size:12px;opacity:0.75;margin-top:4px;">這個分類目前是空的，把想吃的美食或必買好物放進來吧！</div>' +
-      '</div></div>'
-    : filtered.map(function(b) {
-        const dayBtns = state.days.map(function(_, dIdx) {
-          return '<button class="arcade-btn cream sm" onclick="moveBagToDay('' + esc(b.id) + '', ' + dIdx + ')">DAY ' + (dIdx + 1) + '</button>';
-        }).join('');
-        return '<div class="quest-card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-            '<div><span class="tag-pill mint">' + esc(b.cat) + '</span><div class="quest-title">' + esc(b.name) + '</div>' +
-            (b.localName ? '<div style="font-size:12px;font-weight:800;color:#4B5563;">' + esc(b.localName) + '</div>' : '') +
-            (b.note ? '<p class="quest-note" style="margin-top:4px;">' + esc(b.note) + '</p>' : '') + '</div>' +
-            '<button class="arcade-btn sm" onclick="deleteBagItem('' + esc(b.id) + '')">🗑</button>' +
-          '</div>' +
-          '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span style="font-size:11px;font-weight:900;">塞進行程：</span>' + dayBtns + '</div>' +
-        '</div>';
-      }).join('');
+  const filtered = state.bagCategory === '全部'
+    ? state.bagItems
+    : state.bagItems.filter(b => b.cat === state.bagCategory);
 
-  return '' +
-    '<section class="window-card">' +
-      '<div class="window-header mint">' +
-        '<div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">INVENTORY</span><span>旅行道具背包</span></div>' +
-        '<span style="font-size:12px;font-weight:900;">收集 ' + state.bagItems.length + ' 項</span>' +
-      '</div>' +
-      '<div class="window-body">' +
-        '<p style="margin:0 0 10px;font-size:13px;font-weight:700;line-height:1.5;">想吃、想買、想拍的口袋名單先收進背包，隨時一鍵塞進某一天關卡！</p>' +
-        '<div class="chip-group">' + cats.map(function(c) { return '<button class="chip ' + (state.bagCategory === c ? 'active' : '') + '" onclick="setBagCat('' + c + '')">' + c + '</button>'; }).join('') + '</div>' +
-        '<button class="arcade-btn pink" onclick="openBagModal()">＋ 新增願望道具</button>' +
-      '</div>' +
-    '</section>' + listHtml;
+  return `
+    <section class="window-card">
+      <div class="window-header mint">
+        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">INVENTORY</span><span>旅行道具背包</span></div>
+        <span style="font-size:12px;font-weight:900;">收集 ${state.bagItems.length} 項</span>
+      </div>
+      <div class="window-body">
+        <p style="margin:0 0 10px;font-size:13px;font-weight:700;line-height:1.5;">想吃、想買、想拍的口袋名單先收進背包，隨時一鍵塞進某一天關卡！</p>
+        <div class="chip-group">
+          ${cats.map(c => `<button class="chip ${state.bagCategory === c ? 'active' : ''}" onclick="setBagCat('${c}')">${c}</button>`).join('')}
+        </div>
+        <button class="arcade-btn pink" onclick="openBagModal()">＋ 新增願望道具</button>
+      </div>
+    </section>
+
+    ${filtered.length === 0
+      ? `<div class="window-card"><div class="window-body" style="text-align:center;padding:28px 14px;">
+          <div style="font-size:32px;margin-bottom:6px;">🎒</div>
+          <div class="pixel-font" style="font-size:15px;font-weight:900;">EMPTY BAG</div>
+          <div style="font-size:12px;opacity:0.75;margin-top:4px;">這個分類目前是空的，把想吃的美食或必買好物放進來吧！</div>
+        </div></div>`
+      : filtered.map(b => `
+        <div class="quest-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <span class="tag-pill mint">${esc(b.cat)}</span>
+              <div class="quest-title">${esc(b.name)}</div>
+              ${b.localName ? `<div style="font-size:12px;font-weight:800;color:#4B5563;">${esc(b.localName)}</div>` : ''}
+              ${b.note ? `<p class="quest-note" style="margin-top:4px;">${esc(b.note)}</p>` : ''}
+            </div>
+            <button class="arcade-btn sm" onclick="deleteBagItem('${b.id}')">🗑</button>
+          </div>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span style="font-size:11px;font-weight:900;">塞進行程：</span>
+            ${state.days.map((_, dIdx) => `
+              <button class="arcade-btn cream sm" onclick="moveBagToDay('${b.id}', ${dIdx})">DAY ${dIdx + 1}</button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+  `;
 }
 
-function setBagCat(cat) { state.bagCategory = cat; saveState(); renderAll(); }
-function deleteBagItem(id) { state.bagItems = state.bagItems.filter(function(b) { return b.id !== id; }); saveState(); renderAll(); showToast('已從背包移除'); }
+function setBagCat(cat) {
+  state.bagCategory = cat;
+  saveState();
+  renderAll();
+}
+
+function deleteBagItem(id) {
+  state.bagItems = state.bagItems.filter(b => b.id !== id);
+  saveState();
+  renderAll();
+  showToast('已從背包移除');
+}
+
 function moveBagToDay(bagId, dayIdx) {
-  const item = state.bagItems.find(function(b) { return b.id === bagId; });
+  const item = state.bagItems.find(b => b.id === bagId);
   if (!item) return;
-  state.days[dayIdx].items.push({ id: 'q_' + Date.now(), period: 'AFTERNOON 下午', time: '', badge: '願望', cat: item.cat, title: item.name, localName: item.localName || '', note: item.note || '', done: false });
-  saveState(); showToast('已加入 DAY ' + (dayIdx + 1) + ' 關卡！');
+  state.days[dayIdx].items.push({
+    id: 'q_' + Date.now(),
+    period: 'AFTERNOON 下午',
+    time: '',
+    badge: '願望',
+    cat: item.cat,
+    title: item.name,
+    localName: item.localName || '',
+    note: item.note || '',
+    done: false
+  });
+  saveState();
+  showToast(`已加入 DAY ${dayIdx + 1} 關卡！`);
 }
 
 function renderCoinTab() {
   const budget = Number(state.trip.budgetLocal) || 0;
-  const totalSpent = state.expenses.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+  const totalSpent = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const remain = budget - totalSpent;
-  const sharedTotal = state.expenses.filter(function(e) { return e.type === 'shared'; }).reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
-  const personalTotal = state.expenses.filter(function(e) { return e.type !== 'shared'; }).reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+  const sharedTotal = state.expenses.filter(e => e.type === 'shared').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const personalTotal = state.expenses.filter(e => e.type !== 'shared').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+  // 計算分帳
   const members = (state.trip.companions && state.trip.companions.length) ? state.trip.companions : ['我'];
   const paidBy = {};
-  members.forEach(function(m) { paidBy[m] = 0; });
-  state.expenses.filter(function(e) { return e.type === 'shared'; }).forEach(function(e) {
+  members.forEach(m => paidBy[m] = 0);
+  state.expenses.filter(e => e.type === 'shared').forEach(e => {
     const p = e.payer || members[0];
     paidBy[p] = (paidBy[p] || 0) + (Number(e.amount) || 0);
   });
   const perPersonShare = members.length > 0 ? sharedTotal / members.length : 0;
 
-  const dailyBars = state.days.map(function(d, idx) {
-    const daySum = state.expenses.filter(function(e) { return e.dayIndex === idx; }).reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
-    const barPct = totalSpent > 0 ? Math.min(100, Math.round((daySum / totalSpent) * 100)) : 0;
-    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">' +
-      '<div style="width:74px;font-size:12px;font-weight:900;flex-shrink:0;">DAY ' + (idx + 1) + '<br><span style="font-size:11px;opacity:0.75;">' + esc(formatDayShort(state.trip.startDate, idx).split(' ')[0]) + '</span></div>' +
-      '<div class="progress-track" style="height:14px;"><div class="progress-fill" style="width:' + barPct + '%"></div></div>' +
-      '<div style="width:88px;text-align:right;font-size:12px;font-weight:900;flex-shrink:0;">' + formatMoney(daySum) + '</div>' +
-    '</div>';
-  }).join('');
+  return `
+    <section class="window-card">
+      <div class="window-header">
+        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">COIN BANK</span><span>金幣預算（${esc(state.trip.currencyName)} ${esc(state.trip.currencyCode)}）</span></div>
+        <button class="arcade-btn sm" onclick="fetchLiveExchangeRate()">🔄 抓匯率</button>
+      </div>
+      <div class="window-body">
+        <div class="stat-3">
+          <div class="stat-box">
+            <div class="k">總預算</div>
+            <div class="v">${budget > 0 ? formatMoney(budget) : '未設定'}</div>
+          </div>
+          <div class="stat-box pink">
+            <div class="k">已花費</div>
+            <div class="v">${formatMoney(totalSpent)}</div>
+          </div>
+          <div class="stat-box mint">
+            <div class="k">剩餘可用</div>
+            <div class="v">${budget > 0 ? formatMoney(remain) : '－'}</div>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:800;margin-bottom:10px;">
+          共同支出 ${formatMoney(sharedTotal)}（≈ NT$${toTwd(sharedTotal).toLocaleString()}） · 個人支出 ${formatMoney(personalTotal)}
+        </div>
 
-  const splitLines = members.map(function(m) {
-    const diff = (paidBy[m] || 0) - perPersonShare;
-    const status = Math.abs(diff) < 1 ? '已結清' : (diff > 0 ? '應收回 ' + formatMoney(Math.round(diff)) : '需補付 ' + formatMoney(Math.round(Math.abs(diff))));
-    return '<div>• <strong>' + esc(m) + '</strong> 已代墊 ' + formatMoney(paidBy[m] || 0) + ' → <span style="color:' + (diff >= 0 ? '#059669' : '#DC2626') + ';font-weight:900;">' + status + '</span></div>';
-  }).join('');
+        <div class="row-2">
+          <div class="field">
+            <label>旅行總預算（${esc(state.trip.currencyCode)}）</label>
+            <div style="display:flex;gap:5px;">
+              <input class="input" type="number" id="budgetInput" value="${budget || ''}" placeholder="輸入金額" />
+              <button class="arcade-btn cream sm" onclick="saveBudget()">儲存</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>匯率（1 台幣 = ? ${esc(state.trip.currencyCode)}）</label>
+            <div style="display:flex;gap:5px;">
+              <input class="input" type="number" step="0.0001" id="rateInput" value="${state.trip.exchangeRate}" />
+              <button class="arcade-btn cream sm" onclick="saveRate()">儲存</button>
+            </div>
+          </div>
+        </div>
 
-  const expensesList = state.expenses.length === 0
-    ? '<div class="window-card"><div class="window-body" style="text-align:center;padding:26px 14px;"><div style="font-size:30px;margin-bottom:6px;">🪙</div><div class="pixel-font" style="font-size:14px;font-weight:900;">NO COINS SPENT</div><div style="font-size:12px;opacity:0.75;margin-top:4px;">還沒有消費紀錄，花了第一筆就來記帳吧！</div></div></div>'
-    : state.expenses.slice().reverse().map(function(ex) {
-        return '<div class="quest-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-          '<div><span class="tag-pill">DAY ' + ((ex.dayIndex || 0) + 1) + '</span><span class="tag-pill ' + (ex.type === 'shared' ? 'cream' : 'blue') + '">' + (ex.type === 'shared' ? '共同 · ' + esc(ex.payer) + '付' : '個人支出') + '</span><div class="quest-title">' + esc(ex.title) + '</div>' + (ex.note ? '<p class="quest-note">' + esc(ex.note) + '</p>' : '') + '</div>' +
-          '<div style="text-align:right;"><div style="font-size:16px;font-weight:900;">' + formatMoney(ex.amount) + '</div><div style="font-size:11px;font-weight:800;opacity:0.75;">≈ NT$ ' + toTwd(ex.amount).toLocaleString() + '</div><button class="arcade-btn sm" style="margin-top:6px;" onclick="deleteExpense('' + esc(ex.id) + '')">🗑</button></div>' +
-        '</div></div>';
-      }).join('');
+        <div class="callout-box" style="margin-top:6px;margin-bottom:0;">
+          <div style="font-weight:900;margin-bottom:4px;">🧮 即時匯率快速換算（1 TWD = ${esc(state.trip.exchangeRate)} ${esc(state.trip.currencyCode)}）</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="input" type="number" id="quickCalcLocal" placeholder="輸入當地金額 (${esc(state.trip.currencyCode)})" oninput="updateQuickCalc()" />
+            <div id="quickCalcResult" style="font-weight:900;font-size:14px;white-space:nowrap;">≈ NT$ 0</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  return '' +
-    '<section class="window-card">' +
-      '<div class="window-header"><div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">COIN BANK</span><span>金幣預算（' + esc(state.trip.currencyName) + ' ' + esc(state.trip.currencyCode) + '）</span></div><button class="arcade-btn sm" onclick="fetchLiveExchangeRate()">🔄 抓匯率</button></div>' +
-      '<div class="window-body">' +
-        '<div class="stat-3">' +
-          '<div class="stat-box"><div class="k">總預算</div><div class="v">' + (budget > 0 ? formatMoney(budget) : '未設定') + '</div></div>' +
-          '<div class="stat-box pink"><div class="k">已花費</div><div class="v">' + formatMoney(totalSpent) + '</div></div>' +
-          '<div class="stat-box mint"><div class="k">剩餘可用</div><div class="v">' + (budget > 0 ? formatMoney(remain) : '－') + '</div></div>' +
-        '</div>' +
-        '<div style="font-size:12px;font-weight:800;margin-bottom:10px;">共同支出 ' + formatMoney(sharedTotal) + '（≈ NT$' + toTwd(sharedTotal).toLocaleString() + '） · 個人支出 ' + formatMoney(personalTotal) + '</div>' +
-        '<div class="row-2">' +
-          '<div class="field"><label>旅行總預算（' + esc(state.trip.currencyCode) + '）</label><div style="display:flex;gap:5px;"><input class="input" type="number" id="budgetInput" value="' + (budget || '') + '" placeholder="輸入金額" /><button class="arcade-btn cream sm" onclick="saveBudget()">儲存</button></div></div>' +
-          '<div class="field"><label>匯率（1 台幣 = ? ' + esc(state.trip.currencyCode) + '）</label><div style="display:flex;gap:5px;"><input class="input" type="number" step="0.0001" id="rateInput" value="' + esc(state.trip.exchangeRate) + '" /><button class="arcade-btn cream sm" onclick="saveRate()">儲存</button></div></div>' +
-        '</div>' +
-        '<div class="callout-box" style="margin-top:6px;margin-bottom:0;"><div style="font-weight:900;margin-bottom:4px;">🧮 即時匯率快速換算（1 TWD = ' + esc(state.trip.exchangeRate) + ' ' + esc(state.trip.currencyCode) + '）</div><div style="display:flex;gap:8px;align-items:center;"><input class="input" type="number" id="quickCalcLocal" placeholder="輸入當地金額 (' + esc(state.trip.currencyCode) + ')" oninput="updateQuickCalc()" /><div id="quickCalcResult" style="font-weight:900;font-size:14px;white-space:nowrap;">≈ NT$ 0</div></div></div>' +
-      '</div>' +
-    '</section>' +
-    '<section class="window-card"><div class="window-header sky"><div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">DAILY COINS</span><span>每日支出統計</span></div></div><div class="window-body">' + dailyBars + '</div></section>' +
-    '<section class="window-card"><div class="window-header"><div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">SPLIT BILL</span><span>旅伴自動分帳</span></div></div><div class="window-body"><div class="field"><label>旅伴名單（用頓號「、」或逗號分隔）</label><div style="display:flex;gap:6px;"><input class="input" id="companionsInput" value="' + esc(members.join('、')) + '" /><button class="arcade-btn cream sm" onclick="saveCompanions()">儲存</button></div></div><div style="font-size:12px;line-height:1.65;background:var(--cream);border:2px solid var(--ink);border-radius:12px;padding:9px 11px;"><div>共同總支出：<strong>' + formatMoney(sharedTotal) + '</strong>（每人應攤 <strong>' + formatMoney(Math.round(perPersonShare)) + '</strong> ≈ NT$' + toTwd(perPersonShare).toLocaleString() + '）</div>' + splitLines + '</div></div></section>' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;"><span class="pixel-font" style="font-size:13px;font-weight:900;">EXPENSES (' + state.expenses.length + ')</span><button class="arcade-btn pink" onclick="openExpenseModal()">＋ 記一筆</button></div>' +
-    expensesList;
+    <section class="window-card">
+      <div class="window-header sky">
+        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">DAILY COINS</span><span>每日支出統計</span></div>
+      </div>
+      <div class="window-body">
+        ${state.days.map((d, idx) => {
+          const daySum = state.expenses.filter(e => e.dayIndex === idx).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          const barPct = totalSpent > 0 ? Math.min(100, Math.round((daySum / totalSpent) * 100)) : 0;
+          return `
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <div style="width:74px;font-size:12px;font-weight:900;flex-shrink:0;">
+                DAY ${idx + 1}<br><span style="font-size:11px;opacity:0.75;">${esc(formatDayShort(state.trip.startDate, idx).split(' ')[0])}</span>
+              </div>
+              <div class="progress-track" style="height:14px;">
+                <div class="progress-fill" style="width:${barPct}%"></div>
+              </div>
+              <div style="width:88px;text-align:right;font-size:12px;font-weight:900;flex-shrink:0;">${formatMoney(daySum)}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </section>
+
+    <section class="window-card">
+      <div class="window-header">
+        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">SPLIT BILL</span><span>旅伴自動分帳</span></div>
+      </div>
+      <div class="window-body">
+        <div class="field">
+          <label>旅伴名單（用頓號「、」或逗號分隔）</label>
+          <div style="display:flex;gap:6px;">
+            <input class="input" id="companionsInput" value="${esc(members.join('、'))}" />
+            <button class="arcade-btn cream sm" onclick="saveCompanions()">儲存</button>
+          </div>
+        </div>
+        <div style="font-size:12px;line-height:1.65;background:var(--cream);border:2px solid var(--ink);border-radius:12px;padding:9px 11px;">
+          <div>共同總支出：<strong>${formatMoney(sharedTotal)}</strong>（每人應攤 <strong>${formatMoney(Math.round(perPersonShare))}</strong> ≈ NT$${toTwd(perPersonShare).toLocaleString()}）</div>
+          ${members.map(m => {
+            const diff = (paidBy[m] || 0) - perPersonShare;
+            const status = Math.abs(diff) < 1 ? '已結清' : (diff > 0 ? `應收回 ${formatMoney(Math.round(diff))}` : `需補付 ${formatMoney(Math.round(Math.abs(diff)))}`);
+            return `<div>• <strong>${esc(m)}</strong> 已代墊 ${formatMoney(paidBy[m] || 0)} → <span style="color:${diff >= 0 ? '#059669' : '#DC2626'};font-weight:900;">${status}</span></div>`;
+          }).join('')}
+        </div>
+      </div>
+    </section>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;">
+      <span class="pixel-font" style="font-size:13px;font-weight:900;">EXPENSES (${state.expenses.length})</span>
+      <button class="arcade-btn pink" onclick="openExpenseModal()">＋ 記一筆</button>
+    </div>
+
+    ${state.expenses.length === 0
+      ? `<div class="window-card"><div class="window-body" style="text-align:center;padding:26px 14px;">
+          <div style="font-size:30px;margin-bottom:6px;">🪙</div>
+          <div class="pixel-font" style="font-size:14px;font-weight:900;">NO COINS SPENT</div>
+          <div style="font-size:12px;opacity:0.75;margin-top:4px;">還沒有消費紀錄，花了第一筆就來記帳吧！</div>
+        </div></div>`
+      : state.expenses.slice().reverse().map(ex => `
+        <div class="quest-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <span class="tag-pill">DAY ${(ex.dayIndex || 0) + 1}</span>
+              <span class="tag-pill ${ex.type === 'shared' ? 'cream' : 'blue'}">${ex.type === 'shared' ? `共同 · ${esc(ex.payer)}付` : '個人支出'}</span>
+              <div class="quest-title">${esc(ex.title)}</div>
+              ${ex.note ? `<p class="quest-note">${esc(ex.note)}</p>` : ''}
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:16px;font-weight:900;">${formatMoney(ex.amount)}</div>
+              <div style="font-size:11px;font-weight:800;opacity:0.75;">≈ NT$ ${toTwd(ex.amount).toLocaleString()}</div>
+              <button class="arcade-btn sm" style="margin-top:6px;" onclick="deleteExpense('${ex.id}')">🗑</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+  `;
 }
 
-function updateQuickCalc() { const val = Number(document.getElementById('quickCalcLocal')?.value) || 0; const el = document.getElementById('quickCalcResult'); if (el) el.textContent = '≈ NT$ ' + toTwd(val).toLocaleString(); }
-function saveBudget() { state.trip.budgetLocal = Number(document.getElementById('budgetInput').value) || 0; saveState(); renderAll(); showToast('總預算已更新！'); }
-function saveRate() { const r = Number(document.getElementById('rateInput').value); if (r > 0) { state.trip.exchangeRate = r; saveState(); renderAll(); showToast('匯率已儲存！'); } }
-function saveCompanions() { const list = document.getElementById('companionsInput').value.split(/[、,，]/).map(function(s) { return s.trim(); }).filter(Boolean); state.trip.companions = list.length ? list : ['我']; saveState(); renderAll(); showToast('旅伴名單已更新！'); }
-function deleteExpense(id) { state.expenses = state.expenses.filter(function(e) { return e.id !== id; }); saveState(); renderAll(); showToast('已刪除消費紀錄'); }
+function updateQuickCalc() {
+  const val = Number(document.getElementById('quickCalcLocal')?.value) || 0;
+  const el = document.getElementById('quickCalcResult');
+  if (el) el.textContent = `≈ NT$ ${toTwd(val).toLocaleString()}`;
+}
+
+function saveBudget() {
+  state.trip.budgetLocal = Number(document.getElementById('budgetInput').value) || 0;
+  saveState();
+  renderAll();
+  showToast('總預算已更新！');
+}
+
+function saveRate() {
+  const r = Number(document.getElementById('rateInput').value);
+  if (r > 0) {
+    state.trip.exchangeRate = r;
+    saveState();
+    renderAll();
+    showToast('匯率已儲存！');
+  }
+}
+
+function saveCompanions() {
+  const raw = document.getElementById('companionsInput').value;
+  const list = raw.split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+  state.trip.companions = list.length ? list : ['我'];
+  saveState();
+  renderAll();
+  showToast('旅伴名單已更新！');
+}
+
+function deleteExpense(id) {
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  saveState();
+  renderAll();
+  showToast('已刪除消費紀錄');
+}
 
 function renderReadyTab() {
-  const done = state.readyList.filter(function(r) { return r.done; }).length;
+  const done = state.readyList.filter(r => r.done).length;
   const total = state.readyList.length;
   const pct = total ? Math.round((done / total) * 100) : 0;
-  return '' +
-    '<section class="window-card"><div class="window-header lilac"><div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">READY TO START</span><span>行前準備清單</span></div><span class="pixel-font" style="font-size:13px;font-weight:900;">' + pct + '%</span></div><div class="window-body"><div style="font-size:14px;font-weight:900;margin-bottom:8px;">⭐ 準備完成 ' + done + ' / ' + total + '</div><div class="progress-track" style="margin-bottom:12px;"><div class="progress-fill" style="width:' + pct + '%"></div></div><button class="arcade-btn pink" onclick="openReadyModal(-1)">＋ 新增準備項目</button></div></section>' +
-    state.readyList.map(function(r, idx) {
-      return '<div class="quest-card ' + (r.done ? 'done' : '') + '"><div class="quest-top" style="align-items:center;"><button class="check-box ' + (r.done ? 'checked' : '') + '" onclick="toggleReady(' + idx + ')">' + (r.done ? '✔' : '⭐') + '</button><div style="flex:1;min-width:0;"><div class="quest-title">' + esc(r.title) + '</div>' + (r.note ? '<p class="quest-note">' + esc(r.note) + '</p>' : '') + '</div><button class="arcade-btn blue sm" onclick="openReadyModal(' + idx + ')">✎</button><button class="arcade-btn sm" onclick="deleteReady(' + idx + ')">🗑</button></div></div>';
-    }).join('');
+
+  return `
+    <section class="window-card">
+      <div class="window-header lilac">
+        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">READY TO START</span><span>行前準備清單</span></div>
+        <span class="pixel-font" style="font-size:13px;font-weight:900;">${pct}%</span>
+      </div>
+      <div class="window-body">
+        <div style="font-size:14px;font-weight:900;margin-bottom:8px;">⭐ 準備完成 ${done} / ${total}</div>
+        <div class="progress-track" style="margin-bottom:12px;">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+        <button class="arcade-btn pink" onclick="openReadyModal(-1)">＋ 新增準備項目</button>
+      </div>
+    </section>
+
+    ${state.readyList.map((r, idx) => `
+      <div class="quest-card ${r.done ? 'done' : ''}">
+        <div class="quest-top" style="align-items:center;">
+          <button class="check-box ${r.done ? 'checked' : ''}" onclick="toggleReady(${idx})">${r.done ? '✔' : '⭐'}</button>
+          <div style="flex:1;min-width:0;">
+            <div class="quest-title">${esc(r.title)}</div>
+            ${r.note ? `<p class="quest-note">${esc(r.note)}</p>` : ''}
+          </div>
+          <button class="arcade-btn blue sm" onclick="openReadyModal(${idx})">✎</button>
+          <button class="arcade-btn sm" onclick="deleteReady(${idx})">🗑</button>
+        </div>
+      </div>
+    `).join('')}
+  `;
 }
 
-function toggleReady(idx) { state.readyList[idx].done = !state.readyList[idx].done; saveState(); renderAll(); if (state.readyList[idx].done) showToast('準備完成：' + state.readyList[idx].title); }
-function deleteReady(idx) { state.readyList.splice(idx, 1); saveState(); renderAll(); }
+function toggleReady(idx) {
+  state.readyList[idx].done = !state.readyList[idx].done;
+  saveState();
+  renderAll();
+  if (state.readyList[idx].done) showToast(`準備完成：${state.readyList[idx].title}`);
+}
 
-function openModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalBackdrop').classList.add('open'); }
-function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
-function closeModalOnBg(e) { if (e.target.id === 'modalBackdrop') closeModal(); }
+function deleteReady(idx) {
+  state.readyList.splice(idx, 1);
+  saveState();
+  renderAll();
+}
 
+/* ================= MODALS ================= */
+
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function closeModalOnBg(e) {
+  if (e.target.id === 'modalBackdrop') closeModal();
+}
+
+// 1. 旅行基本設定（含：日期自動算天數 + 地點自動切換時差與幣別）
 function openSettingsModal() {
   const daysCount = calcDaysBetween(state.trip.startDate, state.trip.endDate);
-  const tzOptions = [
-    ['Asia/Tokyo', 'Asia/Tokyo (日本 UTC+9)'],
-    ['Asia/Seoul', 'Asia/Seoul (韓國 UTC+9)'],
-    ['Asia/Taipei', 'Asia/Taipei (台灣/港澳 UTC+8)'],
-    ['Asia/Bangkok', 'Asia/Bangkok (泰國 UTC+7)'],
-    ['Europe/Zurich', 'Europe/Zurich (瑞士 UTC+1/+2)'],
-    ['Europe/Berlin', 'Europe/Berlin (德法義歐 UTC+1/+2)'],
-    ['Europe/London', 'Europe/London (英國 UTC+0/+1)'],
-    ['America/Los_Angeles', 'America/Los_Angeles (美西 UTC-8)'],
-    ['America/New_York', 'America/New_York (美東 UTC-5)']
-  ].map(function(pair) { return '<option value="' + pair[0] + '" ' + (state.trip.timezone === pair[0] ? 'selected' : '') + '>' + pair[1] + '</option>'; }).join('');
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong class="pixel-font" style="font-size:15px;">⚙ TRIP SETTINGS</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
+    </div>
 
-  openModal('' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong class="pixel-font" style="font-size:14px;">⚙ TRIP SETTINGS (' + APP_VERSION + ')</strong><button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button></div>' +
-    '<div class="field"><label>旅遊國家 / 城市（輸入後自動匹配時差、幣別與匯率）</label><div style="display:flex;gap:6px;"><input class="input" id="setDest" value="' + esc(state.trip.destination) + '" placeholder="例如：日本東京、瑞士、德國、韓國釜山" oninput="onDestinationTyping()" /><button class="arcade-btn mint sm" type="button" onclick="applyDestinationAuto(true)">套用地點</button></div><div id="destMatchHint" style="margin-top:5px;font-size:11px;font-weight:800;color:#065F46;">目前時區：' + esc(state.trip.timezone) + ' ｜ 幣別：' + esc(state.trip.currencyName) + ' (' + esc(state.trip.currencyCode) + ')</div></div>' +
-    '<div class="field"><label>街機儀表板標題（英文裝飾）</label><input class="input" id="setTitle" value="' + esc(state.trip.arcadeTitle) + '" /></div>' +
-    '<div class="row-2"><div class="field"><label>出發日期</label><input class="input" type="date" id="setStart" value="' + esc(state.trip.startDate) + '" onchange="recalcDaysPreview()" /></div><div class="field"><label>回程日期</label><input class="input" type="date" id="setEnd" value="' + esc(state.trip.endDate) + '" onchange="recalcDaysPreview()" /></div></div>' +
-    '<div class="callout-box" style="display:flex;justify-content:space-between;align-items:center;"><span>自動計算旅遊天數：</span><span class="badge-auto" id="calcDaysBadge">共 ' + daysCount + ' 天（' + daysCount + ' 個關卡）</span></div>' +
-    '<div class="row-2"><div class="field"><label>當地時區</label><select class="input" id="setTz">' + tzOptions + '</select></div><div class="field"><label>當地幣別代碼</label><input class="input" id="setCurrCode" value="' + esc(state.trip.currencyCode) + '" /></div></div>' +
-    '<div class="row-2"><div class="field"><label>幣別符號</label><input class="input" id="setCurrSym" value="' + esc(state.trip.currencySymbol) + '" /></div><div class="field"><label>參考匯率（1 台幣 = ? 外幣）</label><input class="input" type="number" step="0.0001" id="setRate" value="' + esc(state.trip.exchangeRate) + '" /></div></div>' +
-    '<div class="field"><label>主畫面 App 名稱（加入主畫面時顯示的短名稱）</label><input class="input" id="setHomeName" value="' + esc(state.trip.homeName || '旅遊街機') + '" placeholder="例如：旅遊街機、釜山冒險" /></div>' +
-    '<div class="field"><label>自訂封面圖片網址或 Base64（留空則用內建「旅」字封面）</label><input class="input" id="setCustomIcon" value="' + esc(state.trip.customIcon || '') + '" placeholder="https://... 或 data:image/png;base64,..." /></div>' +
-    '<div class="field"><label>我的編輯者代號（用於 Synology 同步備份檔名）</label><input class="input" id="setEditor" value="' + esc(state.editorName || '我') + '" /></div>' +
-    '<button class="arcade-btn pink block" onclick="saveTripSettings()">✔ 儲存並同步更新關卡與幣別</button>');
+    <div class="field">
+      <label>旅遊國家 / 城市（輸入後自動匹配時差、幣別與匯率）</label>
+      <div style="display:flex;gap:6px;">
+        <input class="input" id="setDest" value="${esc(state.trip.destination)}" placeholder="例如：日本東京、瑞士、德國、韓國釜山、泰國" oninput="onDestinationTyping()" />
+        <button class="arcade-btn mint sm" type="button" onclick="applyDestinationAuto(true)">套用地點</button>
+      </div>
+      <div id="destMatchHint" style="margin-top:5px;font-size:11px;font-weight:800;color:#065F46;">
+        目前時區：${esc(state.trip.timezone)} ｜ 幣別：${esc(state.trip.currencyName)} (${esc(state.trip.currencyCode)})
+      </div>
+    </div>
+
+    <div class="field">
+      <label>街機儀表板標題（英文裝飾）</label>
+      <input class="input" id="setTitle" value="${esc(state.trip.arcadeTitle)}" />
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>出發日期</label>
+        <input class="input" type="date" id="setStart" value="${esc(state.trip.startDate)}" onchange="recalcDaysPreview()" />
+      </div>
+      <div class="field">
+        <label>回程日期</label>
+        <input class="input" type="date" id="setEnd" value="${esc(state.trip.endDate)}" onchange="recalcDaysPreview()" />
+      </div>
+    </div>
+
+    <div class="callout-box" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>自動計算旅遊天數：</span>
+      <span class="badge-auto" id="calcDaysBadge">共 ${daysCount} 天（${daysCount} 個關卡）</span>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>當地時區（自動帶入或自選）</label>
+        <select class="input" id="setTz">
+          <option value="Asia/Tokyo" ${state.trip.timezone === 'Asia/Tokyo' ? 'selected' : ''}>Asia/Tokyo (日本 UTC+9)</option>
+          <option value="Asia/Seoul" ${state.trip.timezone === 'Asia/Seoul' ? 'selected' : ''}>Asia/Seoul (韓國 UTC+9)</option>
+          <option value="Asia/Taipei" ${state.trip.timezone === 'Asia/Taipei' ? 'selected' : ''}>Asia/Taipei (台灣/港澳 UTC+8)</option>
+          <option value="Asia/Bangkok" ${state.trip.timezone === 'Asia/Bangkok' ? 'selected' : ''}>Asia/Bangkok (泰國 UTC+7)</option>
+          <option value="Europe/Zurich" ${state.trip.timezone === 'Europe/Zurich' ? 'selected' : ''}>Europe/Zurich (瑞士 UTC+1/+2)</option>
+          <option value="Europe/Berlin" ${state.trip.timezone === 'Europe/Berlin' ? 'selected' : ''}>Europe/Berlin (德法義歐 UTC+1/+2)</option>
+          <option value="Europe/London" ${state.trip.timezone === 'Europe/London' ? 'selected' : ''}>Europe/London (英國 UTC+0/+1)</option>
+          <option value="America/Los_Angeles" ${state.trip.timezone === 'America/Los_Angeles' ? 'selected' : ''}>America/Los_Angeles (美西 UTC-8)</option>
+          <option value="America/New_York" ${state.trip.timezone === 'America/New_York' ? 'selected' : ''}>America/New_York (美東 UTC-5)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>當地幣別代碼</label>
+        <input class="input" id="setCurrCode" value="${esc(state.trip.currencyCode)}" placeholder="例如 JPY / CHF / EUR / KRW" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>幣別符號</label>
+        <input class="input" id="setCurrSym" value="${esc(state.trip.currencySymbol)}" placeholder="例如 ¥ / CHF / € / ₩" />
+      </div>
+      <div class="field">
+        <label>參考匯率（1 台幣 = ? 外幣）</label>
+        <input class="input" type="number" step="0.0001" id="setRate" value="${state.trip.exchangeRate}" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>我的編輯者代號（用於 Synology 同步備份檔名）</label>
+      <input class="input" id="setEditor" value="${esc(state.editorName || '我')}" placeholder="例如：我、媽媽、Belinda" />
+    </div>
+
+    <button class="arcade-btn pink block" onclick="saveTripSettings()">✔ 儲存並同步更新關卡與幣別</button>
+  `);
 }
 
 function recalcDaysPreview() {
@@ -1607,49 +1964,71 @@ function recalcDaysPreview() {
   const e = document.getElementById('setEnd').value;
   const badge = document.getElementById('calcDaysBadge');
   if (!s || !e || !badge) return;
-  if (e < s) { badge.textContent = '⚠ 回程日期不可早於出發日期'; badge.style.background = '#FCA5A5'; return; }
+  if (e < s) {
+    badge.textContent = '⚠ 回程日期不可早於出發日期';
+    badge.style.background = '#FCA5A5';
+    return;
+  }
   const days = calcDaysBetween(s, e);
   badge.style.background = 'var(--mint)';
-  badge.textContent = '共 ' + days + ' 天（自動調整為 ' + days + ' 個關卡）';
+  badge.textContent = `共 ${days} 天（自動調整為 ${days} 個關卡）`;
 }
 
 function onDestinationTyping() {
-  const preset = matchDestinationPreset(document.getElementById('setDest').value);
+  const dest = document.getElementById('setDest').value;
+  const preset = matchDestinationPreset(dest);
   const hint = document.getElementById('destMatchHint');
   if (preset && hint) {
-    hint.textContent = '✨ 偵測到「' + preset.cityLabel + '」：自動對應 ' + preset.timezone + '、' + preset.currencyName + '(' + preset.currencyCode + ')、1 TWD ≈ ' + preset.defaultRate;
+    hint.textContent = `✨ 偵測到「${preset.cityLabel}」：自動對應 ${preset.timezone}、${preset.currencyName}(${preset.currencyCode})、1 TWD ≈ ${preset.defaultRate}`;
     applyDestinationAuto(false);
   }
 }
 
 function applyDestinationAuto(notify) {
-  const preset = matchDestinationPreset(document.getElementById('setDest').value);
-  if (!preset) { if (notify) showToast('未在內建清單中，請手動選擇下方時區與幣別'); return; }
+  const dest = document.getElementById('setDest').value;
+  const preset = matchDestinationPreset(dest);
+  if (!preset) {
+    if (notify) showToast('未在內建清單中，請手動選擇下方時區與幣別');
+    return;
+  }
   document.getElementById('setTitle').value = preset.enTitle;
   document.getElementById('setTz').value = preset.timezone;
   document.getElementById('setCurrCode').value = preset.currencyCode;
   document.getElementById('setCurrSym').value = preset.currencySymbol;
   document.getElementById('setRate').value = preset.defaultRate;
   window.__pendingPreset = preset;
-  if (notify) showToast('已自動套用 ' + preset.cityLabel + ' 的時差與幣別！');
+  if (notify) showToast(`已自動套用 ${preset.cityLabel} 的時差與幣別！`);
 }
 
 function saveTripSettings() {
   const startStr = document.getElementById('setStart').value;
   const endStr = document.getElementById('setEnd').value;
-  if (startStr && endStr && endStr < startStr) { alert('回程日期不可早於出發日期，請重新選擇！'); return; }
+  if (startStr && endStr && endStr < startStr) {
+    alert('回程日期不可早於出發日期，請重新選擇！');
+    return;
+  }
+
   const newDaysCount = calcDaysBetween(startStr, endStr);
   const oldDaysCount = state.days.length;
+
+  // 若縮短天數，跳出確認避免誤刪
   if (newDaysCount < oldDaysCount) {
-    if (!confirm('旅遊天數從 ' + oldDaysCount + ' 天縮短為 ' + newDaysCount + ' 天，第 ' + (newDaysCount + 1) + '～' + oldDaysCount + ' 天的關卡將會移除，確定要繼續嗎？')) return;
+    const ok = confirm(`旅遊天數從 ${oldDaysCount} 天縮短為 ${newDaysCount} 天，第 ${newDaysCount + 1}～${oldDaysCount} 天的關卡將會移除，確定要繼續嗎？`);
+    if (!ok) return;
     state.days = state.days.slice(0, newDaysCount);
   } else if (newDaysCount > oldDaysCount) {
     for (let i = oldDaysCount; i < newDaysCount; i++) {
-      state.days.push({ title: 'STAGE 0' + (i + 1), subtitle: '點擊「＋新增行程景點」規劃今天冒險', items: [] });
+      state.days.push({
+        title: `STAGE 0${i + 1}`,
+        subtitle: '點擊「＋新增行程景點」規劃今天冒險',
+        items: []
+      });
     }
   }
+
   const dest = document.getElementById('setDest').value.trim() || state.trip.destination;
   const matched = window.__pendingPreset || matchDestinationPreset(dest);
+
   state.trip.destination = dest;
   state.trip.arcadeTitle = document.getElementById('setTitle').value.trim() || 'TRAVEL ARCADE';
   state.trip.startDate = startStr;
@@ -1660,133 +2039,416 @@ function saveTripSettings() {
   state.trip.currencyName = matched ? matched.currencyName : state.trip.currencyCode;
   state.trip.exchangeRate = Number(document.getElementById('setRate').value) || 1;
   state.editorName = document.getElementById('setEditor').value.trim() || '我';
-  const nextHomeName = document.getElementById('setHomeName').value.trim() || '旅遊街機';
-  const nextCustomIcon = document.getElementById('setCustomIcon').value.trim();
-  state.trip.homeName = nextHomeName;
-  state.trip.customIcon = nextCustomIcon;
-  applyAppIconAndTitle(nextHomeName, nextCustomIcon);
-  if (matched) { state.trip.lat = matched.lat; state.trip.lon = matched.lon; state.trip.utcOffset = matched.utcOffset; }
+
+  if (matched) {
+    state.trip.lat = matched.lat;
+    state.trip.lon = matched.lon;
+    state.trip.utcOffset = matched.utcOffset;
+  }
   window.__pendingPreset = null;
+
   if (state.activeDayIndex >= state.days.length) state.activeDayIndex = 0;
-  saveState(); closeModal(); renderAll();
-  showToast('已更新設定（共 ' + newDaysCount + ' 天 · ' + state.trip.currencyCode + '）！');
+
+  saveState();
+  closeModal();
+  renderAll();
+  showToast(`已更新設定（共 ${newDaysCount} 天 · ${state.trip.currencyCode}）！`);
 }
 
+// 2. C3 Synology NAS 手動 JSON 同步與防覆蓋助手
 function openBackupModal() {
   const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const slugDest = (state.trip.destination || 'trip').replace(/[^\w\u4e00-\u9fa5]/g, '');
   const editor = (state.editorName || 'me').replace(/[^\w\u4e00-\u9fa5]/g, '');
-  const suggestedFilename = 'travel-' + slugDest + '-' + todayStr + '-' + editor + '.json';
-  openModal('' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong class="pixel-font" style="font-size:13px;">💾 SYNOLOGY SYNC (C3) · ' + APP_VERSION + '</strong><button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button></div>' +
-    '<div class="callout-box"><div style="font-weight:900;margin-bottom:4px;">☁ 私人雲 Synology Drive / DS file 同步流程：</div><div>1. <strong>上傳分享：</strong>點下方「匯出 JSON 存檔」，存到 iPhone「檔案」後，用 Synology App 上傳到共用資料夾。</div><div>2. <strong>接收同步：</strong>從 Synology App 取得旅伴最新的 <code>.json</code> 檔，點下方「匯入 JSON 還原」。</div><div style="margin-top:4px;color:#B91C1C;font-weight:800;">⚠ 防覆蓋提醒：匯入會覆蓋目前畫面資料，建議匯入前先匯出一份留底！</div></div>' +
-    '<div class="field"><label>建議備份檔名（自動帶入目的地、日期與編輯者）</label><input class="input" id="backupFileNameInput" value="' + esc(suggestedFilename) + '" /></div>' +
-    '<button class="arcade-btn pink block" style="margin-bottom:10px;" onclick="exportTripJson()">⬇ 1. 匯出 JSON 存檔（準備傳至 Synology）</button>' +
-    '<label class="arcade-btn mint block" style="cursor:pointer;">⬆ 2. 匯入 JSON 檔（從 Synology 載入旅伴進度）<input type="file" accept=".json,application/json" style="display:none;" onchange="importTripJson(event)" /></label>' +
-    (state.lastSyncNote ? '<div style="margin-top:10px;font-size:11px;font-weight:800;opacity:0.8;text-align:center;">最近紀錄：' + esc(state.lastSyncNote) + '</div>' : ''));
+  const suggestedFilename = `travel-${slugDest}-${todayStr}-${editor}.json`;
+
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong class="pixel-font" style="font-size:14px;">💾 SYNOLOGY SYNC (C3)</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
+    </div>
+
+    <div class="callout-box">
+      <div style="font-weight:900;margin-bottom:4px;">☁ 私人雲 Synology Drive / DS file 同步流程：</div>
+      <div>1. <strong>上傳分享：</strong>點下方「匯出 JSON 存檔」，存到 iPhone「檔案」後，用 Synology App 上傳到共用資料夾。</div>
+      <div>2. <strong>接收同步：</strong>從 Synology App 取得旅伴最新的 <code>.json</code> 檔，點下方「匯入 JSON 還原」。</div>
+      <div style="margin-top:4px;color:#B91C1C;font-weight:800;">⚠ 防覆蓋提醒：匯入會覆蓋目前畫面資料，建議匯入前先匯出一份留底！</div>
+    </div>
+
+    <div class="field">
+      <label>建議備份檔名（自動帶入目的地、日期與編輯者）</label>
+      <input class="input" id="backupFileNameInput" value="${esc(suggestedFilename)}" />
+    </div>
+
+    <button class="arcade-btn pink block" style="margin-bottom:10px;" onclick="exportTripJson()">⬇ 1. 匯出 JSON 存檔（準備傳至 Synology）</button>
+
+    <label class="arcade-btn mint block" style="cursor:pointer;">
+      ⬆ 2. 匯入 JSON 檔（從 Synology 載入旅伴進度）
+      <input type="file" accept=".json,application/json" style="display:none;" onchange="importTripJson(event)" />
+    </label>
+
+    ${state.lastSyncNote ? `<div style="margin-top:10px;font-size:11px;font-weight:800;opacity:0.8;text-align:center;">最近紀錄：${esc(state.lastSyncNote)}</div>` : ''}
+  `);
 }
 
 function exportTripJson() {
   const filename = (document.getElementById('backupFileNameInput')?.value.trim() || 'travel-arcade-backup.json');
   const finalName = filename.endsWith('.json') ? filename : filename + '.json';
-  const payload = { version: APP_VERSION, exportedAt: new Date().toISOString(), exportedBy: state.editorName || '我', app: 'TRAVEL ARCADE', data: state };
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    exportedBy: state.editorName || '我',
+    app: 'TRAVEL ARCADE',
+    data: state
+  };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = finalName;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-  state.lastSyncNote = '已匯出 ' + finalName + ' (' + new Date().toLocaleTimeString('zh-TW', { hour12: false }) + ')';
-  saveState(); showToast('已匯出 ' + finalName + '！');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = finalName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  state.lastSyncNote = `已匯出 ${finalName} (${new Date().toLocaleTimeString('zh-TW', { hour12: false })})`;
+  saveState();
+  showToast(`已匯出 ${finalName}！`);
 }
 
 function importTripJson(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
-  if (!confirm('確定要匯入「' + file.name + '」嗎？\n這將會覆蓋目前手機上的行程與記帳進度（建議先匯出目前版本備份）。')) { event.target.value = ''; return; }
+  const ok = confirm(`確定要匯入「${file.name}」嗎？\n這將會覆蓋目前手機上的行程與記帳進度（建議先匯出目前版本備份）。`);
+  if (!ok) {
+    event.target.value = '';
+    return;
+  }
   const reader = new FileReader();
   reader.onload = function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
       const nextState = parsed.data ? parsed.data : parsed;
-      if (!nextState || !nextState.trip || !Array.isArray(nextState.days)) { alert('檔案格式不符，請確認選擇的是 TRAVEL ARCADE 匯出的 JSON 檔。'); return; }
+      if (!nextState || !nextState.trip || !Array.isArray(nextState.days)) {
+        alert('檔案格式不符，請確認選擇的是 TRAVEL ARCADE 匯出的 JSON 檔。');
+        return;
+      }
       state = nextState;
-      state.lastSyncNote = '已匯入 ' + file.name + '（來自 ' + (parsed.exportedBy || '旅伴') + '）';
-      saveState(); closeModal(); applyAppIconAndTitle(state.trip && state.trip.homeName, state.trip && state.trip.customIcon); renderAll();
+      state.lastSyncNote = `已匯入 ${file.name}（來自 ${parsed.exportedBy || '旅伴'}）`;
+      saveState();
+      closeModal();
+      renderAll();
       showToast('已成功從 JSON 還原旅程進度！');
-    } catch (err) { alert('JSON 檔案解析失敗，請確認檔案是否完整。'); }
+    } catch (err) {
+      alert('JSON 檔案解析失敗，請確認檔案是否完整。');
+    }
   };
   reader.readAsText(file);
 }
 
+// 3. 其他編輯彈窗
 function openFlightStayModal() {
-  openModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>✈ 編輯航班與住宿資訊</strong><button class="arcade-btn sm" onclick="closeModal()">✕</button></div><div class="field"><label>航班資訊</label><textarea class="input" rows="4" id="fsFlight">' + esc(state.trip.flightInfo) + '</textarea></div><div class="field"><label>住宿資訊</label><textarea class="input" rows="3" id="fsStay">' + esc(state.trip.stayInfo) + '</textarea></div><button class="arcade-btn pink block" onclick="saveFlightStay()">✔ 儲存</button>');
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>✈ 編輯航班與住宿資訊</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>航班資訊</label>
+      <textarea class="input" rows="4" id="fsFlight">${esc(state.trip.flightInfo)}</textarea>
+    </div>
+    <div class="field">
+      <label>住宿資訊</label>
+      <textarea class="input" rows="3" id="fsStay">${esc(state.trip.stayInfo)}</textarea>
+    </div>
+    <button class="arcade-btn pink block" onclick="saveFlightStay()">✔ 儲存</button>
+  `);
 }
-function saveFlightStay() { state.trip.flightInfo = document.getElementById('fsFlight').value; state.trip.stayInfo = document.getElementById('fsStay').value; saveState(); closeModal(); renderAll(); showToast('航班與住宿資訊已更新！'); }
+
+function saveFlightStay() {
+  state.trip.flightInfo = document.getElementById('fsFlight').value;
+  state.trip.stayInfo = document.getElementById('fsStay').value;
+  saveState();
+  closeModal();
+  renderAll();
+  showToast('航班與住宿資訊已更新！');
+}
 
 function openAlertModal() {
-  const dayOpts = state.days.map(function(_, i) { return '<option value="' + i + '">LEVEL 0' + (i + 1) + ' (' + esc(formatDayShort(state.trip.startDate, i)) + ')</option>'; }).join('');
-  openModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>🎫 新增重要提醒</strong><button class="arcade-btn sm" onclick="closeModal()">✕</button></div><div class="field"><label>提醒內容</label><input class="input" id="alText" placeholder="例如：15:00 少女峰火車票開搶" /></div><div class="field"><label>關聯天數關卡（選填）</label><select class="input" id="alDay"><option value="">不指定</option>' + dayOpts + '</select></div><button class="arcade-btn pink block" onclick="saveNewAlert()">✔ 新增提醒</button>');
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>🎫 新增重要提醒</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>提醒內容</label>
+      <input class="input" id="alText" placeholder="例如：15:00 少女峰火車票開搶" />
+    </div>
+    <div class="field">
+      <label>關聯天數關卡（選填）</label>
+      <select class="input" id="alDay">
+        <option value="">不指定</option>
+        ${state.days.map((_, i) => `<option value="${i}">LEVEL 0${i + 1} (${formatDayShort(state.trip.startDate, i)})</option>`).join('')}
+      </select>
+    </div>
+    <button class="arcade-btn pink block" onclick="saveNewAlert()">✔ 新增提醒</button>
+  `);
 }
-function saveNewAlert() { const txt = document.getElementById('alText').value.trim(); if (!txt) return; const dVal = document.getElementById('alDay').value; state.trip.alerts.push({ text: txt, targetDay: dVal === '' ? null : Number(dVal) }); saveState(); closeModal(); renderAll(); showToast('已新增重要提醒！'); }
+
+function saveNewAlert() {
+  const txt = document.getElementById('alText').value.trim();
+  if (!txt) return;
+  const dVal = document.getElementById('alDay').value;
+  state.trip.alerts.push({
+    text: txt,
+    targetDay: dVal === '' ? null : Number(dVal)
+  });
+  saveState();
+  closeModal();
+  renderAll();
+  showToast('已新增重要提醒！');
+}
 
 function openEditDayHeaderModal(dayIdx) {
   const d = state.days[dayIdx];
-  openModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>✎ 編輯 LEVEL 0' + (dayIdx + 1) + ' 關卡標題</strong><button class="arcade-btn sm" onclick="closeModal()">✕</button></div><div class="field"><label>英文關卡主標題</label><input class="input" id="dhTitle" value="' + esc(d.title) + '" /></div><div class="field"><label>中文副標題 / 今日主題</label><input class="input" id="dhSub" value="' + esc(d.subtitle) + '" /></div><button class="arcade-btn pink block" onclick="saveDayHeader(' + dayIdx + ')">✔ 儲存</button>');
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>✎ 編輯 LEVEL 0${dayIdx + 1} 關卡標題</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>英文關卡主標題</label>
+      <input class="input" id="dhTitle" value="${esc(d.title)}" />
+    </div>
+    <div class="field">
+      <label>中文副標題 / 今日主題</label>
+      <input class="input" id="dhSub" value="${esc(d.subtitle)}" />
+    </div>
+    <button class="arcade-btn pink block" onclick="saveDayHeader(${dayIdx})">✔ 儲存</button>
+  `);
 }
-function saveDayHeader(dayIdx) { state.days[dayIdx].title = document.getElementById('dhTitle').value.trim() || ('STAGE 0' + (dayIdx + 1)); state.days[dayIdx].subtitle = document.getElementById('dhSub').value.trim(); saveState(); closeModal(); renderAll(); }
+
+function saveDayHeader(dayIdx) {
+  state.days[dayIdx].title = document.getElementById('dhTitle').value.trim() || `STAGE 0${dayIdx + 1}`;
+  state.days[dayIdx].subtitle = document.getElementById('dhSub').value.trim();
+  saveState();
+  closeModal();
+  renderAll();
+}
 
 function openQuestModal(dayIdx, itemIdx) {
   const isNew = itemIdx === -1;
-  const item = isNew ? { time: '', badge: '想去', cat: '景點', title: '', localName: '', note: '', done: false } : state.days[dayIdx].items[itemIdx];
-  const catOpts = ['景點', '美食', '咖啡廳', '交通', '購物', '住宿'].map(function(c) { return '<option value="' + c + '" ' + (item.cat === c ? 'selected' : '') + '>' + c + '</option>'; }).join('');
-  openModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>' + (isNew ? '＋ 新增行程景點' : '✎ 編輯行程景點') + '</strong><button class="arcade-btn sm" onclick="closeModal()">✕</button></div><div class="row-2"><div class="field"><label>預計時間</label><input class="input" id="qTime" value="' + esc(item.time) + '" placeholder="例如 14:30" /></div><div class="field"><label>分類標籤</label><select class="input" id="qCat">' + catOpts + '</select></div></div><div class="field"><label>景點 / 活動名稱 *</label><input class="input" id="qTitle" value="' + esc(item.title) + '" placeholder="例如：清水寺、策馬特小鎮" /></div><div class="field"><label>當地原文名稱 / 地址</label><input class="input" id="qLocal" value="' + esc(item.localName) + '" placeholder="例如：清水寺 / Zermatt" /></div><div class="field"><label>備註 / 訂位資訊</label><textarea class="input" rows="2" id="qNote">' + esc(item.note) + '</textarea></div><button class="arcade-btn pink block" onclick="saveQuest(' + dayIdx + ', ' + itemIdx + ')">✔ 儲存景點</button>');
+  const item = isNew
+    ? { time: '', badge: '想去', cat: '景點', title: '', localName: '', note: '', done: false }
+    : state.days[dayIdx].items[itemIdx];
+
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>${isNew ? '＋ 新增行程景點' : '✎ 編輯行程景點'}</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>預計時間</label>
+        <input class="input" id="qTime" value="${esc(item.time)}" placeholder="例如 14:30" />
+      </div>
+      <div class="field">
+        <label>分類標籤</label>
+        <select class="input" id="qCat">
+          ${['景點', '美食', '咖啡廳', '交通', '購物', '住宿'].map(c => `<option value="${c}" ${item.cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>景點 / 活動名稱 *</label>
+      <input class="input" id="qTitle" value="${esc(item.title)}" placeholder="例如：清水寺、策馬特小鎮" />
+    </div>
+    <div class="field">
+      <label>當地原文名稱 / 地址（方便一鍵開地圖導航）</label>
+      <input class="input" id="qLocal" value="${esc(item.localName)}" placeholder="例如：清水寺 / Zermatt" />
+    </div>
+    <div class="field">
+      <label>備註 / 訂位資訊</label>
+      <textarea class="input" rows="2" id="qNote" placeholder="例如：已預約 15:00 場次">${esc(item.note)}</textarea>
+    </div>
+    <button class="arcade-btn pink block" onclick="saveQuest(${dayIdx}, ${itemIdx})">✔ 儲存景點</button>
+  `);
 }
+
 function saveQuest(dayIdx, itemIdx) {
   const title = document.getElementById('qTitle').value.trim();
-  if (!title) { alert('請輸入景點名稱！'); return; }
-  const obj = { id: itemIdx === -1 ? 'q_' + Date.now() : state.days[dayIdx].items[itemIdx].id, time: document.getElementById('qTime').value.trim(), cat: document.getElementById('qCat').value, badge: itemIdx === -1 ? '想去' : state.days[dayIdx].items[itemIdx].badge, title: title, localName: document.getElementById('qLocal').value.trim(), note: document.getElementById('qNote').value.trim(), done: itemIdx === -1 ? false : state.days[dayIdx].items[itemIdx].done };
-  if (itemIdx === -1) state.days[dayIdx].items.push(obj); else state.days[dayIdx].items[itemIdx] = obj;
-  saveState(); closeModal(); renderAll(); showToast('行程已儲存！');
+  if (!title) {
+    alert('請輸入景點名稱！');
+    return;
+  }
+  const obj = {
+    id: itemIdx === -1 ? 'q_' + Date.now() : state.days[dayIdx].items[itemIdx].id,
+    time: document.getElementById('qTime').value.trim(),
+    cat: document.getElementById('qCat').value,
+    badge: itemIdx === -1 ? '想去' : state.days[dayIdx].items[itemIdx].badge,
+    title,
+    localName: document.getElementById('qLocal').value.trim(),
+    note: document.getElementById('qNote').value.trim(),
+    done: itemIdx === -1 ? false : state.days[dayIdx].items[itemIdx].done
+  };
+  if (itemIdx === -1) state.days[dayIdx].items.push(obj);
+  else state.days[dayIdx].items[itemIdx] = obj;
+
+  saveState();
+  closeModal();
+  renderAll();
+  showToast('行程已儲存！');
 }
 
 function openBagModal() {
-  const catOpts = ['必吃美食', '咖啡廳', '購物血拼', '美妝保養', '必買伴手禮', '拍照景點', '備用景點'].map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
-  openModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>🎒 新增願望道具</strong><button class="arcade-btn sm" onclick="closeModal()">✕</button></div><div class="field"><label>分類</label><select class="input" id="bCat">' + catOpts + '</select></div><div class="field"><label>道具名稱 *</label><input class="input" id="bName" placeholder="例如：一蘭拉麵、瑞士蓮巧克力" /></div><div class="field"><label>當地原文名稱（選填）</label><input class="input" id="bLocal" /></div><div class="field"><label>備註（選填）</label><input class="input" id="bNote" /></div><button class="arcade-btn pink block" onclick="saveBagItem()">✔ 放進背包</button>');
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>🎒 新增願望道具</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>分類</label>
+      <select class="input" id="bCat">
+        ${['必吃美食', '咖啡廳', '購物血拼', '美妝保養', '必買伴手禮', '拍照景點', '備用景點'].map(c => `<option value="${c}">${c}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label>道具名稱 *</label>
+      <input class="input" id="bName" placeholder="例如：一蘭拉麵、瑞士蓮巧克力" />
+    </div>
+    <div class="field">
+      <label>當地原文名稱（選填）</label>
+      <input class="input" id="bLocal" />
+    </div>
+    <div class="field">
+      <label>備註（選填）</label>
+      <input class="input" id="bNote" placeholder="例如：幫家人帶兩盒" />
+    </div>
+    <button class="arcade-btn pink block" onclick="saveBagItem()">✔ 放進背包</button>
+  `);
 }
+
 function saveBagItem() {
   const name = document.getElementById('bName').value.trim();
   if (!name) return;
-  state.bagItems.push({ id: 'b_' + Date.now(), cat: document.getElementById('bCat').value, name: name, localName: document.getElementById('bLocal').value.trim(), note: document.getElementById('bNote').value.trim() });
-  saveState(); closeModal(); renderAll(); showToast('已收入旅行背包！');
+  state.bagItems.push({
+    id: 'b_' + Date.now(),
+    cat: document.getElementById('bCat').value,
+    name,
+    localName: document.getElementById('bLocal').value.trim(),
+    note: document.getElementById('bNote').value.trim()
+  });
+  saveState();
+  closeModal();
+  renderAll();
+  showToast('已收入旅行背包！');
 }
 
 function openExpenseModal() {
   const members = (state.trip.companions && state.trip.companions.length) ? state.trip.companions : ['我'];
-  const dayOpts = state.days.map(function(_, i) { return '<option value="' + i + '" ' + (i === state.activeDayIndex ? 'selected' : '') + '>DAY ' + (i + 1) + '</option>'; }).join('');
-  const payerOpts = members.map(function(m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
-  openModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>🪙 新增一筆消費（' + esc(state.trip.currencyCode) + '）</strong><button class="arcade-btn sm" onclick="closeModal()">✕</button></div><div class="row-2"><div class="field"><label>所屬天數</label><select class="input" id="exDay">' + dayOpts + '</select></div><div class="field"><label>金額（' + esc(state.trip.currencyCode) + '）*</label><input class="input" type="number" id="exAmt" placeholder="輸入當地金額" /></div></div><div class="field"><label>消費項目 *</label><input class="input" id="exTitle" placeholder="例如：午餐拉麵、車票" /></div><div class="row-2"><div class="field"><label>支出類型</label><select class="input" id="exType"><option value="shared">共同支出（自動分帳）</option><option value="personal">個人支出</option></select></div><div class="field"><label>誰先代墊付款</label><select class="input" id="exPayer">' + payerOpts + '</select></div></div><div class="field"><label>備註（選填）</label><input class="input" id="exNote" /></div><button class="arcade-btn pink block" onclick="saveExpense()">✔ 記帳完成</button>');
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>🪙 新增一筆消費（${esc(state.trip.currencyCode)}）</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>所屬天數</label>
+        <select class="input" id="exDay">
+          ${state.days.map((_, i) => `<option value="${i}" ${i === state.activeDayIndex ? 'selected' : ''}>DAY ${i + 1}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>金額（${esc(state.trip.currencyCode)}）*</label>
+        <input class="input" type="number" id="exAmt" placeholder="輸入當地金額" />
+      </div>
+    </div>
+    <div class="field">
+      <label>消費項目 *</label>
+      <input class="input" id="exTitle" placeholder="例如：午餐拉麵、車票" />
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>支出類型</label>
+        <select class="input" id="exType">
+          <option value="shared">共同支出（自動分帳）</option>
+          <option value="personal">個人支出</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>誰先代墊付款</label>
+        <select class="input" id="exPayer">
+          ${members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>備註（選填）</label>
+      <input class="input" id="exNote" />
+    </div>
+    <button class="arcade-btn pink block" onclick="saveExpense()">✔ 記帳完成</button>
+  `);
 }
+
 function saveExpense() {
   const title = document.getElementById('exTitle').value.trim();
   const amount = Number(document.getElementById('exAmt').value);
-  if (!title || !amount || amount <= 0) { alert('請輸入消費項目與正確金額！'); return; }
-  state.expenses.push({ id: 'e_' + Date.now(), dayIndex: Number(document.getElementById('exDay').value) || 0, title: title, amount: amount, type: document.getElementById('exType').value, payer: document.getElementById('exPayer').value, note: document.getElementById('exNote').value.trim() });
-  saveState(); closeModal(); renderAll(); showToast('已記帳 ' + formatMoney(amount) + '！');
+  if (!title || !amount || amount <= 0) {
+    alert('請輸入消費項目與正確金額！');
+    return;
+  }
+  state.expenses.push({
+    id: 'e_' + Date.now(),
+    dayIndex: Number(document.getElementById('exDay').value) || 0,
+    title,
+    amount,
+    type: document.getElementById('exType').value,
+    payer: document.getElementById('exPayer').value,
+    note: document.getElementById('exNote').value.trim()
+  });
+  saveState();
+  closeModal();
+  renderAll();
+  showToast(`已記帳 ${formatMoney(amount)}！`);
 }
 
 function openReadyModal(idx) {
   const isNew = idx === -1;
   const r = isNew ? { title: '', note: '', done: false } : state.readyList[idx];
-  openModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>' + (isNew ? '＋ 新增行前準備項目' : '✎ 編輯準備項目') + '</strong><button class="arcade-btn sm" onclick="closeModal()">✕</button></div><div class="field"><label>項目名稱 *</label><input class="input" id="rTitle" value="' + esc(r.title) + '" placeholder="例如：轉接頭、常備藥品" /></div><div class="field"><label>說明備註</label><input class="input" id="rNote" value="' + esc(r.note) + '" /></div><button class="arcade-btn pink block" onclick="saveReady(' + idx + ')">✔ 儲存</button>');
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>${isNew ? '＋ 新增行前準備項目' : '✎ 編輯準備項目'}</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>項目名稱 *</label>
+      <input class="input" id="rTitle" value="${esc(r.title)}" placeholder="例如：轉接頭、常備藥品" />
+    </div>
+    <div class="field">
+      <label>說明備註</label>
+      <input class="input" id="rNote" value="${esc(r.note)}" placeholder="例如：歐規雙圓孔轉接頭 2 個" />
+    </div>
+    <button class="arcade-btn pink block" onclick="saveReady(${idx})">✔ 儲存</button>
+  `);
 }
+
 function saveReady(idx) {
   const title = document.getElementById('rTitle').value.trim();
   if (!title) return;
-  const obj = { id: idx === -1 ? 'r_' + Date.now() : state.readyList[idx].id, title: title, note: document.getElementById('rNote').value.trim(), done: idx === -1 ? false : state.readyList[idx].done };
-  if (idx === -1) state.readyList.push(obj); else state.readyList[idx] = obj;
-  saveState(); closeModal(); renderAll();
+  const obj = {
+    id: idx === -1 ? 'r_' + Date.now() : state.readyList[idx].id,
+    title,
+    note: document.getElementById('rNote').value.trim(),
+    done: idx === -1 ? false : state.readyList[idx].done
+  };
+  if (idx === -1) state.readyList.push(obj);
+  else state.readyList[idx] = obj;
+  saveState();
+  closeModal();
+  renderAll();
 }
 
-setInterval(function() {
+// 每秒更新首頁倒數與當地時鐘
+setInterval(() => {
   if (state.activeTab !== 'start') return;
   const cd = getCountdownParts();
   const dEl = document.getElementById('cdDays');
@@ -1799,11 +2461,10 @@ setInterval(function() {
   const clkEl = document.getElementById('localClockPill');
   if (clkEl) {
     const clk = getLocalClockInfo();
-    clkEl.textContent = '🕒 ' + state.trip.destination + '時間 ' + clk.localTimeStr + '（' + clk.diffText + '）';
+    clkEl.textContent = `🕒 ${state.trip.destination}時間 ${clk.localTimeStr}（${clk.diffText}）`;
   }
 }, 1000);
 
-applyAppIconAndTitle(state.trip && state.trip.homeName, state.trip && state.trip.customIcon);
 renderAll();
 </script>
 </body>
