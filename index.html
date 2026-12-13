@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRAVEL ARCADE | 旅行遊戲儀表板</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入像素字體與繁體中文字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Silkscreen:wght@400;700&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       Y2K x K-POP x 復古街機視覺系統與自訂樣式
+       ===================================================================== */
+    :root {
+      --bg-sky: #8ecae6;
+      --bg-sky-deep: #6bb5dc;
+      --card-cream: #fffdf5;
+      --arcade-yellow: #ffe66d;
+      --arcade-pink: #ff6b9d;
+      --arcade-mint: #7ae582;
+      --arcade-lavender: #c7b8ea;
+      --arcade-cyan: #72efdd;
+      --ink-black: #141418;
+      --hard-shadow: 4px 4px 0px #141418;
+      --hard-shadow-sm: 2.5px 2.5px 0px #141418;
+      --hard-shadow-lg: 6px 6px 0px #141418;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-black);
+      background-color: var(--bg-sky);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.55) 2.2px, transparent 2.2px),
+        radial-gradient(rgba(20, 20, 24, 0.08) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'Silkscreen', 'VT323', monospace;
+      letter-spacing: 0.03em;
+    }
+
+    .font-vt {
+      font-family: 'VT323', monospace;
+    }
+
+    /* 街機硬邊陰影與厚黑描邊 */
+    .arcade-card {
+      background: var(--card-cream);
+      border: 3px solid var(--ink-black);
+      border-radius: 16px;
+      box-shadow: var(--hard-shadow);
+    }
+
+    .arcade-card-lg {
+      background: var(--card-cream);
+      border: 3.5px solid var(--ink-black);
+      border-radius: 18px;
+      box-shadow: var(--hard-shadow-lg);
+    }
+
+    .arcade-window-bar {
+      border-bottom: 3px solid var(--ink-black);
+      border-top-left-radius: 13px;
+      border-top-right-radius: 13px;
+    }
+
+    .arcade-btn {
+      border: 2.5px solid var(--ink-black);
+      border-radius: 11px;
+      box-shadow: var(--hard-shadow-sm);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .arcade-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3.5px 3.5px 0px #141418;
+    }
+
+    .arcade-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0.5px 0.5px 0px #141418;
+    }
+
+    .arcade-badge {
+      border: 2px solid var(--ink-black);
+      border-radius: 8px;
+      box-shadow: 2px 2px 0px #141418;
+    }
+
+    /* 拍立得與韓系拼貼相框 */
+    .polaroid-frame {
+      background: #ffffff;
+      border: 3px solid var(--ink-black);
+      border-radius: 14px;
+      padding: 8px 8px 14px 8px;
+      box-shadow: var(--hard-shadow);
+      position: relative;
+    }
+
+    /* 自訂捲軸美化 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #141418;
+      border-radius: 999px;
+      border: 2px solid #ffe66d;
+    }
+
+    /* 任務通關動畫 */
+    @keyframes popClear {
+      0% { transform: scale(0.85) rotate(-2deg); opacity: 0; }
+      70% { transform: scale(1.04) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .mission-pop {
+      animation: popClear 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 底部街機導覽列安全間距 */
+    .bottom-dock-spacer {
+      height: 104px;
+    }
+
+    /* 隱藏原生卷軸但保留滑動（用於關卡分頁列） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部街機狀態列 -->
+  <header class="sticky top-0 z-30 bg-[#77bfe3]/95 backdrop-blur-sm border-b-[3px] border-[#141418]">
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- 像素愛心與搖桿徽章 -->
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#ff6b9d] border-2 border-[#141418] shadow-[2px_2px_0_#141418] shrink-0">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 4h4v2h2v2h4V6h2V4h4v6h-2v2h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-2H2V4h2z"/>
+          </svg>
+        </span>
+        <div class="truncate">
+          <div class="font-pixel text-xs sm:text-sm font-bold text-[#141418] truncate leading-tight">
+            TRAVEL ARCADE
+          </div>
+          <div id="headerSubtitle" class="text-[11px] sm:text-xs font-bold text-[#141418]/80 truncate">
+            旅行遊戲儀表板 · Y2K K-POP EDITION
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側快速工具列：預設切換 / 編輯設定 / 備份還原 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="btnToggleSample"
+          type="button"
+          class="arcade-btn bg-[#ffe66d] px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-[#141418]"
+          title="切換釜山示範行程或空白自訂行程"
+        >
+          預設/空白
+        </button>
+        <button
+          id="btnOpenSetup"
+          type="button"
+          class="arcade-btn bg-[#72efdd] px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-[#141418]"
+        >
+          ⚙ 設定
+        </button>
+        <button
+          id="btnOpenBackup"
+          type="button"
+          class="arcade-btn bg-[#c7b8ea] px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-[#141418]"
+        >
+          💾 存檔
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 訊息提示橫幅（取代 alert） -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- 主內容容器 -->
+  <main id="appMain" class="max-w-3xl mx-auto px-3 sm:px-5 pt-4">
+    <!-- 各分頁由 JavaScript 動態渲染 -->
+  </main>
+
+  <div class="bottom-dock-spacer"></div>
+
+  <!-- =====================================================================
+       底部 5 大街機分頁導覽列：START / LEVEL / BAG / COIN / READY
+       ===================================================================== -->
+  <nav
+    aria-label="主導覽列"
+    class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl bg-[#ffe66d] border-[3.5px] border-[#141418] rounded-2xl shadow-[5px_5px_0px_#141418] px-1.5 py-1.5"
+  >
+    <div id="bottomNavGrid" class="grid grid-cols-5 gap-1 sm:gap-2">
+      <!-- 導覽按鈕由 JS 渲染 -->
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       通用互動彈窗（Modal）：旅行設定 / 新增編輯行程 / 新增背包道具 / 記帳 / 行前項目 / 備份還原 / 派入行程
+       ===================================================================== -->
+  <div
+    id="modalBackdrop"
+    class="fixed inset-0 z-50 bg-[#141418]/65 backdrop-blur-[2px] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto"
+  >
+    <div
+      id="modalCard"
+      class="arcade-card-lg w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden my-auto"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="arcade-window-bar bg-[#ffe66d] px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[#ff6b9d] border-2 border-[#141418]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#ffe66d] border-2 border-[#141418]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#72efdd] border-2 border-[#141418]"></span>
+          <h2 id="modalTitle" class="font-bold text-sm sm:text-base ml-1 text-[#141418]">視窗標題</h2>
+        </div>
+        <button
+          id="btnCloseModal"
+          type="button"
+          class="arcade-btn bg-[#ff6b9d] text-white font-bold text-xs px-2.5 py-1"
+          aria-label="關閉視窗"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="modalBody" class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- 動態表單內容 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       主程式邏輯
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'TRAVEL_ARCADE_DASHBOARD_V1';
+
+      // 預設釜山示範資料（可一鍵切換為空白自訂狀態）
+      function createSampleState() {
+        const now = new Date();
+        const futureStart = new Date(now.getTime() + 18 * 24 * 60 * 60 * 1000);
+        const futureEnd = new Date(now.getTime() + 22 * 24 * 60 * 60 * 1000);
+
+        const toDateStr = (d) => {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${y}-${m}-${day}`;
+        };
+
+        const startStr = toDateStr(futureStart);
+        const endStr = toDateStr(futureEnd);
+
+        return {
+          mode: 'sample',
+          activeTab: 'start',
+          selectedDayIndex: 0,
+          bagFilter: '全部',
+          trip: {
+            title: 'BUSAN TRAVEL ARCADE',
+            country: '韓國',
+            city: '釜山',
+            timezone: 'Asia/Seoul',
+            lat: 35.1796,
+            lon: 129.0756,
+            startDate: startStr,
+            endDate: endStr,
+            daysCount: 5,
+            travelersText: 'Belinda、旅伴',
+            travelersCount: 2,
+            flightInfo: 'BR194 台北 TPE 07:45 → 釜山 PUS 11:00\nBR193 釜山 PUS 11:15 → 台北 TPE 12:45（長榮經濟艙·各23kg托運）',
+            accommodationInfo: '海雲台／廣安里設計旅宿（確認訂房信後填入詳細地址）',
+            preferences: '海景咖啡廳、韓式烤肉與海鮮、K-POP 潮流選品、無人機燈光秀與夜景',
+            confirmedBookings: '天空膠囊列車（青沙浦→尾浦 17:30 目標）、廣安里無人機燈光秀（週六場次確認）',
+            currencyCode: 'KRW',
+            currencySymbol: '₩',
+            totalBudget: 1500000,
+            exchangeRate: 43.5
+          },
+          weather: {
+            temp: 8,
+            feelsLike: 5,
+            minTemp: 3,
+            maxTemp: 11,
+            condition: '晴時多雲 · 海風微涼',
+            source: 'Open-Meteo 即時／氣候推估',
+            updatedAt: '剛剛',
+            ootdSummary: '洋蔥式穿搭＋防風外套，海邊風大建議戴毛帽與圍巾，隨時進咖啡廳回溫。',
+            ootdTags: ['發熱衣', '針織毛衣', '防風/羽絨外套', '舒適好走球鞋']
+          },
+          days: [
+            {
+              level: 1,
+              title: 'HELLO BUSAN',
+              subtitle: '抵達釜山 · 海景咖啡 · 廣安里夜景',
+              accentColor: '#ff6b9d',
+              gradient: 'linear-gradient(135deg, #1d3557 0%, #457b9d 55%, #ff6b9d 140%)',
+              ootdNote: '剛抵達與傍晚海邊溫差較大，建議穿好穿脫的連帽/防風外套。',
+              items: [
+                {
+                  id: 'd1-1',
+                  period: 'NOON',
+                  time: '11:00',
+                  title: '抵達金海國際機場',
+                  subTitle: '김해국제공항',
+                  tag: '交通',
+                  priority: '必去',
+                  note: '長榮 BR194 抵達後領行李、兌換交通卡／T-money，搭輕軌轉地鐵前往市區。',
+                  address: '부산광역시 강서구 공항진로 108',
+                  done: true
+                },
+                {
+                  id: 'd1-2',
+                  period: 'NOON',
+                  time: '14:30',
+                  title: '廣安里海景咖啡廳',
+                  subTitle: '광안리 해변 카페',
+                  tag: '咖啡廳',
+                  priority: '必去',
+                  note: '廣安里海景第一排，挑一間喜歡的靠窗座位看廣安大橋與浪花。',
+                  address: '부산광역시 수영구 광안해변로 219',
+                  done: false
+                },
+                {
+                  id: 'd1-3',
+                  period: 'NIGHT',
+                  time: '19:30',
+                  title: '廣安里海水浴場與夜景散步',
+                  subTitle: '광안리해수욕장',
+                  tag: '景點',
+                  priority: '必去',
+                  note: '拍廣安大橋燈光與韓系拍立得，晚餐順路吃韓式炸雞或豬肉湯飯。',
+                  address: '부산광역시 수영구 광안동 192-20',
+                  done: false
+                }
+              ]
+            },
+            {
+              level: 2,
+              title: 'COAST & SKY CAPSULE',
+              subtitle: '海岸列車 · 天空膠囊 · 海東龍宮寺',
+              accentColor: '#72efdd',
+              gradient: 'linear-gradient(135deg, #0f4c5c 0%, #5f0f40 100%)',
+              ootdNote: '海岸線風速較強，膠囊列車與海邊拍照記得扣緊外套並注意防曬。',
+              items: [
+                {
+                  id: 'd2-1',
+                  period: 'MORNING',
+                  time: '09:30',
+                  title: '海東龍宮寺',
+                  subTitle: '해동용궁사',
+                  tag: '景點',
+                  priority: '必去',
+                  note: '建在海邊懸崖上的寺廟，階梯較多，穿防滑好走的鞋子最加分。',
+                  address: '부산광역시 기장군 기장읍 용궁길 86',
+                  done: false
+                },
+                {
+                  id: 'd2-2',
+                  period: 'NOON',
+                  time: '17:30',
+                  title: '海雲台藍線公園・天空膠囊列車',
+                  subTitle: '해운대블루라인파크 스카이캡슐',
+                  tag: '景點',
+                  priority: '預約',
+                  note: '青沙浦 → 尾浦（目標 17:30，備選 17:00），提前確認 QR Code 與搭乘月台。',
+                  address: '부산광역시 해운대구 청사포로 116',
+                  done: false
+                },
+                {
+                  id: 'd2-3',
+                  period: 'NIGHT',
+                  time: '20:00',
+                  title: '海雲台市場晚餐巡禮',
+                  subTitle: '해운대전통시장',
+                  tag: '美食',
+                  priority: '必吃',
+                  note: '辣炒年糕、海鮮煎餅、糖餅一次收集！',
+                  address: '부산광역시 해운대구 구남로41번길 22-1',
+                  done: false
+                }
+              ]
+            },
+            {
+              level: 3,
+              title: 'RETRO & K-STYLE',
+              subtitle: '甘川洞文化村 · 南浦洞商圈 · 樂天百貨',
+              accentColor: '#ffe66d',
+              gradient: 'linear-gradient(135deg, #ff6b9d 0%, #ffb703 100%)',
+              ootdNote: '甘川洞上下坡多，建議搭配輕便斜背包與高回彈運動鞋。',
+              items: [
+                {
+                  id: 'd3-1',
+                  period: 'MORNING',
+                  time: '10:00',
+                  title: '甘川洞文化村',
+                  subTitle: '감천문화마을',
+                  tag: '景點',
+                  priority: '必去',
+                  note: '彩色階梯小王子與韓系街景拍照打卡，順便蓋集章地圖。',
+                  address: '부산광역시 사하구 감내2로 203',
+                  done: false
+                },
+                {
+                  id: 'd3-2',
+                  period: 'NOON',
+                  time: '14:00',
+                  title: '南浦洞 & BIFF 廣場逛街',
+                  subTitle: '남포동 BIFF광장',
+                  tag: '購物',
+                  priority: '必去',
+                  note: '逛韓系服飾品牌、美妝與零食補貨。',
+                  address: '부산광역시 중구 구덕로 44',
+                  done: false
+                }
+              ]
+            },
+            {
+              level: 4,
+              title: 'SEOMYEON & DRONE SHOW',
+              subtitle: '西面潮流商圈 · 韓式烤肉 · 週末無人機秀',
+              accentColor: '#c7b8ea',
+              gradient: 'linear-gradient(135deg, #3a0ca3 0%, #f72585 100%)',
+              ootdNote: '夜晚吹海風或逛室內百貨冷暖交替，帶件薄針織或外套最剛好。',
+              items: [
+                {
+                  id: 'd4-1',
+                  period: 'NOON',
+                  time: '13:00',
+                  title: '西面田浦咖啡街與選品店',
+                  subTitle: '전포카페거리',
+                  tag: '咖啡廳',
+                  priority: '必去',
+                  note: '搜刮質感甜點、香氛與潮流小店。',
+                  address: '부산광역시 부산진구 서전로38번길',
+                  done: false
+                },
+                {
+                  id: 'd4-2',
+                  period: 'NIGHT',
+                  time: '19:00',
+                  title: '廣安里無人機燈光秀（週六場）',
+                  subTitle: '광안리 M 드론라이트쇼',
+                  tag: '景點',
+                  priority: '預約',
+                  note: '出發前再次確認官方演出時間與天候公告。',
+                  address: '부산광역시 수영구 광안해변로 219',
+                  done: false
+                }
+              ]
+            },
+            {
+              level: 5,
+              title: 'SEE YOU AGAIN BUSAN',
+              subtitle: '最後採買 · 伴手禮打包 · 返程台灣',
+              accentColor: '#7ae582',
+              gradient: 'linear-gradient(135deg, #023e8a 0%, #0096c7 100%)',
+              ootdNote: '搭機當天以舒適好穿脫為主，留意行李限重與退稅單據。',
+              items: [
+                {
+                  id: 'd5-1',
+                  period: 'MORNING',
+                  time: '08:30',
+                  title: '前往金海國際機場辦理登機',
+                  subTitle: '김해국제공항 출발',
+                  tag: '交通',
+                  priority: '必去',
+                  note: '預留退稅、行李托運與安檢時間，準備搭乘 BR193 返台。',
+                  address: '부산광역시 강서구 공항진로 108',
+                  done: false
+                }
+              ]
+            }
+          ],
+          bagItems: [
+            {
+              id: 'b-1',
+              category: '必吃美食',
+              name: '密陽血腸豬肉湯飯',
+              subTitle: '밀양순대돼지국밥',
+              note: '加韭菜與蝦醬超對味，宵夜或午餐都很暖胃。',
+              collected: false
+            },
+            {
+              id: 'b-2',
+              category: '咖啡廳',
+              name: '海景第一排甜點咖啡廳',
+              subTitle: '광안리 오션뷰 카페',
+              note: '拍廣安大橋＋可頌/提拉米蘇。',
+              collected: false
+            },
+            {
+              id: 'b-3',
+              category: '韓國服飾品牌',
+              name: 'Mardi Mercredi / 韓系針織選品',
+              subTitle: '서면·해운대 편집숍',
+              note: '留意折扣季與退稅門檻。',
+              collected: false
+            },
+            {
+              id: 'b-4',
+              category: '美妝保養',
+              name: 'Olive Young 熱門面膜與修護精華',
+              subTitle: '올리브영 쇼핑 리스트',
+              note: '冬季保濕面膜、護唇膏與防曬棒。',
+              collected: false
+            },
+            {
+              id: 'b-5',
+              category: '必買伴手禮',
+              name: '海苔酥、蜂蜜奶油杏仁果、韓式茶包',
+              subTitle: '한국 기념품',
+              note: '分裝送同事與親友剛剛好。',
+              collected: false
+            },
+            {
+              id: 'b-6',
+              category: '拍照景點',
+              name: '白淺灘文化村海岸步道',
+              subTitle: '흰여울문화마을',
+              note: '藍白地中海感與海景拍照點。',
+              collected: false
+            }
+          ],
+          expenses: [
+            {
+              id: 'e-1',
+              dayIndex: 0,
+              title: '機場輕軌與 T-money 儲值',
+              amount: 24000,
+              splitType: 'shared',
+              payer: 'Belinda',
+              category: '交通',
+              note: '兩人交通卡初始儲值'
+            }
+          ],
+          prepItems: [
+            { id: 'p-1', title: '護照', note: '確認效期 6 個月以上', done: false },
+            { id: 'p-2', title: '機票', note: 'BR194 / BR193 已訂（2人）', done: true },
+            { id: 'p-3', title: '飯店 / 住宿', note: '確認訂房憑證與入住地址', done: false },
+            { id: 'p-4', title: '旅遊保險', note: '投保海外旅平險＋不便險', done: false },
+            { id: 'p-5', title: '網卡 / eSIM / 漫遊', note: '確認開通方式與流量', done: false },
+            { id: 'p-6', title: '外幣現金與信用卡', note: '準備韓元現鈔與海外回饋卡', done: false },
+            { id: 'p-7', title: '萬用轉接頭與行動電源', note: '韓國插座為 220V 圓孔雙腳（Type C/F）', done: false }
+          ]
+        };
+      }
+
+      // 空白自訂初始狀態（符合「初始不預設任何個人資料、旅遊地點及日期，待輸入後生成」需求）
+      function createBlankState() {
+        return {
+          mode: 'blank',
+          activeTab: 'start',
+          selectedDayIndex: 0,
+          bagFilter: '全部',
+          trip: {
+            title: 'MY TRAVEL ARCADE',
+            country: '',
+            city: '',
+            timezone: 'Asia/Taipei',
+            lat: null,
+            lon: null,
+            startDate: '',
+            endDate: '',
+            daysCount: 3,
+            travelersText: '',
+            travelersCount: 1,
+            flightInfo: '',
+            accommodationInfo: '',
+            preferences: '',
+            confirmedBookings: '',
+            currencyCode: 'KRW',
+            currencySymbol: '₩',
+            totalBudget: 0,
+            exchangeRate: 1
+          },
+          weather: {
+            temp: null,
+            feelsLike: null,
+            minTemp: null,
+            maxTemp: null,
+            condition: '尚未設定目的地天氣',
+            source: '輸入目的地後可更新天氣',
+            updatedAt: '—',
+            ootdSummary: '請先填寫旅遊國家/城市與日期，即可獲得穿搭建議。',
+            ootdTags: ['視當地氣溫調整']
+          },
+          days: [
+            { level: 1, title: 'LEVEL 01', subtitle: '點擊上方「設定」輸入目的地與日期', accentColor: '#ff6b9d', gradient: 'linear-gradient(135deg, #457b9d 0%, #ff6b9d 100%)', ootdNote: '', items: [] },
+            { level: 2, title: 'LEVEL 02', subtitle: '自由新增你的關卡景點與任務', accentColor: '#72efdd', gradient: 'linear-gradient(135deg, #1d3557 0%, #72efdd 140%)', ootdNote: '', items: [] },
+            { level: 3, title: 'LEVEL 03', subtitle: '完成每個景點任務解鎖通關進度', accentColor: '#ffe66d', gradient: 'linear-gradient(135deg, #5f0f40 0%, #ffe66d 150%)', ootdNote: '', items: [] }
+          ],
+          bagItems: [],
+          expenses: [],
+          prepItems: [
+            { id: 'bp-1', title: '護照', note: '確認效期 6 個月以上', done: false },
+            { id: 'bp-2', title: '機票 / 車票', note: '確認航班或交通班次資訊', done: false },
+            { id: 'bp-3', title: '住宿憑證', note: '確認飯店或民宿預訂資訊', done: false },
+            { id: 'bp-4', title: '旅遊保險', note: '確認保障範圍與緊急聯絡電話', done: false }
+          ]
+        };
+      }
+
+      // 載入狀態
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSampleState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.trip || !Array.isArray(parsed.days)) {
+            return createSampleState();
+          }
+          return parsed;
+        } catch (err) {
+          console.error('讀取 localStorage 失敗：', err);
+          return createSampleState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('儲存 localStorage 失敗：', err);
+          showToast('儲存失敗，請檢查瀏覽器空間或匯出 JSON 備份', 'error');
+        }
+      }
+
+      // 提示吐司
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const bgMap = {
+          info: 'bg-[#ffe66d]',
+          success: 'bg-[#7ae582]',
+          error: 'bg-[#ff6b9d] text-white'
+        };
+        el.className = `mission-pop arcade-card px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 ${bgMap[type] || bgMap.info}`;
+        el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 依天數調整 days 陣列長度，保留既有行程
+      function syncDaysArray(targetDays) {
+        const count = Math.max(1, Math.min(21, Number(targetDays) || 1));
+        state.trip.daysCount = count;
+        const palette = [
+          { accent: '#ff6b9d', grad: 'linear-gradient(135deg, #1d3557 0%, #ff6b9d 140%)' },
+          { accent: '#72efdd', grad: 'linear-gradient(135deg, #0f4c5c 0%, #5f0f40 100%)' },
+          { accent: '#ffe66d', grad: 'linear-gradient(135deg, #ff6b9d 0%, #ffb703 100%)' },
+          { accent: '#c7b8ea', grad: 'linear-gradient(135deg, #3a0ca3 0%, #f72585 100%)' },
+          { accent: '#7ae582', grad: 'linear-gradient(135deg, #023e8a 0%, #0096c7 100%)' }
+        ];
+
+        while (state.days.length < count) {
+          const idx = state.days.length;
+          const p = palette[idx % palette.length];
+          state.days.push({
+            level: idx + 1,
+            title: `LEVEL 0${idx + 1}`,
+            subtitle: `第 ${idx + 1} 天關卡探險`,
+            accentColor: p.accent,
+            gradient: p.grad,
+            ootdNote: '',
+            items: []
+          });
+        }
+        if (state.days.length > count) {
+          state.days = state.days.slice(0, count);
+        }
+        state.days.forEach((d, i) => {
+          d.level = i + 1;
+        });
+        if (state.selectedDayIndex >= count) {
+          state.selectedDayIndex = 0;
+        }
+      }
+
+      // 取得某一天日期字串（MM/DD (週X)）
+      function getDayDateLabel(dayIndex) {
+        if (!state.trip.startDate) return `DAY ${dayIndex + 1}`;
+        const parts = state.trip.startDate.split('-').map(Number);
+        if (parts.length !== 3) return `DAY ${dayIndex + 1}`;
+        const base = new Date(parts[0], parts[1] - 1, parts[2]);
+        base.setDate(base.getDate() + dayIndex);
+        const mm = String(base.getMonth() + 1).padStart(2, '0');
+        const dd = String(base.getDate()).padStart(2, '0');
+        const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+        return `${mm}/${dd} (${weekNames[base.getDay()]})`;
+      }
+
+      // 計算出發倒數
+      function getCountdownParts() {
+        if (!state.trip.startDate) {
+          return { set: false, days: '--', hours: '--', mins: '--', secs: '--', statusText: '尚未設定出發日期' };
+        }
+        const target = new Date(`${state.trip.startDate}T08:00:00`);
+        const now = new Date();
+        const diff = target.getTime() - now.getTime();
+        if (Number.isNaN(diff)) {
+          return { set: false, days: '--', hours: '--', mins: '--', secs: '--', statusText: '日期格式無效' };
+        }
+        if (diff <= 0) {
+          const elapsedDays = Math.floor(Math.abs(diff) / (1000 * 60 * 60 * 24)) + 1;
+          return {
+            set: true,
+            isDeparted: true,
+            days: '00',
+            hours: '00',
+            mins: '00',
+            secs: '00',
+            statusText: `旅程進行中或已出發（第 ${elapsedDays} 天）`
+          };
+        }
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        return {
+          set: true,
+          isDeparted: false,
+          days: String(days).padStart(2, '0'),
+          hours: String(hours).padStart(2, '0'),
+          mins: String(mins).padStart(2, '0'),
+          secs: String(secs).padStart(2, '0'),
+          statusText: '倒數計時中 · 準備解鎖關卡'
+        };
+      }
+
+      // 取得目的地當地時間字串
+      function getDestinationClockString() {
+        const tz = state.trip.timezone || 'Asia/Taipei';
+        try {
+          return new Intl.DateTimeFormat('zh-Hant', {
+            timeZone: tz,
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          }).format(new Date());
+        } catch {
+          return new Intl.DateTimeFormat('zh-Hant', {
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          }).format(new Date());
+        }
+      }
+
+      // 根據氣溫產生穿搭建議
+      function buildOotdByTemp(temp) {
+        if (temp === null || temp === undefined || Number.isNaN(Number(temp))) {
+          return {
+            summary: '輸入目的地與天氣後，自動為你配對當日穿搭建議。',
+            tags: ['舒適好走鞋款', '隨身水壺', '行動電源']
+          };
+        }
+        const t = Number(temp);
+        if (t <= 8) {
+          return {
+            summary: '氣溫偏冷／體感較低，建議洋蔥式穿搭＋保暖外套，海邊或室內外溫差大注意保暖。',
+            tags: ['發熱衣', '針織毛衣', '防風/羽絨外套', '圍巾/帽子']
+          };
+        }
+        if (t <= 16) {
+          return {
+            summary: '涼爽舒適天氣，適合長袖上衣搭配薄外套或風衣，早晚微涼記得加件外套。',
+            tags: ['長袖/衛衣', '薄外套/風衣', '長褲/長裙', '好走球鞋']
+          };
+        }
+        if (t <= 25) {
+          return {
+            summary: '溫暖宜人氣候，透氣上衣搭配薄罩衫即可，白天陽光充足記得防曬。',
+            tags: ['透氣T恤', '薄襯衫/防曬衫', '輕便下身', '太陽眼鏡']
+          };
+        }
+        return {
+          summary: '天氣炎熱，建議選擇涼感透氣材質、防曬用品與補充水分，室內冷氣強可帶薄衫。',
+          tags: ['涼感短袖', '防曬外套/帽', '透氣短褲/裙', '補充水分']
+        };
+      }
+
+      // 使用 Open-Meteo 免費 API 更新天氣（無需 API Key，含容錯備援）
+      async function refreshWeather(silent = false) {
+        const queryCity = (state.trip.city || state.trip.country || '').trim();
+        if (!queryCity) {
+          if (!silent) showToast('請先在「設定」填寫旅遊國家或城市', 'info');
+          return;
+        }
+
+        try {
+          let lat = state.trip.lat;
+          let lon = state.trip.lon;
+          let tz = state.trip.timezone;
+
+          if (!lat || !lon) {
+            const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(queryCity)}&count=1&language=zh&format=json`;
+            const geoRes = await fetch(geoUrl);
+            if (geoRes.ok) {
+              const geoData = await geoRes.json();
+              if (geoData.results && geoData.results.length > 0) {
+                lat = geoData.results[0].latitude;
+                lon = geoData.results[0].longitude;
+                tz = geoData.results[0].timezone || tz || 'auto';
+                state.trip.lat = lat;
+                state.trip.lon = lon;
+                if (geoData.results[0].timezone) {
+                  state.trip.timezone = geoData.results[0].timezone;
+                }
+              }
+            }
+          }
+
+          if (lat && lon) {
+            const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(tz || 'auto')}`;
+            const res = await fetch(weatherUrl);
+            if (res.ok) {
+              const data = await res.json();
+              const cur = data.current || {};
+              const daily = data.daily || {};
+              const temp = cur.temperature_2m !== undefined ? Math.round(cur.temperature_2m) : null;
+              const feels = cur.apparent_temperature !== undefined ? Math.round(cur.apparent_temperature) : temp;
+              const maxT = daily.temperature_2m_max && daily.temperature_2m_max.length ? Math.round(daily.temperature_2m_max[0]) : null;
+              const minT = daily.temperature_2m_min && daily.temperature_2m_min.length ? Math.round(daily.temperature_2m_min[0]) : null;
+
+              const codeMap = {
+                0: '晴朗無雲',
+                1: '大致晴朗',
+                2: '局部多雲',
+                3: '陰天',
+                45: '薄霧',
+                48: '霧凇',
+                51: '毛毛雨',
+                61: '小雨',
+                63: '中雨',
+                71: '小雪',
+                80: '陣雨',
+                95: '雷陣雨'
+              };
+              const condText = codeMap[cur.weather_code] || '天氣穩定';
+              const ootd = buildOotdByTemp(feels !== null ? feels : temp);
+              const nowTime = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' });
+
+              state.weather = {
+                temp,
+                feelsLike: feels,
+                minTemp: minT,
+                maxTemp: maxT,
+                condition: condText,
+                source: 'Open-Meteo 即時氣象',
+                updatedAt: nowTime,
+                ootdSummary: ootd.summary,
+                ootdTags: ootd.tags
+              };
+              saveState();
+              renderAll();
+              if (!silent) showToast(`已更新 ${queryCity} 天氣！`, 'success');
+              return;
+            }
+          }
+
+          // 若離線或無座標，使用氣候參考推估
+          const fallbackTemp = state.weather.temp ?? 14;
+          const ootd = buildOotdByTemp(fallbackTemp);
+          state.weather = {
+            ...state.weather,
+            temp: fallbackTemp,
+            feelsLike: fallbackTemp - 2,
+            minTemp: fallbackTemp - 3,
+            maxTemp: fallbackTemp + 4,
+            condition: state.weather.condition || '季節氣候參考',
+            source: '本地氣候參考（離線備援）',
+            updatedAt: '本地參考',
+            ootdSummary: ootd.summary,
+            ootdTags: ootd.tags
+          };
+          saveState();
+          renderAll();
+          if (!silent) showToast('目前無法連線即時天氣，已套用氣候參考', 'info');
+        } catch (err) {
+          console.error('更新天氣錯誤：', err);
+          if (!silent) showToast('天氣更新失敗，已保留現有資訊', 'error');
+        }
+      }
+
+      // 統計全旅程任務完成度
+      function getQuestStats() {
+        let total = 0;
+        let done = 0;
+        state.days.forEach((day) => {
+          (day.items || []).forEach((item) => {
+            total += 1;
+            if (item.done) done += 1;
+          });
+        });
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { total, done, pct };
+      }
+
+      // 統計行前準備進度
+      function getPrepStats() {
+        const total = state.prepItems.length;
+        const done = state.prepItems.filter((i) => i.done).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { total, done, pct };
+      }
+
+      // 統計金幣與分帳資料
+      function getFinanceStats() {
+        const budget = Number(state.trip.totalBudget) || 0;
+        const rate = Number(state.trip.exchangeRate) || 1;
+        let spent = 0;
+        let sharedSpent = 0;
+        let personalSpent = 0;
+        const dailyTotals = state.days.map(() => 0);
+
+        state.expenses.forEach((exp) => {
+          const amt = Number(exp.amount) || 0;
+          spent += amt;
+          if (exp.splitType === 'shared') {
+            sharedSpent += amt;
+          } else {
+            personalSpent += amt;
+          }
+          const dIdx = Number(exp.dayIndex) || 0;
+          if (dIdx >= 0 && dIdx < dailyTotals.length) {
+            dailyTotals[dIdx] += amt;
+          }
+        });
+
+        const remaining = budget > 0 ? budget - spent : null;
+        const travelers = (state.trip.travelersText || '')
+          .split(/[、,，\s]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const peopleCount = Math.max(travelers.length || Number(state.trip.travelersCount) || 1, 1);
+        const perPersonShared = sharedSpent / peopleCount;
+
+        return {
+          budget,
+          rate,
+          spent,
+          sharedSpent,
+          personalSpent,
+          remaining,
+          dailyTotals,
+          travelers,
+          peopleCount,
+          perPersonShared
+        };
+      }
+
+      // =====================================================================
+      // 渲染底部導覽列
+      // =====================================================================
+      function renderBottomNav() {
+        const tabs = [
+          { id: 'start', en: 'START', zh: '首頁', color: '#ff6b9d', icon: '▶' },
+          { id: 'level', en: 'LEVEL', zh: '行程', color: '#72efdd', icon: '🗺' },
+          { id: 'bag', en: 'BAG', zh: '背包', color: '#7ae582', icon: '🎒' },
+          { id: 'coin', en: 'COIN', zh: '金幣', color: '#ffe66d', icon: '🪙' },
+          { id: 'ready', en: 'READY', zh: '準備', color: '#c7b8ea', icon: '✅' }
+        ];
+
+        const navGrid = document.getElementById('bottomNavGrid');
+        navGrid.innerHTML = tabs
+          .map((t) => {
+            const active = state.activeTab === t.id;
+            return `
+              <button
+                type="button"
+                data-tab="${t.id}"
+                class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border-2 border-[#141418] transition-all ${
+                  active
+                    ? 'bg-white shadow-[2.5px_2.5px_0_#141418] -translate-y-0.5'
+                    : 'bg-[#fffdf5]/75 hover:bg-white'
+                }"
+              >
+                <span
+                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-[#141418] flex items-center justify-center text-xs sm:text-sm font-bold mb-0.5"
+                  style="background:${t.color}"
+                >
+                  ${t.icon}
+                </span>
+                <span class="font-pixel text-[10px] sm:text-[11px] font-bold leading-none text-[#141418]">${t.en}</span>
+                <span class="text-[10px] font-bold leading-tight text-[#141418]/85 mt-0.5">${t.zh}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        navGrid.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            saveState();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      // =====================================================================
+      // 分頁 1：START (首頁)
+      // =====================================================================
+      function renderStartTab() {
+        const t = state.trip;
+        const w = state.weather;
+        const cd = getCountdownParts();
+        const localClock = getDestinationClockString();
+        const quest = getQuestStats();
+        const prep = getPrepStats();
+        const fin = getFinanceStats();
+
+        const destLabel = [t.country, t.city].filter(Boolean).join(' · ') || '尚未設定目的地';
+        const dateRangeLabel =
+          t.startDate && t.endDate
+            ? `${t.startDate.replace(/-/g, '/')} — ${t.endDate.replace(/-/g, '/')}`
+            : '尚未設定出發與回程日期';
+
+        return `
+          <div class="space-y-4">
+            <!-- 主標題與旅程倒數卡片 -->
+            <section class="arcade-card-lg overflow-hidden">
+              <div class="arcade-window-bar bg-[#ffe66d] px-4 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-[#ff6b9d] border-2 border-[#141418]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#72efdd] border-2 border-[#141418]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#7ae582] border-2 border-[#141418]"></span>
+                  <span class="font-pixel text-xs sm:text-sm font-bold ml-1">${escapeHtml(t.title || 'TRAVEL ARCADE')}</span>
+                </div>
+                <button
+                  type="button"
+                  data-action="open-setup"
+                  class="arcade-btn bg-[#72efdd] px-2.5 py-1 text-xs font-bold"
+                >
+                  ✎ 編輯旅程
+                </button>
+              </div>
+
+              <div class="p-4 sm:p-5 bg-[#d8eef8]/65 space-y-4">
+                <div class="text-center space-y-1">
+                  <h1 class="font-pixel text-xl sm:text-3xl font-bold text-[#141418] leading-snug">
+                    ${escapeHtml(destLabel)}
+                  </h1>
+                  <p class="text-xs sm:text-sm font-bold text-[#141418]/85">
+                    ${escapeHtml(dateRangeLabel)} · 共 ${t.daysCount || state.days.length} 天 · ${escapeHtml(t.travelersText || `${fin.peopleCount} 位旅伴`)}
+                  </p>
+                </div>
+
+                <!-- 倒數計時四格 -->
+                <div class="space-y-1.5">
+                  <div class="text-center text-xs font-bold text-[#141418]">
+                    ${escapeHtml(cd.statusText)}
+                  </div>
+                  <div class="grid grid-cols-4 gap-2 sm:gap-3">
+                    <div class="arcade-card bg-white p-2.5 text-center">
+                      <div id="cdDays" class="font-pixel text-xl sm:text-2xl font-bold text-[#141418]">${cd.days}</div>
+                      <div class="text-[10px] sm:text-xs font-bold text-[#141418]/75">DAYS 天</div>
+                    </div>
+                    <div class="arcade-card bg-white p-2.5 text-center">
+                      <div id="cdHours" class="font-pixel text-xl sm:text-2xl font-bold text-[#141418]">${cd.hours}</div>
+                      <div class="text-[10px] sm:text-xs font-bold text-[#141418]/75">HRS 時</div>
+                    </div>
+                    <div class="arcade-card bg-white p-2.5 text-center">
+                      <div id="cdMins" class="font-pixel text-xl sm:text-2xl font-bold text-[#141418]">${cd.mins}</div>
+                      <div class="text-[10px] sm:text-xs font-bold text-[#141418]/75">MIN 分</div>
+                    </div>
+                    <div class="arcade-card bg-white p-2.5 text-center">
+                      <div id="cdSecs" class="font-pixel text-xl sm:text-2xl font-bold text-[#ff6b9d]">${cd.secs}</div>
+                      <div class="text-[10px] sm:text-xs font-bold text-[#141418]/75">SEC 秒</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 當地時間與天氣氣溫條 -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
+                  <div class="arcade-badge bg-white px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span>🕒</span>
+                    <span>${escapeHtml(t.city || '目的地')}時間</span>
+                    <span id="destClock" class="font-pixel text-xs sm:text-sm text-[#141418]">${localClock}</span>
+                  </div>
+                  <div class="arcade-badge bg-white px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span>☀</span>
+                    <span>
+                      ${
+                        w.temp !== null && w.temp !== undefined
+                          ? `${escapeHtml(t.city || '當地')} ${escapeHtml(w.condition)} ${w.temp}°C（體感 ${w.feelsLike ?? w.temp}°C）`
+                          : '尚未取得氣溫資料'
+                      }
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    data-action="refresh-weather"
+                    class="arcade-btn bg-[#ffe66d] px-3.5 py-1.5 text-xs sm:text-sm font-bold"
+                  >
+                    ↻ 更新天氣
+                  </button>
+                  <span class="text-[11px] font-bold text-[#141418]/70">
+                    來源：${escapeHtml(w.source)} · 更新：${escapeHtml(w.updatedAt)}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 關卡總進度與 PRESS START 快速進入 -->
+            <section class="arcade-card p-4 sm:p-5 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">⭐</span>
+                  <h2 class="font-pixel text-sm sm:text-base font-bold">QUEST PROGRESS</h2>
+                </div>
+                <div class="text-xs sm:text-sm font-black">
+                  已完成 ${quest.done} / ${quest.total} 個景點（${quest.pct}%）
+                </div>
+              </div>
+
+              <div class="w-full h-5 bg-white border-[2.5px] border-[#141418] rounded-full overflow-hidden p-0.5">
+                <div
+                  class="h-full bg-[#7ae582] rounded-full transition-all duration-300"
+                  style="width: ${quest.pct}%"
+                ></div>
+              </div>
+
+              <button
+                type="button"
+                data-action="press-start-day1"
+                class="arcade-btn w-full bg-[#ff6b9d] text-white py-3 px-4 font-pixel text-sm sm:text-base font-bold flex items-center justify-center gap-2"
+              >
+                <span>▶ PRESS START · 看 DAY 1</span>
+              </button>
+
+              <!-- 快速狀態雙卡 -->
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <button
+                  type="button"
+                  data-action="jump-ready"
+                  class="arcade-card bg-[#fffdf5] hover:bg-[#f3efff] p-3 text-left transition-colors"
+                >
+                  <div class="font-pixel text-xs font-bold text-[#141418]">READY CHECK</div>
+                  <div class="text-sm sm:text-base font-black mt-1">行前準備 ${prep.done}/${prep.total}</div>
+                  <div class="text-[11px] font-bold text-[#141418]/70 mt-0.5">完成度 ${prep.pct}% →</div>
+                </button>
+                <button
+                  type="button"
+                  data-action="jump-coin"
+                  class="arcade-card bg-[#fffdf5] hover:bg-[#fff9db] p-3 text-left transition-colors"
+                >
+                  <div class="font-pixel text-xs font-bold text-[#141418]">COIN BANK</div>
+                  <div class="text-sm sm:text-base font-black mt-1">
+                    已花 ${escapeHtml(t.currencySymbol)}${fin.spent.toLocaleString()}
+                  </div>
+                  <div class="text-[11px] font-bold text-[#141418]/70 mt-0.5">查看記帳與分帳 →</div>
+                </button>
+              </div>
+            </section>
+
+            <!-- 今日穿搭建議 OOTD 卡片 -->
+            <section class="arcade-card overflow-hidden">
+              <div class="arcade-window-bar bg-[#c7b8ea] px-4 py-2 flex items-center justify-between">
+                <span class="font-pixel text-xs sm:text-sm font-bold">TODAY'S OOTD · 穿搭建議</span>
+                <span class="text-xs font-bold">STYLE GUIDE</span>
+              </div>
+              <div class="p-4 space-y-3">
+                <p class="text-xs sm:text-sm font-bold leading-relaxed text-[#141418]">
+                  ${escapeHtml(w.ootdSummary)}
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  ${(w.ootdTags || [])
+                    .map(
+                      (tag) =>
+                        `<span class="arcade-badge bg-[#ffe66d] px-2.5 py-1 text-xs font-bold">${escapeHtml(tag)}</span>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </section>
+
+            <!-- 航班、住宿與重要提醒總覽 -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="arcade-card overflow-hidden">
+                <div class="arcade-window-bar bg-[#ffe66d] px-4 py-2 flex items-center justify-between">
+                  <span class="font-pixel text-xs sm:text-sm font-bold">FLIGHT & STAY</span>
+                  <button
+                    type="button"
+                    data-action="open-setup"
+                    class="arcade-btn bg-white px-2 py-0.5 text-[11px] font-bold"
+                  >
+                    ✎ 編輯
+                  </button>
+                </div>
+                <div class="p-4 space-y-3 text-xs sm:text-sm">
+                  <div>
+                    <div class="font-bold text-[#141418] mb-1">✈ 航班資訊</div>
+                    <p class="whitespace-pre-line text-[#141418]/85 font-medium leading-relaxed">
+                      ${escapeHtml(t.flightInfo || '尚未填寫航班資訊')}
+                    </p>
+                  </div>
+                  <div class="border-t-2 border-dashed border-[#141418]/20 pt-2.5">
+                    <div class="font-bold text-[#141418] mb-1">🏨 住宿資訊</div>
+                    <p class="whitespace-pre-line text-[#141418]/85 font-medium leading-relaxed">
+                      ${escapeHtml(t.accommodationInfo || '尚未填寫住宿資訊')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arcade-card overflow-hidden">
+                <div class="arcade-window-bar bg-[#ff6b9d] text-white px-4 py-2 flex items-center justify-between">
+                  <span class="font-pixel text-xs sm:text-sm font-bold">IMPORTANT! 預約與偏好</span>
+                  <button
+                    type="button"
+                    data-action="open-setup"
+                    class="arcade-btn bg-[#ffe66d] text-[#141418] px-2 py-0.5 text-[11px] font-bold"
+                  >
+                    ✎ 編輯
+                  </button>
+                </div>
+                <div class="p-4 space-y-3 text-xs sm:text-sm">
+                  <div>
+                    <div class="font-bold text-[#141418] mb-1">🎟 已確定景點與預約</div>
+                    <p class="whitespace-pre-line text-[#141418]/85 font-medium leading-relaxed">
+                      ${escapeHtml(t.confirmedBookings || '尚未填寫預約行程')}
+                    </p>
+                  </div>
+                  <div class="border-t-2 border-dashed border-[#141418]/20 pt-2.5">
+                    <div class="font-bold text-[#141418] mb-1">✨ 旅遊偏好</div>
+                    <p class="whitespace-pre-line text-[#141418]/85 font-medium leading-relaxed">
+                      ${escapeHtml(t.preferences || '尚未填寫旅遊偏好')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // 分頁 2：LEVEL (行程關卡)
+      // =====================================================================
+      function renderLevelTab() {
+        const idx = Math.max(0, Math.min(state.selectedDayIndex, state.days.length - 1));
+        state.selectedDayIndex = idx;
+        const day = state.days[idx];
+        const dateLabel = getDayDateLabel(idx);
+        const dayDoneCount = (day.items || []).filter((i) => i.done).length;
+        const dayTotalCount = (day.items || []).length;
+        const isKorea =
+          (state.trip.country || '').includes('韓') ||
+          (state.trip.city || '').includes('釜山') ||
+          (state.trip.city || '').includes('首爾') ||
+          (state.trip.city || '').includes('濟州');
+
+        const periods = [
+          { key: 'MORNING', label: 'MORNING 早晨' },
+          { key: 'NOON', label: 'NOON 中午' },
+          { key: 'NIGHT', label: 'NIGHT 晚上' }
+        ];
+
+        const ootd = buildOotdByTemp(state.weather.temp);
+
+        return `
+          <div class="space-y-4">
+            <!-- 關卡選擇列 LV.01 ~ LV.N -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${state.days
+                .map((d, i) => {
+                  const selected = i === idx;
+                  const lvLabel = `LV.0${d.level}`;
+                  return `
+                    <button
+                      type="button"
+                      data-select-day="${i}"
+                      class="arcade-btn shrink-0 px-3 py-2 text-center min-w-[78px] ${
+                        selected ? 'bg-[#ff6b9d] text-white' : 'bg-white text-[#141418]'
+                      }"
+                    >
+                      <div class="font-pixel text-xs font-bold">${lvLabel}</div>
+                      <div class="text-[11px] font-bold opacity-95">${escapeHtml(getDayDateLabel(i))}</div>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+
+            <!-- 拍立得／街機關卡橫幅 -->
+            <section class="polaroid-frame">
+              <div
+                class="rounded-xl p-4 sm:p-5 text-white border-2 border-[#141418] relative overflow-hidden"
+                style="background: ${day.gradient}"
+              >
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="arcade-badge bg-[#ffe66d] text-[#141418] font-pixel text-xs px-2.5 py-0.5 font-bold">
+                    LEVEL 0${day.level} · ${escapeHtml(dateLabel)}
+                  </span>
+                  <button
+                    type="button"
+                    data-action="edit-day-meta"
+                    data-day-index="${idx}"
+                    class="arcade-btn bg-white text-[#141418] px-2.5 py-1 text-xs font-bold"
+                  >
+                    ✎ 編輯關卡
+                  </button>
+                </div>
+                <h2 class="font-pixel text-xl sm:text-2xl font-bold drop-shadow-[2px_2px_0_#141418]">
+                  ${escapeHtml(day.title || `LEVEL 0${day.level}`)}
+                </h2>
+                <p class="text-xs sm:text-sm font-bold mt-1 drop-shadow-[1px_1px_0_#141418]">
+                  ${escapeHtml(day.subtitle || '')}
+                </p>
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <span class="arcade-badge bg-[#141418]/75 text-white px-2.5 py-1 text-xs font-bold">
+                    關卡進度：${dayDoneCount} / ${dayTotalCount} 完成
+                  </span>
+                  <button
+                    type="button"
+                    data-action="open-add-quest"
+                    data-day-index="${idx}"
+                    class="arcade-btn bg-[#7ae582] text-[#141418] px-3 py-1.5 text-xs sm:text-sm font-bold"
+                  >
+                    + 新增景點任務
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 每日天氣與穿搭建議卡 -->
+            <section class="arcade-card overflow-hidden">
+              <div class="arcade-window-bar bg-[#d8eef8] px-4 py-2 flex items-center justify-between">
+                <span class="font-pixel text-xs sm:text-sm font-bold">WEATHER & OOTD · 當日穿搭</span>
+                <button
+                  type="button"
+                  data-action="refresh-weather"
+                  class="arcade-btn bg-white px-2.5 py-0.5 text-xs font-bold"
+                >
+                  ↻ 更新
+                </button>
+              </div>
+              <div class="p-3.5 sm:p-4 space-y-2">
+                <div class="text-xs sm:text-sm font-bold text-[#141418]">
+                  ${
+                    state.weather.temp !== null && state.weather.temp !== undefined
+                      ? `${escapeHtml(state.trip.city || '目的地')} ${escapeHtml(state.weather.condition)} · 氣溫 ${state.weather.temp}°C（高低溫 ${state.weather.minTemp ?? '-'}~${state.weather.maxTemp ?? '-'}°C）`
+                      : '尚未設定目的地即時天氣，顯示一般穿搭建議'
+                  }
+                </div>
+                <p class="text-xs text-[#141418]/85 font-medium leading-relaxed">
+                  ${escapeHtml(day.ootdNote || ootd.summary)}
+                </p>
+              </div>
+            </section>
+
+            <!-- 時段區塊（MORNING / NOON / NIGHT） -->
+            ${periods
+              .map((p) => {
+                const items = (day.items || []).filter((it) => (it.period || 'NOON') === p.key);
+                return `
+                  <section class="space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                      <span class="font-pixel text-xs sm:text-sm font-bold text-[#141418] bg-white/90 border-2 border-[#141418] rounded-lg px-2.5 py-1 shadow-[2px_2px_0_#141418]">
+                        ${p.label}
+                      </span>
+                      <button
+                        type="button"
+                        data-action="open-add-quest"
+                        data-day-index="${idx}"
+                        data-period="${p.key}"
+                        class="arcade-btn bg-[#ffe66d] px-2.5 py-1 text-xs font-bold"
+                      >
+                        + 此時段加景點
+                      </button>
+                    </div>
+
+                    ${
+                      items.length === 0
+                        ? `<div class="arcade-card p-4 text-center text-xs sm:text-sm font-bold text-[#141418]/65">
+                             此時段尚無任務，點擊「+ 此時段加景點」開始規劃！
+                           </div>`
+                        : items
+                            .map((item) => {
+                              const allItems = day.items || [];
+                              const globalIdx = allItems.findIndex((x) => x.id === item.id);
+                              const canMoveUp = globalIdx > 0;
+                              const canMoveDown = globalIdx < allItems.length - 1;
+                              const prevItem = globalIdx > 0 ? allItems[globalIdx - 1] : null;
+
+                              const mapQuery = encodeURIComponent(
+                                `${item.title} ${item.address || state.trip.city || ''}`.trim()
+                              );
+                              const googleMapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+                              const naverMapUrl = `https://map.naver.com/v5/search/${mapQuery}`;
+                              const kakaoMapUrl = `https://map.kakao.com/?q=${mapQuery}`;
+
+                              return `
+                                <article class="arcade-card p-3.5 sm:p-4 space-y-3 ${item.done ? 'bg-[#f4f7f5]' : 'bg-[#fffdf5]'}">
+                                  <div class="flex items-start gap-3">
+                                    <!-- 完成任務核取方塊 -->
+                                    <button
+                                      type="button"
+                                      data-action="toggle-quest-done"
+                                      data-day-index="${idx}"
+                                      data-item-id="${item.id}"
+                                      class="mt-0.5 w-8 h-8 rounded-lg border-[2.5px] border-[#141418] flex items-center justify-center text-base font-black shrink-0 shadow-[2px_2px_0_#141418] ${
+                                        item.done ? 'bg-[#7ae582] text-[#141418]' : 'bg-white text-transparent'
+                                      }"
+                                      aria-label="標記任務完成"
+                                    >
+                                      ✓
+                                    </button>
+
+                                    <div class="flex-1 min-w-0">
+                                      <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        ${
+                                          item.time
+                                            ? `<span class="arcade-badge bg-[#141418] text-white font-pixel text-[11px] px-2 py-0.5">${escapeHtml(item.time)}</span>`
+                                            : ''
+                                        }
+                                        ${
+                                          item.priority
+                                            ? `<span class="arcade-badge bg-[#ff6b9d] text-white text-[11px] font-bold px-2 py-0.5">${escapeHtml(item.priority)}</span>`
+                                            : ''
+                                        }
+                                        ${
+                                          item.tag
+                                            ? `<span class="arcade-badge bg-[#72efdd] text-[#141418] text-[11px] font-bold px-2 py-0.5">${escapeHtml(item.tag)}</span>`
+                                            : ''
+                                        }
+                                        ${
+                                          item.done
+                                            ? `<span class="mission-pop arcade-badge bg-[#7ae582] text-[#141418] font-pixel text-[10px] font-bold px-2 py-0.5">MISSION CLEAR!</span>`
+                                            : ''
+                                        }
+                                      </div>
+
+                                      <div class="flex flex-wrap items-baseline gap-2">
+                                        <h3 class="text-base sm:text-lg font-black text-[#141418] ${item.done ? 'line-through opacity-65' : ''}">
+                                          ${escapeHtml(item.title)}
+                                        </h3>
+                                        ${
+                                          item.subTitle
+                                            ? `<span class="text-xs sm:text-sm font-bold text-[#141418]/70">${escapeHtml(item.subTitle)}</span>`
+                                            : ''
+                                        }
+                                      </div>
+
+                                      ${
+                                        item.note
+                                          ? `<p class="text-xs sm:text-sm text-[#141418]/85 font-medium mt-1 leading-relaxed">${escapeHtml(item.note)}</p>`
+                                          : ''
+                                      }
+
+                                      ${
+                                        item.address
+                                          ? `<p class="text-[11px] text-[#141418]/70 font-bold mt-1">📍 ${escapeHtml(item.address)}</p>`
+                                          : ''
+                                      }
+                                    </div>
+                                  </div>
+
+                                  <!-- 一鍵地圖導航與路線操作列 -->
+                                  <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t-2 border-dashed border-[#141418]/15">
+                                    ${
+                                      isKorea
+                                        ? `
+                                          <a href="${naverMapUrl}" target="_blank" rel="noopener noreferrer" class="arcade-btn bg-[#7ae582] px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1">
+                                            ➤ NAVER
+                                          </a>
+                                          <a href="${kakaoMapUrl}" target="_blank" rel="noopener noreferrer" class="arcade-btn bg-[#ffe66d] px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1">
+                                            KakaoMap
+                                          </a>
+                                        `
+                                        : ''
+                                    }
+                                    <a href="${googleMapUrl}" target="_blank" rel="noopener noreferrer" class="arcade-btn bg-white px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1">
+                                      🗺 Google 地圖
+                                    </a>
+                                    ${
+                                      item.address
+                                        ? `
+                                          <button
+                                            type="button"
+                                            data-action="copy-address"
+                                            data-address="${escapeHtml(item.address)}"
+                                            class="arcade-btn bg-white px-2.5 py-1 text-xs font-bold"
+                                          >
+                                            📋 複製地址
+                                          </button>
+                                        `
+                                        : ''
+                                    }
+                                    <button
+                                      type="button"
+                                      data-action="route-from-here"
+                                      data-dest="${escapeHtml(item.address || item.title)}"
+                                      class="arcade-btn bg-[#d8eef8] px-2.5 py-1 text-xs font-bold"
+                                    >
+                                      從目前位置
+                                    </button>
+                                    ${
+                                      prevItem
+                                        ? `
+                                          <button
+                                            type="button"
+                                            data-action="route-from-prev"
+                                            data-origin="${escapeHtml(prevItem.address || prevItem.title)}"
+                                            data-dest="${escapeHtml(item.address || item.title)}"
+                                            class="arcade-btn bg-[#d8eef8] px-2.5 py-1 text-xs font-bold"
+                                          >
+                                            從上一站前往
+                                          </button>
+                                        `
+                                        : ''
+                                    }
+                                  </div>
+
+                                  <!-- 排序與編輯／刪除按鈕列 -->
+                                  <div class="flex items-center justify-end gap-1.5">
+                                    <button
+                                      type="button"
+                                      data-action="move-quest"
+                                      data-day-index="${idx}"
+                                      data-item-id="${item.id}"
+                                      data-dir="up"
+                                      ${canMoveUp ? '' : 'disabled'}
+                                      class="arcade-btn bg-white px-2.5 py-1 text-xs font-bold ${canMoveUp ? '' : 'opacity-40 cursor-not-allowed'}"
+                                      title="向上移動"
+                                    >
+                                      ▲
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-action="move-quest"
+                                      data-day-index="${idx}"
+                                      data-item-id="${item.id}"
+                                      data-dir="down"
+                                      ${canMoveDown ? '' : 'disabled'}
+                                      class="arcade-btn bg-white px-2.5 py-1 text-xs font-bold ${canMoveDown ? '' : 'opacity-40 cursor-not-allowed'}"
+                                      title="向下移動"
+                                    >
+                                      ▼
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-action="edit-quest"
+                                      data-day-index="${idx}"
+                                      data-item-id="${item.id}"
+                                      class="arcade-btn bg-[#72efdd] px-3 py-1 text-xs font-bold"
+                                    >
+                                      ✎ 編輯
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-action="delete-quest"
+                                      data-day-index="${idx}"
+                                      data-item-id="${item.id}"
+                                      class="arcade-btn bg-[#ff6b9d] text-white px-2.5 py-1 text-xs font-bold"
+                                      title="刪除景點"
+                                    >
+                                      🗑
+                                    </button>
+                                  </div>
+                                </article>
+                              `;
+                            })
+                            .join('')
+                    }
+                  </section>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // 分頁 3：BAG (旅行道具背包 / 願望清單)
+      // =====================================================================
+      function renderBagTab() {
+        const categories = [
+          '全部',
+          '必吃美食',
+          '咖啡廳',
+          '韓國服飾品牌',
+          '美妝保養',
+          '必買伴手禮',
+          '拍照景點',
+          '備用景點'
+        ];
+
+        const filtered =
+          state.bagFilter === '全部'
+            ? state.bagItems
+            : state.bagItems.filter((item) => item.category === state.bagFilter);
+
+        const collectedCount = state.bagItems.filter((i) => i.collected).length;
+
+        return `
+          <div class="space-y-4">
+            <section class="arcade-card overflow-hidden">
+              <div class="arcade-window-bar bg-[#7ae582] px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-pixel text-xs sm:text-sm font-bold">INVENTORY · 道具背包</span>
+                </div>
+                <span class="arcade-badge bg-white px-2.5 py-0.5 text-xs font-bold">
+                  收集 ${collectedCount} / ${state.bagItems.length}
+                </span>
+              </div>
+
+              <div class="p-4 space-y-3.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <p class="text-xs sm:text-sm font-bold text-[#141418]/85">
+                    旅行道具背包：想吃、想買、想拍的都先收進來，之後一鍵加入某一天的行程。
+                  </p>
+                  <button
+                    type="button"
+                    data-action="open-add-bag"
+                    class="arcade-btn bg-[#ff6b9d] text-white px-3.5 py-2 text-xs sm:text-sm font-bold shrink-0 self-end sm:self-auto"
+                  >
+                    + 新增道具
+                  </button>
+                </div>
+
+                <!-- 分類篩選列 -->
+                <div class="flex flex-wrap gap-1.5">
+                  ${categories
+                    .map((cat) => {
+                      const active = state.bagFilter === cat;
+                      return `
+                        <button
+                          type="button"
+                          data-bag-filter="${cat}"
+                          class="arcade-btn px-2.5 py-1 text-xs font-bold ${
+                            active ? 'bg-[#141418] text-white' : 'bg-white text-[#141418]'
+                          }"
+                        >
+                          ${escapeHtml(cat)}
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            </section>
+
+            ${
+              filtered.length === 0
+                ? `
+                  <section class="arcade-card p-8 text-center space-y-2">
+                    <div class="text-4xl">🎒</div>
+                    <div class="font-pixel text-base font-bold">EMPTY BAG</div>
+                    <p class="text-xs sm:text-sm font-bold text-[#141418]/75">
+                      背包裡還沒有這個分類的道具，點「+ 新增道具」把想吃的美食、想逛的店收進來吧！
+                    </p>
+                  </section>
+                `
+                : `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${filtered
+                      .map(
+                        (item) => `
+                          <article class="arcade-card p-3.5 flex flex-col justify-between gap-3 ${
+                            item.collected ? 'bg-[#f1fff4]' : 'bg-[#fffdf5]'
+                          }">
+                            <div class="space-y-1.5">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="arcade-badge bg-[#ffe66d] px-2 py-0.5 text-[11px] font-bold">
+                                  ${escapeHtml(item.category)}
+                                </span>
+                                <button
+                                  type="button"
+                                  data-action="toggle-bag-collected"
+                                  data-bag-id="${item.id}"
+                                  class="arcade-badge px-2 py-0.5 text-[11px] font-bold cursor-pointer ${
+                                    item.collected ? 'bg-[#7ae582]' : 'bg-white'
+                                  }"
+                                >
+                                  ${item.collected ? '✓ 已收集' : '○ 未收集'}
+                                </button>
+                              </div>
+                              <h3 class="text-base font-black text-[#141418] ${item.collected ? 'line-through opacity-70' : ''}">
+                                ${escapeHtml(item.name)}
+                              </h3>
+                              ${
+                                item.subTitle
+                                  ? `<div class="text-xs font-bold text-[#141418]/65">${escapeHtml(item.subTitle)}</div>`
+                                  : ''
+                              }
+                              ${
+                                item.note
+                                  ? `<p class="text-xs text-[#141418]/85 font-medium leading-relaxed">${escapeHtml(item.note)}</p>`
+                                  : ''
+                              }
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t-2 border-dashed border-[#141418]/15">
+                              <button
+                                type="button"
+                                data-action="send-bag-to-day"
+                                data-bag-id="${item.id}"
+                                class="arcade-btn bg-[#72efdd] px-2.5 py-1 text-xs font-bold"
+                              >
+                                ＋ 加入行程關卡
+                              </button>
+                              <button
+                                type="button"
+                                data-action="delete-bag"
+                                data-bag-id="${item.id}"
+                                class="arcade-btn bg-[#ff6b9d] text-white px-2.5 py-1 text-xs font-bold"
+                              >
+                                刪除
+                              </button>
+                            </div>
+                          </article>
+                        `
+                      )
+                      .join('')}
+                  </div>
+                `
+            }
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // 分頁 4：COIN (金幣記帳、預算與分帳結算)
+      // =====================================================================
+      function renderCoinTab() {
+        const fin = getFinanceStats();
+        const sym = state.trip.currencySymbol || '₩';
+        const code = state.trip.currencyCode || 'KRW';
+        const maxDaily = Math.max(...fin.dailyTotals, 1);
+
+        return `
+          <div class="space-y-4">
+            <!-- 金幣總覽與預算設定 -->
+            <section class="arcade-card overflow-hidden">
+              <div class="arcade-window-bar bg-[#ffe66d] px-4 py-2.5 flex items-center justify-between">
+                <span class="font-pixel text-xs sm:text-sm font-bold">COIN BANK · 金幣帳本</span>
+                <span class="font-pixel text-xs font-bold">${escapeHtml(code)}</span>
+              </div>
+
+              <div class="p-4 space-y-4">
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                  <div class="arcade-card bg-white p-2.5 sm:p-3 text-center">
+                    <div class="text-[11px] sm:text-xs font-bold text-[#141418]/75">總預算</div>
+                    <div class="font-pixel text-sm sm:text-lg font-bold mt-1 break-all">
+                      ${fin.budget > 0 ? `${escapeHtml(sym)}${fin.budget.toLocaleString()}` : '未設定'}
+                    </div>
+                  </div>
+                  <div class="arcade-card bg-[#ffd6e4] p-2.5 sm:p-3 text-center">
+                    <div class="text-[11px] sm:text-xs font-bold text-[#141418]/75">已花費</div>
+                    <div class="font-pixel text-sm sm:text-lg font-bold mt-1 break-all">
+                      ${escapeHtml(sym)}${fin.spent.toLocaleString()}
+                    </div>
+                  </div>
+                  <div class="arcade-card bg-[#dcfce7] p-2.5 sm:p-3 text-center">
+                    <div class="text-[11px] sm:text-xs font-bold text-[#141418]/75">剩餘可用</div>
+                    <div class="font-pixel text-sm sm:text-lg font-bold mt-1 break-all ${
+                      fin.remaining !== null && fin.remaining < 0 ? 'text-[#ff6b9d]' : ''
+                    }">
+                      ${fin.remaining !== null ? `${escapeHtml(sym)}${fin.remaining.toLocaleString()}` : '—'}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-xs sm:text-sm font-bold text-[#141418]/85 flex flex-wrap gap-x-4 gap-y-1">
+                  <span>共同支出 ${escapeHtml(sym)}${fin.sharedSpent.toLocaleString()}</span>
+                  <span>·</span>
+                  <span>個人支出 ${escapeHtml(sym)}${fin.personalSpent.toLocaleString()}</span>
+                </div>
+
+                <!-- 預算與匯率設定表單 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div class="space-y-1">
+                    <label class="text-xs font-bold block">旅行總預算（${escapeHtml(code)}）</label>
+                    <div class="flex gap-2">
+                      <input
+                        id="inputBudget"
+                        type="number"
+                        min="0"
+                        value="${fin.budget || ''}"
+                        placeholder="例如 1500000"
+                        class="w-full px-3 py-2 rounded-xl border-[2.5px] border-[#141418] bg-white text-sm font-bold"
+                      />
+                      <button
+                        type="button"
+                        data-action="save-budget"
+                        class="arcade-btn bg-[#ffe66d] px-3.5 py-2 text-xs font-bold shrink-0"
+                      >
+                        儲存
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="space-y-1">
+                    <label class="text-xs font-bold block">匯率（1 台幣 TWD = ? ${escapeHtml(code)}）</label>
+                    <div class="flex gap-2">
+                      <input
+                        id="inputRate"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        value="${fin.rate || ''}"
+                        placeholder="例如 43.5"
+                        class="w-full px-3 py-2 rounded-xl border-[2.5px] border-[#141418] bg-white text-sm font-bold"
+                      />
+                      <button
+                        type="button"
+                        data-action="save-rate"
+                        class="arcade-btn bg-[#ffe66d] px-3.5 py-2 text-xs font-bold shrink-0"
+                      >
+                        儲存
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 快速台幣換算器 -->
+                <div class="border-2 border-dashed border-[#141418]/40 rounded-xl p-3 bg-white/80 space-y-2">
+                  <div class="text-xs font-black">💱 快速換算（輸入外幣看約合多少台幣 TWD）</div>
+                  <div class="flex items-center gap-2">
+                    <input
+                      id="quickConvertInput"
+                      type="number"
+                      min="0"
+                      placeholder="輸入 ${escapeHtml(code)} 金額"
+                      class="flex-1 px-3 py-1.5 rounded-lg border-2 border-[#141418] text-xs sm:text-sm font-bold"
+                    />
+                    <span id="quickConvertResult" class="font-pixel text-xs sm:text-sm font-bold px-2">
+                      ≈ NT$ 0
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 每日金幣花費統計 -->
+            <section class="arcade-card overflow-hidden">
+              <div class="arcade-window-bar bg-[#d8eef8] px-4 py-2 flex items-center justify-between">
+                <span class="font-pixel text-xs sm:text-sm font-bold">DAILY COINS · 每日花費</span>
+              </div>
+              <div class="p-4 space-y-2.5">
+                ${fin.dailyTotals
+                  .map((amt, i) => {
+                    const pct = Math.min(100, Math.round((amt / maxDaily) * 100));
+                    return `
+                      <div class="flex items-center gap-3 text-xs sm:text-sm">
+                        <div class="w-20 shrink-0 font-bold">
+                          <div class="font-pixel text-xs">DAY ${i + 1}</div>
+                          <div class="text-[11px] text-[#141418]/70">${escapeHtml(getDayDateLabel(i))}</div>
+                        </div>
+                        <div class="flex-1 h-5 bg-white border-2 border-[#141418] rounded-full overflow-hidden p-0.5">
+                          <div class="h-full bg-[#ffe66d] rounded-full transition-all" style="width:${amt > 0 ? Math.max(pct, 6) : 0}%"></div>
+                        </div>
+                        <div class="w-24 text-right font-pixel text-xs font-bold shrink-0">
+                          ${escapeHtml(sym)}${amt.toLocaleString()}
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </section>
+
+            <!-- 共同分帳計算器 -->
+            <section class="arcade-card overflow-hidden">
+              <div class="arcade-window-bar bg-[#c7b8ea] px-4 py-2 flex items-center justify-between">
+                <span class="font-pixel text-xs sm:text-sm font-bold">SPLIT BILL · 共同分帳</span>
+                <span class="text-xs font-bold">${fin.peopleCount} 人分攤</span>
+              </div>
+              <div class="p-4 space-y-3">
+                <div class="space-y-1">
+                  <label class="text-xs font-bold block">旅伴名單（用 、 或逗號分隔）</label>
+                  <div class="flex gap-2">
+                    <input
+                      id="inputTravelers"
+                      type="text"
+                      value="${escapeHtml(state.trip.travelersText || '')}"
+                      placeholder="例如 Belinda、旅伴"
+                      class="flex-1 px-3 py-2 rounded-xl border-[2.5px] border-[#141418] bg-white text-sm font-bold"
+                    />
+                    <button
+                      type="button"
+                      data-action="save-travelers"
+                      class="arcade-btn bg-[#ffe66d] px-3.5 py-2 text-xs font-bold shrink-0"
+                    >
+                      儲存
+                    </button>
+                  </div>
+                </div>
+
+                <div class="arcade-card bg-[#fffdf5] p-3 text-xs sm:text-sm space-y-1">
+                  <div class="font-bold">
+                    共同支出總計：${escapeHtml(sym)}${fin.sharedSpent.toLocaleString()}
+                  </div>
+                  <div class="font-black text-[#141418]">
+                    平均每人共同分攤：${escapeHtml(sym)}${Math.round(fin.perPersonShared).toLocaleString()}
+                    ${
+                      fin.rate > 0
+                        ? `（約 NT$ ${Math.round(fin.perPersonShared / fin.rate).toLocaleString()}）`
+                        : ''
+                    }
+                  </div>
+                  ${
+                    fin.travelers.length > 0
+                      ? `<div class="text-xs font-bold text-[#141418]/75 pt-1">
+                           參與成員：${fin.travelers.map((p) => escapeHtml(p)).join('、')}
+                         </div>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </section>
+
+            <!-- 記帳明細與新增按鈕 -->
+            <section class="space-y-2.5">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="font-pixel text-sm sm:text-base font-bold bg-white/90 border-2 border-[#141418] rounded-lg px-3 py-1 shadow-[2px_2px_0_#141418]">
+                  EXPENSES · 消費明細
+                </h3>
+                <button
+                  type="button"
+                  data-action="open-add-expense"
+                  class="arcade-btn bg-[#ff6b9d] text-white px-3.5 py-2 text-xs sm:text-sm font-bold"
+                >
+                  + 記一筆
+                </button>
+              </div>
+
+              ${
+                state.expenses.length === 0
+                  ? `
+                    <div class="arcade-card p-7 text-center space-y-2">
+                      <div class="text-3xl">🪙</div>
+                      <div class="font-pixel text-sm font-bold">NO COINS SPENT</div>
+                      <p class="text-xs sm:text-sm font-bold text-[#141418]/70">
+                        還沒有消費紀錄，花了第一筆就點「+ 記一筆」記帳吧！
+                      </p>
+                    </div>
+                  `
+                  : state.expenses
+                      .map(
+                        (exp) => `
+                          <article class="arcade-card p-3.5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                <span class="arcade-badge bg-[#ffe66d] font-pixel text-[10px] px-2 py-0.5 font-bold">
+                                  DAY ${(Number(exp.dayIndex) || 0) + 1}
+                                </span>
+                                <span class="arcade-badge bg-[#72efdd] text-[11px] font-bold px-2 py-0.5">
+                                  ${escapeHtml(exp.category || '其他')}
+                                </span>
+                                <span class="arcade-badge ${
+                                  exp.splitType === 'shared' ? 'bg-[#c7b8ea]' : 'bg-white'
+                                } text-[11px] font-bold px-2 py-0.5">
+                                  ${exp.splitType === 'shared' ? '共同分帳' : '個人支出'}
+                                </span>
+                              </div>
+                              <div class="text-sm sm:text-base font-black truncate">${escapeHtml(exp.title)}</div>
+                              ${
+                                exp.note
+                                  ? `<div class="text-xs text-[#141418]/75 font-medium truncate">${escapeHtml(exp.note)}</div>`
+                                  : ''
+                              }
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                              <div class="text-right">
+                                <div class="font-pixel text-sm sm:text-base font-bold">
+                                  ${escapeHtml(sym)}${(Number(exp.amount) || 0).toLocaleString()}
+                                </div>
+                                ${
+                                  fin.rate > 0
+                                    ? `<div class="text-[11px] font-bold text-[#141418]/65">
+                                         ≈ NT$${Math.round((Number(exp.amount) || 0) / fin.rate).toLocaleString()}
+                                       </div>`
+                                    : ''
+                                }
+                              </div>
+                              <button
+                                type="button"
+                                data-action="delete-expense"
+                                data-expense-id="${exp.id}"
+                                class="arcade-btn bg-[#ff6b9d] text-white px-2 py-1 text-xs font-bold"
+                                title="刪除紀錄"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          </article>
+                        `
+                      )
+                      .join('')
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // 分頁 5：READY (行前準備清單)
+      // =====================================================================
+      function renderReadyTab() {
+        const stats = getPrepStats();
+
+        return `
+          <div class="space-y-4">
+            <section class="arcade-card overflow-hidden">
+              <div class="arcade-window-bar bg-[#c7b8ea] px-4 py-2.5 flex items-center justify-between">
+                <span class="font-pixel text-xs sm:text-sm font-bold">READY TO START · 行前準備</span>
+                <span class="font-pixel text-xs sm:text-sm font-bold">${stats.pct}%</span>
+              </div>
+              <div class="p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 text-sm sm:text-base font-black">
+                    <span>⭐</span>
+                    <span>準備完成 ${stats.done} / ${stats.total}</span>
+                  </div>
+                  <button
+                    type="button"
+                    data-action="open-add-prep"
+                    class="arcade-btn bg-[#ff6b9d] text-white px-3.5 py-2 text-xs sm:text-sm font-bold"
+                  >
+                    + 新增準備項目
+                  </button>
+                </div>
+
+                <div class="w-full h-5 bg-white border-[2.5px] border-[#141418] rounded-full overflow-hidden p-0.5">
+                  <div
+                    class="h-full bg-[#ff6b9d] rounded-full transition-all duration-300"
+                    style="width: ${stats.pct}%"
+                  ></div>
+                </div>
+              </div>
+            </section>
+
+            <div class="space-y-2.5">
+              ${state.prepItems
+                .map(
+                  (item) => `
+                    <article class="arcade-card p-3.5 flex items-center justify-between gap-3 ${
+                      item.done ? 'bg-[#f4f7f5]' : 'bg-[#fffdf5]'
+                    }">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <button
+                          type="button"
+                          data-action="toggle-prep-done"
+                          data-prep-id="${item.id}"
+                          class="w-9 h-9 rounded-xl border-[2.5px] border-[#141418] flex items-center justify-center text-base font-black shrink-0 shadow-[2px_2px_0_#141418] ${
+                            item.done ? 'bg-[#7ae582] text-[#141418]' : 'bg-[#ffe66d] text-[#141418]'
+                          }"
+                        >
+                          ${item.done ? '✓' : '★'}
+                        </button>
+                        <div class="min-w-0">
+                          <div class="text-sm sm:text-base font-black ${item.done ? 'line-through opacity-65' : ''}">
+                            ${escapeHtml(item.title)}
+                          </div>
+                          ${
+                            item.note
+                              ? `<div class="text-xs text-[#141418]/75 font-bold truncate">${escapeHtml(item.note)}</div>`
+                              : ''
+                          }
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          data-action="edit-prep"
+                          data-prep-id="${item.id}"
+                          class="arcade-btn bg-[#72efdd] px-2.5 py-1.5 text-xs font-bold"
+                        >
+                          ✎
+                        </button>
+                        <button
+                          type="button"
+                          data-action="delete-prep"
+                          data-prep-id="${item.id}"
+                          class="arcade-btn bg-[#ff6b9d] text-white px-2.5 py-1.5 text-xs font-bold"
+                        >
+                          🗑
+                        </button>
+                      </div>
+                    </article>
+                  `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // =====================================================================
+      // 總渲染函式與事件綁定
+      // =====================================================================
+      function renderAll() {
+        const subEl = document.getElementById('headerSubtitle');
+        const dest = [state.trip.country, state.trip.city].filter(Boolean).join(' · ');
+        subEl.textContent = dest ? `${dest} · ${state.trip.daysCount || state.days.length} 天闖關` : '自訂旅行闖關儀表板';
+
+        renderBottomNav();
+
+        const mainEl = document.getElementById('appMain');
+        if (state.activeTab === 'start') {
+          mainEl.innerHTML = renderStartTab();
+        } else if (state.activeTab === 'level') {
+          mainEl.innerHTML = renderLevelTab();
+        } else if (state.activeTab === 'bag') {
+          mainEl.innerHTML = renderBagTab();
+        } else if (state.activeTab === 'coin') {
+          mainEl.innerHTML = renderCoinTab();
+        } else if (state.activeTab === 'ready') {
+          mainEl.innerHTML = renderReadyTab();
+        }
+
+        bindMainEvents();
+      }
+
+      function bindMainEvents() {
+        const mainEl = document.getElementById('appMain');
+
+        // 打開設定
+        mainEl.querySelectorAll('[data-action="open-setup"]').forEach((btn) => {
+          btn.addEventListener('click', openTripSetupModal);
+        });
+
+        // 更新天氣
+        mainEl.querySelectorAll('[data-action="refresh-weather"]').forEach((btn) => {
+          btn.addEventListener('click', () => refreshWeather(false));
+        });
+
+        // PRESS START -> DAY 1
+        mainEl.querySelectorAll('[data-action="press-start-day1"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = 'level';
+            state.selectedDayIndex = 0;
+            saveState();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        mainEl.querySelectorAll('[data-action="jump-ready"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = 'ready';
+            saveState();
+            renderAll();
+          });
+        });
+
+        mainEl.querySelectorAll('[data-action="jump-coin"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = 'coin';
+            saveState();
+            renderAll();
+          });
+        });
+
+        // 選擇關卡天數
+        mainEl.querySelectorAll('[data-select-day]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedDayIndex = Number(btn.dataset.selectDay) || 0;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // 編輯關卡標題/副標
+        mainEl.querySelectorAll('[data-action="edit-day-meta"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openEditDayMetaModal(Number(btn.dataset.dayIndex) || 0);
+          });
+        });
+
+        // 新增景點任務
+        mainEl.querySelectorAll('[data-action="open-add-quest"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openQuestModal(
+              Number(btn.dataset.dayIndex) || 0,
+              null,
+              btn.dataset.period || 'NOON'
+            );
+          });
+        });
+
+        // 切換任務完成狀態
+        mainEl.querySelectorAll('[data-action="toggle-quest-done"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dIdx = Number(btn.dataset.dayIndex);
+            const itemId = btn.dataset.itemId;
+            const day = state.days[dIdx];
+            if (!day) return;
+            const target = (day.items || []).find((x) => x.id === itemId);
+            if (!target) return;
+            target.done = !target.done;
+            saveState();
+            renderAll();
+            if (target.done) {
+              showToast(`MISSION CLEAR！完成「${target.title}」`, 'success');
+            }
+          });
+        });
+
+        // 編輯景點任務
+        mainEl.querySelectorAll('[data-action="edit-quest"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openQuestModal(Number(btn.dataset.dayIndex) || 0, btn.dataset.itemId);
+          });
+        });
+
+        // 刪除景點任務
+        mainEl.querySelectorAll('[data-action="delete-quest"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dIdx = Number(btn.dataset.dayIndex);
+            const itemId = btn.dataset.itemId;
+            const day = state.days[dIdx];
+            if (!day) return;
+            day.items = (day.items || []).filter((x) => x.id !== itemId);
+            saveState();
+            renderAll();
+            showToast('已移除此景點任務', 'info');
+          });
+        });
+
+        // 上下排序景點
+        mainEl.querySelectorAll('[data-action="move-quest"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dIdx = Number(btn.dataset.dayIndex);
+            const itemId = btn.dataset.itemId;
+            const dir = btn.dataset.dir;
+            const day = state.days[dIdx];
+            if (!day || !Array.isArray(day.items)) return;
+            const pos = day.items.findIndex((x) => x.id === itemId);
+            if (pos === -1) return;
+            const swapPos = dir === 'up' ? pos - 1 : pos + 1;
+            if (swapPos < 0 || swapPos >= day.items.length) return;
+            const temp = day.items[pos];
+            day.items[pos] = day.items[swapPos];
+            day.items[swapPos] = temp;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // 複製地址
+        mainEl.querySelectorAll('[data-action="copy-address"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            copyTextToClipboard(btn.dataset.address || '');
+          });
+        });
+
+        // 從目前位置導航
+        mainEl.querySelectorAll('[data-action="route-from-here"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dest = encodeURIComponent(btn.dataset.dest || '');
+            window.open(`https://www.google.com/maps/dir/?api=1&destination=${dest}`, '_blank', 'noopener,noreferrer');
+          });
+        });
+
+        // 從上一站前往
+        mainEl.querySelectorAll('[data-action="route-from-prev"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const origin = encodeURIComponent(btn.dataset.origin || '');
+            const dest = encodeURIComponent(btn.dataset.dest || '');
+            window.open(
+              `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}`,
+              '_blank',
+              'noopener,noreferrer'
+            );
+          });
+        });
+
+        // 背包篩選
+        mainEl.querySelectorAll('[data-bag-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.bagFilter = btn.dataset.bagFilter;
+            saveState();
+            renderAll();
+          });
+        });
+
+        mainEl.querySelectorAll('[data-action="open-add-bag"]').forEach((btn) => {
+          btn.addEventListener('click', openAddBagModal);
+        });
+
+        mainEl.querySelectorAll('[data-action="toggle-bag-collected"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = state.bagItems.find((x) => x.id === btn.dataset.bagId);
+            if (!target) return;
+            target.collected = !target.collected;
+            saveState();
+            renderAll();
+          });
+        });
+
+        mainEl.querySelectorAll('[data-action="delete-bag"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.bagItems = state.bagItems.filter((x) => x.id !== btn.dataset.bagId);
+            saveState();
+            renderAll();
+            showToast('已從背包移除', 'info');
+          });
+        });
+
+        mainEl.querySelectorAll('[data-action="send-bag-to-day"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = state.bagItems.find((x) => x.id === btn.dataset.bagId);
+            if (item) openSendBagToDayModal(item);
+          });
+        });
+
+        // 金幣儲存預算／匯率／旅伴
+        const btnSaveBudget = mainEl.querySelector('[data-action="save-budget"]');
+        if (btnSaveBudget) {
+          btnSaveBudget.addEventListener('click', () => {
+            const val = Number(document.getElementById('inputBudget').value) || 0;
+            state.trip.totalBudget = Math.max(0, val);
+            saveState();
+            renderAll();
+            showToast('已儲存旅行總預算', 'success');
+          });
+        }
+
+        const btnSaveRate = mainEl.querySelector('[data-action="save-rate"]');
+        if (btnSaveRate) {
+          btnSaveRate.addEventListener('click', () => {
+            const val = Number(document.getElementById('inputRate').value) || 1;
+            state.trip.exchangeRate = Math.max(0.01, val);
+            saveState();
+            renderAll();
+            showToast('已儲存匯率設定', 'success');
+          });
+        }
+
+        const btnSaveTravelers = mainEl.querySelector('[data-action="save-travelers"]');
+        if (btnSaveTravelers) {
+          btnSaveTravelers.addEventListener('click', () => {
+            const text = document.getElementById('inputTravelers').value.trim();
+            state.trip.travelersText = text;
+            const list = text.split(/[、,，\s]+/).filter(Boolean);
+            if (list.length > 0) state.trip.travelersCount = list.length;
+            saveState();
+            renderAll();
+            showToast('已更新旅伴名單與分帳人數', 'success');
+          });
+        }
+
+        // 快速台幣換算輸入監聽
+        const quickInput = document.getElementById('quickConvertInput');
+        if (quickInput) {
+          quickInput.addEventListener('input', () => {
+            const amt = Number(quickInput.value) || 0;
+            const rate = Number(state.trip.exchangeRate) || 1;
+            const twd = Math.round(amt / rate);
+            const outEl = document.getElementById('quickConvertResult');
+            if (outEl) outEl.textContent = `≈ NT$ ${twd.toLocaleString()}`;
+          });
+        }
+
+        mainEl.querySelectorAll('[data-action="open-add-expense"]').forEach((btn) => {
+          btn.addEventListener('click', openAddExpenseModal);
+        });
+
+        mainEl.querySelectorAll('[data-action="delete-expense"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.expenses = state.expenses.filter((x) => x.id !== btn.dataset.expenseId);
+            saveState();
+            renderAll();
+            showToast('已刪除記帳紀錄', 'info');
+          });
+        });
+
+        // 行前準備事件
+        mainEl.querySelectorAll('[data-action="open-add-prep"]').forEach((btn) => {
+          btn.addEventListener('click', () => openPrepModal(null));
+        });
+
+        mainEl.querySelectorAll('[data-action="toggle-prep-done"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = state.prepItems.find((x) => x.id === btn.dataset.prepId);
+            if (!target) return;
+            target.done = !target.done;
+            saveState();
+            renderAll();
+          });
+        });
+
+        mainEl.querySelectorAll('[data-action="edit-prep"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openPrepModal(btn.dataset.prepId);
+          });
+        });
+
+        mainEl.querySelectorAll('[data-action="delete-prep"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.prepItems = state.prepItems.filter((x) => x.id !== btn.dataset.prepId);
+            saveState();
+            renderAll();
+            showToast('已刪除行前項目', 'info');
+          });
+        });
+      }
+
+      // 複製文字至剪貼簿（含 iFrame 相容備援）
+      function copyTextToClipboard(text) {
+        if (!text) return;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`已複製：${text}`, 'success');
+        } catch {
+          showToast('複製失敗，請手動選取複製', 'error');
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      // =====================================================================
+      // 彈窗系統：開啟、關閉與各表單
+      // =====================================================================
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+
+      function openModal(title, bodyHtml) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = bodyHtml;
+        modalBackdrop.classList.remove('hidden');
+        modalBackdrop.classList.add('flex');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add('hidden');
+        modalBackdrop.classList.remove('flex');
+        modalBody.innerHTML = '';
+      }
+
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // 1. 旅行基本設定彈窗
+      function openTripSetupModal() {
+        const t = state.trip;
+        openModal(
+          '⚙ 編輯旅行基本設定',
+          `
+            <form id="formTripSetup" class="space-y-3 text-xs sm:text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">旅遊國家</label>
+                  <input name="country" type="text" value="${escapeHtml(t.country || '')}" placeholder="例如：韓國、日本" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">旅遊城市</label>
+                  <input name="city" type="text" value="${escapeHtml(t.city || '')}" placeholder="例如：釜山、東京" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">出發日期</label>
+                  <input name="startDate" type="date" value="${escapeHtml(t.startDate || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">回程日期</label>
+                  <input name="endDate" type="date" value="${escapeHtml(t.endDate || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">旅行天數（關卡數）</label>
+                  <input name="daysCount" type="number" min="1" max="21" value="${t.daysCount || state.days.length}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">旅伴及人數</label>
+                  <input name="travelersText" type="text" value="${escapeHtml(t.travelersText || '')}" placeholder="例如：Belinda、旅伴（2人）" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">目的地時區（IANA）</label>
+                  <input name="timezone" type="text" value="${escapeHtml(t.timezone || 'Asia/Seoul')}" placeholder="Asia/Seoul 或 Asia/Tokyo" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">幣別代碼</label>
+                  <input name="currencyCode" type="text" value="${escapeHtml(t.currencyCode || 'KRW')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">幣別符號</label>
+                  <input name="currencySymbol" type="text" value="${escapeHtml(t.currencySymbol || '₩')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">旅行總預算</label>
+                  <input name="totalBudget" type="number" min="0" value="${t.totalBudget || 0}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+              </div>
+
+              <div>
+                <label class="font-bold block mb-1">航班資訊</label>
+                <textarea name="flightInfo" rows="2" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-medium">${escapeHtml(t.flightInfo || '')}</textarea>
+              </div>
+
+              <div>
+                <label class="font-bold block mb-1">住宿資訊</label>
+                <textarea name="accommodationInfo" rows="2" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-medium">${escapeHtml(t.accommodationInfo || '')}</textarea>
+              </div>
+
+              <div>
+                <label class="font-bold block mb-1">已確定的景點及預約行程</label>
+                <textarea name="confirmedBookings" rows="2" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-medium">${escapeHtml(t.confirmedBookings || '')}</textarea>
+              </div>
+
+              <div>
+                <label class="font-bold block mb-1">旅遊偏好</label>
+                <input name="preferences" type="text" value="${escapeHtml(t.preferences || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btnCancelSetup" class="arcade-btn bg-white px-4 py-2 font-bold">取消</button>
+                <button type="submit" class="arcade-btn bg-[#7ae582] px-5 py-2 font-bold">儲存設定</button>
+              </div>
+            </form>
+          `
+        );
+
+        document.getElementById('btnCancelSetup').addEventListener('click', closeModal);
+        document.getElementById('formTripSetup').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const prevCity = state.trip.city;
+          const nextCity = (fd.get('city') || '').trim();
+
+          state.trip.country = (fd.get('country') || '').trim();
+          state.trip.city = nextCity;
+          state.trip.startDate = (fd.get('startDate') || '').trim();
+          state.trip.endDate = (fd.get('endDate') || '').trim();
+          state.trip.travelersText = (fd.get('travelersText') || '').trim();
+          state.trip.timezone = (fd.get('timezone') || 'Asia/Taipei').trim();
+          state.trip.currencyCode = (fd.get('currencyCode') || 'KRW').trim().toUpperCase();
+          state.trip.currencySymbol = (fd.get('currencySymbol') || '₩').trim();
+          state.trip.totalBudget = Math.max(0, Number(fd.get('totalBudget')) || 0);
+          state.trip.flightInfo = (fd.get('flightInfo') || '').trim();
+          state.trip.accommodationInfo = (fd.get('accommodationInfo') || '').trim();
+          state.trip.confirmedBookings = (fd.get('confirmedBookings') || '').trim();
+          state.trip.preferences = (fd.get('preferences') || '').trim();
+
+          if (prevCity !== nextCity) {
+            state.trip.lat = null;
+            state.trip.lon = null;
+          }
+
+          let requestedDays = Number(fd.get('daysCount')) || 1;
+          if (state.trip.startDate && state.trip.endDate) {
+            const s = new Date(`${state.trip.startDate}T00:00:00`);
+            const en = new Date(`${state.trip.endDate}T00:00:00`);
+            const diffDays = Math.round((en - s) / 86400000) + 1;
+            if (diffDays >= 1 && diffDays <= 21 && !fd.get('daysCount')) {
+              requestedDays = diffDays;
+            }
+          }
+
+          syncDaysArray(requestedDays);
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('旅行設定已更新！', 'success');
+          if (nextCity) refreshWeather(true);
+        });
+      }
+
+      // 2. 編輯關卡標題/副標彈窗
+      function openEditDayMetaModal(dayIndex) {
+        const day = state.days[dayIndex];
+        if (!day) return;
+        openModal(
+          `✎ 編輯 LEVEL 0${day.level} 關卡資訊`,
+          `
+            <form id="formDayMeta" class="space-y-3 text-xs sm:text-sm">
+              <div>
+                <label class="font-bold block mb-1">關卡主標題</label>
+                <input name="title" type="text" value="${escapeHtml(day.title || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">關卡副標／主題摘要</label>
+                <input name="subtitle" type="text" value="${escapeHtml(day.subtitle || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">當日穿搭備註（選填）</label>
+                <input name="ootdNote" type="text" value="${escapeHtml(day.ootdNote || '')}" placeholder="留空則自動依氣溫產生穿搭建議" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btnCancelDayMeta" class="arcade-btn bg-white px-4 py-2 font-bold">取消</button>
+                <button type="submit" class="arcade-btn bg-[#7ae582] px-5 py-2 font-bold">儲存</button>
+              </div>
+            </form>
+          `
+        );
+        document.getElementById('btnCancelDayMeta').addEventListener('click', closeModal);
+        document.getElementById('formDayMeta').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          day.title = (fd.get('title') || `LEVEL 0${day.level}`).trim();
+          day.subtitle = (fd.get('subtitle') || '').trim();
+          day.ootdNote = (fd.get('ootdNote') || '').trim();
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('關卡資訊已更新', 'success');
+        });
+      }
+
+      // 3. 新增／編輯景點任務彈窗
+      function openQuestModal(dayIndex, itemId = null, defaultPeriod = 'NOON') {
+        const day = state.days[dayIndex];
+        if (!day) return;
+        const existing = itemId ? (day.items || []).find((x) => x.id === itemId) : null;
+
+        openModal(
+          existing ? '✎ 編輯景點任務' : `+ 新增景點任務（DAY ${day.level}）`,
+          `
+            <form id="formQuest" class="space-y-3 text-xs sm:text-sm">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">時段</label>
+                  <select name="period" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] bg-white font-bold">
+                    <option value="MORNING" ${(existing?.period || defaultPeriod) === 'MORNING' ? 'selected' : ''}>MORNING 早晨</option>
+                    <option value="NOON" ${(existing?.period || defaultPeriod) === 'NOON' ? 'selected' : ''}>NOON 中午</option>
+                    <option value="NIGHT" ${(existing?.period || defaultPeriod) === 'NIGHT' ? 'selected' : ''}>NIGHT 晚上</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">時間</label>
+                  <input name="time" type="text" value="${escapeHtml(existing?.time || '')}" placeholder="例如 14:30" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">景點／任務名稱 *</label>
+                  <input name="title" type="text" required value="${escapeHtml(existing?.title || '')}" placeholder="例如：廣安里海景咖啡廳" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">當地名稱／外文副標</label>
+                  <input name="subTitle" type="text" value="${escapeHtml(existing?.subTitle || '')}" placeholder="例如：광안리 해변 카페" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">類別標籤</label>
+                  <input name="tag" type="text" value="${escapeHtml(existing?.tag || '景點')}" placeholder="景點、咖啡廳、美食、交通" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">優先／狀態標籤</label>
+                  <input name="priority" type="text" value="${escapeHtml(existing?.priority || '必去')}" placeholder="必去、預約、備選" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+              </div>
+
+              <div>
+                <label class="font-bold block mb-1">地址（方便一鍵複製與地圖導航）</label>
+                <input name="address" type="text" value="${escapeHtml(existing?.address || '')}" placeholder="輸入詳細地址或韓文/日文地址" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+
+              <div>
+                <label class="font-bold block mb-1">攻略筆記／預約資訊</label>
+                <textarea name="note" rows="2" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-medium">${escapeHtml(existing?.note || '')}</textarea>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btnCancelQuest" class="arcade-btn bg-white px-4 py-2 font-bold">取消</button>
+                <button type="submit" class="arcade-btn bg-[#7ae582] px-5 py-2 font-bold">儲存任務</button>
+              </div>
+            </form>
+          `
+        );
+
+        document.getElementById('btnCancelQuest').addEventListener('click', closeModal);
+        document.getElementById('formQuest').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = {
+            id: existing ? existing.id : `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            period: fd.get('period') || 'NOON',
+            time: (fd.get('time') || '').trim(),
+            title: (fd.get('title') || '').trim(),
+            subTitle: (fd.get('subTitle') || '').trim(),
+            tag: (fd.get('tag') || '景點').trim(),
+            priority: (fd.get('priority') || '').trim(),
+            address: (fd.get('address') || '').trim(),
+            note: (fd.get('note') || '').trim(),
+            done: existing ? Boolean(existing.done) : false
+          };
+
+          if (!payload.title) return;
+
+          if (!Array.isArray(day.items)) day.items = [];
+          if (existing) {
+            const idx = day.items.findIndex((x) => x.id === existing.id);
+            if (idx !== -1) day.items[idx] = payload;
+          } else {
+            day.items.push(payload);
+          }
+
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(existing ? '已更新景點任務' : '已新增景點任務！', 'success');
+        });
+      }
+
+      // 4. 新增背包道具彈窗
+      function openAddBagModal() {
+        openModal(
+          '+ 新增旅行道具到背包',
+          `
+            <form id="formAddBag" class="space-y-3 text-xs sm:text-sm">
+              <div>
+                <label class="font-bold block mb-1">道具分類</label>
+                <select name="category" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] bg-white font-bold">
+                  <option value="必吃美食">必吃美食</option>
+                  <option value="咖啡廳">咖啡廳</option>
+                  <option value="韓國服飾品牌">韓國服飾品牌</option>
+                  <option value="美妝保養">美妝保養</option>
+                  <option value="必買伴手禮">必買伴手禮</option>
+                  <option value="拍照景點">拍照景點</option>
+                  <option value="備用景點">備用景點</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">名稱 *</label>
+                <input name="name" type="text" required placeholder="例如：海景可頌咖啡廳" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">當地名稱／補充副標</label>
+                <input name="subTitle" type="text" placeholder="選填" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">備註說明</label>
+                <textarea name="note" rows="2" placeholder="想吃的品項、價位或推薦理由" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-medium"></textarea>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btnCancelBag" class="arcade-btn bg-white px-4 py-2 font-bold">取消</button>
+                <button type="submit" class="arcade-btn bg-[#7ae582] px-5 py-2 font-bold">放入背包</button>
+              </div>
+            </form>
+          `
+        );
+
+        document.getElementById('btnCancelBag').addEventListener('click', closeModal);
+        document.getElementById('formAddBag').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const name = (fd.get('name') || '').trim();
+          if (!name) return;
+          state.bagItems.unshift({
+            id: `b-${Date.now()}`,
+            category: fd.get('category') || '必吃美食',
+            name,
+            subTitle: (fd.get('subTitle') || '').trim(),
+            note: (fd.get('note') || '').trim(),
+            collected: false
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`已將「${name}」放入背包！`, 'success');
+        });
+      }
+
+      // 5. 將背包道具一鍵加入某一天行程
+      function openSendBagToDayModal(bagItem) {
+        openModal(
+          `加入「${bagItem.name}」至行程關卡`,
+          `
+            <form id="formSendBagToDay" class="space-y-3 text-xs sm:text-sm">
+              <div>
+                <label class="font-bold block mb-1">選擇關卡天數</label>
+                <select name="dayIndex" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] bg-white font-bold">
+                  ${state.days
+                    .map(
+                      (d, i) =>
+                        `<option value="${i}">DAY ${d.level} · ${escapeHtml(getDayDateLabel(i))}（${escapeHtml(d.title)}）</option>`
+                    )
+                    .join('')}
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">安排時段</label>
+                <select name="period" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] bg-white font-bold">
+                  <option value="MORNING">MORNING 早晨</option>
+                  <option value="NOON" selected>NOON 中午</option>
+                  <option value="NIGHT">NIGHT 晚上</option>
+                </select>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btnCancelSendBag" class="arcade-btn bg-white px-4 py-2 font-bold">取消</button>
+                <button type="submit" class="arcade-btn bg-[#72efdd] px-5 py-2 font-bold">確認加入行程</button>
+              </div>
+            </form>
+          `
+        );
+
+        document.getElementById('btnCancelSendBag').addEventListener('click', closeModal);
+        document.getElementById('formSendBagToDay').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const dIdx = Number(fd.get('dayIndex')) || 0;
+          const period = fd.get('period') || 'NOON';
+          const day = state.days[dIdx];
+          if (!day) return;
+
+          if (!Array.isArray(day.items)) day.items = [];
+          day.items.push({
+            id: `q-${Date.now()}`,
+            period,
+            time: '',
+            title: bagItem.name,
+            subTitle: bagItem.subTitle || '',
+            tag: bagItem.category,
+            priority: '背包加入',
+            address: '',
+            note: bagItem.note || '',
+            done: false
+          });
+
+          state.selectedDayIndex = dIdx;
+          state.activeTab = 'level';
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`已加入 DAY ${dIdx + 1} 行程！`, 'success');
+        });
+      }
+
+      // 6. 新增記帳彈窗
+      function openAddExpenseModal() {
+        const sym = state.trip.currencySymbol || '₩';
+        openModal(
+          '+ 記一筆旅行支出',
+          `
+            <form id="formAddExpense" class="space-y-3 text-xs sm:text-sm">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">消費天數</label>
+                  <select name="dayIndex" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] bg-white font-bold">
+                    ${state.days
+                      .map(
+                        (_, i) =>
+                          `<option value="${i}">DAY ${i + 1}（${escapeHtml(getDayDateLabel(i))}）</option>`
+                      )
+                      .join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">分帳類型</label>
+                  <select name="splitType" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] bg-white font-bold">
+                    <option value="shared">共同分帳</option>
+                    <option value="personal">個人支出</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="font-bold block mb-1">消費項目名稱 *</label>
+                <input name="title" type="text" required placeholder="例如：海景咖啡廳下午茶" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">金額（${escapeHtml(sym)}）*</label>
+                  <input name="amount" type="number" min="0" step="any" required placeholder="例如 18000" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">消費類別</label>
+                  <input name="category" type="text" value="餐飲" placeholder="餐飲、交通、門票、購物" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                </div>
+              </div>
+
+              <div>
+                <label class="font-bold block mb-1">備註</label>
+                <input name="note" type="text" placeholder="選填" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btnCancelExpense" class="arcade-btn bg-white px-4 py-2 font-bold">取消</button>
+                <button type="submit" class="arcade-btn bg-[#7ae582] px-5 py-2 font-bold">儲存支出</button>
+              </div>
+            </form>
+          `
+        );
+
+        document.getElementById('btnCancelExpense').addEventListener('click', closeModal);
+        document.getElementById('formAddExpense').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const title = (fd.get('title') || '').trim();
+          const amount = Number(fd.get('amount')) || 0;
+          if (!title) return;
+
+          state.expenses.unshift({
+            id: `e-${Date.now()}`,
+            dayIndex: Number(fd.get('dayIndex')) || 0,
+            splitType: fd.get('splitType') || 'shared',
+            title,
+            amount,
+            category: (fd.get('category') || '其他').trim(),
+            note: (fd.get('note') || '').trim()
+          });
+
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('已記下一筆支出！', 'success');
+        });
+      }
+
+      // 7. 新增／編輯行前準備項目彈窗
+      function openPrepModal(prepId = null) {
+        const existing = prepId ? state.prepItems.find((x) => x.id === prepId) : null;
+        openModal(
+          existing ? '✎ 編輯準備項目' : '+ 新增行前準備項目',
+          `
+            <form id="formPrep" class="space-y-3 text-xs sm:text-sm">
+              <div>
+                <label class="font-bold block mb-1">項目名稱 *</label>
+                <input name="title" type="text" required value="${escapeHtml(existing?.title || '')}" placeholder="例如：網卡 / eSIM" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">提醒備註</label>
+                <input name="note" type="text" value="${escapeHtml(existing?.note || '')}" placeholder="例如：確認啟用日期與流量" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btnCancelPrep" class="arcade-btn bg-white px-4 py-2 font-bold">取消</button>
+                <button type="submit" class="arcade-btn bg-[#7ae582] px-5 py-2 font-bold">儲存</button>
+              </div>
+            </form>
+          `
+        );
+
+        document.getElementById('btnCancelPrep').addEventListener('click', closeModal);
+        document.getElementById('formPrep').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const title = (fd.get('title') || '').trim();
+          if (!title) return;
+          if (existing) {
+            existing.title = title;
+            existing.note = (fd.get('note') || '').trim();
+          } else {
+            state.prepItems.push({
+              id: `p-${Date.now()}`,
+              title,
+              note: (fd.get('note') || '').trim(),
+              done: false
+            });
+          }
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(existing ? '已更新準備項目' : '已新增準備項目！', 'success');
+        });
+      }
+
+      // 8. 存檔管理：JSON 匯出與匯入還原
+      function openBackupModal() {
+        const jsonStr = JSON.stringify(state, null, 2);
+        openModal(
+          '💾 資料備份與還原（JSON）',
+          `
+            <div class="space-y-3 text-xs sm:text-sm">
+              <p class="font-bold text-[#141418]/85">
+                所有行程、背包、記帳與行前清單皆自動儲存在瀏覽器 localStorage。你也可以複製或匯出下方 JSON 備份，或貼上 JSON 還原資料。
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btnCopyJson" class="arcade-btn bg-[#ffe66d] px-3 py-1.5 font-bold">
+                  📋 複製 JSON
+                </button>
+                <button type="button" id="btnDownloadJson" class="arcade-btn bg-[#72efdd] px-3 py-1.5 font-bold">
+                  ⬇ 下載 .json 檔
+                </button>
+              </div>
+              <textarea id="jsonBackupArea" rows="8" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] bg-[#fffdf5] font-mono text-xs">${escapeHtml(jsonStr)}</textarea>
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="btnImportJson" class="arcade-btn bg-[#7ae582] px-4 py-2 font-bold">
+                  ⬆ 套用上方 JSON 還原
+                </button>
+              </div>
+            </div>
+          `
+        );
+
+        document.getElementById('btnCopyJson').addEventListener('click', () => {
+          copyTextToClipboard(document.getElementById('jsonBackupArea').value);
+        });
+
+        document.getElementById('btnDownloadJson').addEventListener('click', () => {
+          try {
+            const blob = new Blob([document.getElementById('jsonBackupArea').value], {
+              type: 'application/json'
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `travel-arcade-${state.trip.city || 'trip'}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已下載 JSON 備份檔', 'success');
+          } catch {
+            showToast('下載失敗，請改用複製 JSON', 'error');
+          }
+        });
+
+        document.getElementById('btnImportJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(document.getElementById('jsonBackupArea').value);
+            if (!parsed || !parsed.trip || !Array.isArray(parsed.days)) {
+              showToast('JSON 結構不完整，請確認格式', 'error');
+              return;
+            }
+            state = parsed;
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('已成功還原旅行資料！', 'success');
+          } catch {
+            showToast('JSON 格式有誤，無法解析', 'error');
+          }
+        });
+      }
+
+      // 頂部工具列按鈕事件
+      document.getElementById('btnOpenSetup').addEventListener('click', openTripSetupModal);
+      document.getElementById('btnOpenBackup').addEventListener('click', openBackupModal);
+
+      document.getElementById('btnToggleSample').addEventListener('click', () => {
+        if (state.mode === 'sample') {
+          state = createBlankState();
+          saveState();
+          renderAll();
+          showToast('已切換為空白自訂模式（可在「設定」輸入資料）', 'info');
+        } else {
+          state = createSampleState();
+          saveState();
+          renderAll();
+          showToast('已載入釜山示範闖關行程', 'success');
+        }
+      });
+
+      // 每秒更新倒數計時與目的地時鐘（不重新破壞輸入框）
+      setInterval(() => {
+        const cd = getCountdownParts();
+        const dEl = document.getElementById('cdDays');
+        const hEl = document.getElementById('cdHours');
+        const mEl = document.getElementById('cdMins');
+        const sEl = document.getElementById('cdSecs');
+        const clkEl = document.getElementById('destClock');
+
+        if (dEl) dEl.textContent = cd.days;
+        if (hEl) hEl.textContent = cd.hours;
+        if (mEl) mEl.textContent = cd.mins;
+        if (sEl) sEl.textContent = cd.secs;
+        if (clkEl) clkEl.textContent = getDestinationClockString();
+      }, 1000);
+
+      // 初始化渲染與背景天氣更新
+      renderAll();
+      if (state.trip.city || state.trip.country) {
+        refreshWeather(true);
+      }
+    })();
+  </script>
+</body>
+</html>
