@@ -171,7 +171,7 @@
         </span>
         <div class="truncate">
           <div class="font-pixel text-xs sm:text-sm font-bold text-[#141418] truncate leading-tight">
-            TRAVEL ARCADE
+            TRAVEL ARCADE <span class="text-[10px] bg-[#ffe66d] px-1.5 py-0.5 rounded border border-[#141418] ml-1">v1.2·C3</span>
           </div>
           <div id="headerSubtitle" class="text-[11px] sm:text-xs font-bold text-[#141418]/80 truncate">
             旅行遊戲儀表板 · Y2K K-POP EDITION
@@ -313,7 +313,8 @@
             currencyCode: 'KRW',
             currencySymbol: '₩',
             totalBudget: 1500000,
-            exchangeRate: 43.5
+            exchangeRate: 43.5,
+            lastEditor: '旅伴'
           },
           weather: {
             temp: 8,
@@ -610,92 +611,15 @@
             currencyCode: 'KRW',
             currencySymbol: '₩',
             totalBudget: 0,
-            exchangeRate: 1
+            exchangeRate: 1,
+            lastEditor: '我'
           },
           weather: {
-            temp: null,
-            feelsLike: null,
-            minTemp: null,
-            maxTemp: null,
-            condition: '尚未設定目的地天氣',
-            source: '輸入目的地後可更新天氣',
-            updatedAt: '—',
-            ootdSummary: '請先填寫旅遊國家/城市與日期，即可獲得穿搭建議。',
-            ootdTags: ['視當地氣溫調整']
-          },
-          days: [
-            { level: 1, title: 'LEVEL 01', subtitle: '點擊上方「設定」輸入目的地與日期', accentColor: '#ff6b9d', gradient: 'linear-gradient(135deg, #457b9d 0%, #ff6b9d 100%)', ootdNote: '', items: [] },
-            { level: 2, title: 'LEVEL 02', subtitle: '自由新增你的關卡景點與任務', accentColor: '#72efdd', gradient: 'linear-gradient(135deg, #1d3557 0%, #72efdd 140%)', ootdNote: '', items: [] },
-            { level: 3, title: 'LEVEL 03', subtitle: '完成每個景點任務解鎖通關進度', accentColor: '#ffe66d', gradient: 'linear-gradient(135deg, #5f0f40 0%, #ffe66d 150%)', ootdNote: '', items: [] }
-          ],
-          bagItems: [],
-          expenses: [],
-          prepItems: [
-            { id: 'bp-1', title: '護照', note: '確認效期 6 個月以上', done: false },
-            { id: 'bp-2', title: '機票 / 車票', note: '確認航班或交通班次資訊', done: false },
-            { id: 'bp-3', title: '住宿憑證', note: '確認飯店或民宿預訂資訊', done: false },
-            { id: 'bp-4', title: '旅遊保險', note: '確認保障範圍與緊急聯絡電話', done: false }
-          ]
-        };
+      // 依天數調整 days 陣列長度，保留既有行程（並為二位數關卡編號如 LV.01、LV.10）
+      function formatLevelCode(levelNum) {
+        return `LV.${String(levelNum).padStart(2, '0')}`;
       }
 
-      // 載入狀態
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createSampleState();
-          const parsed = JSON.parse(raw);
-          if (!parsed || !parsed.trip || !Array.isArray(parsed.days)) {
-            return createSampleState();
-          }
-          return parsed;
-        } catch (err) {
-          console.error('讀取 localStorage 失敗：', err);
-          return createSampleState();
-        }
-      }
-
-      let state = loadState();
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.error('儲存 localStorage 失敗：', err);
-          showToast('儲存失敗，請檢查瀏覽器空間或匯出 JSON 備份', 'error');
-        }
-      }
-
-      // 提示吐司
-      function showToast(message, type = 'info') {
-        const container = document.getElementById('toastContainer');
-        const el = document.createElement('div');
-        const bgMap = {
-          info: 'bg-[#ffe66d]',
-          success: 'bg-[#7ae582]',
-          error: 'bg-[#ff6b9d] text-white'
-        };
-        el.className = `mission-pop arcade-card px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 ${bgMap[type] || bgMap.info}`;
-        el.innerHTML = `<span>${escapeHtml(message)}</span>`;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          el.style.transition = 'opacity 0.25s ease';
-          setTimeout(() => el.remove(), 260);
-        }, 2400);
-      }
-
-      function escapeHtml(str) {
-        if (str === null || str === undefined) return '';
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      // 依天數調整 days 陣列長度，保留既有行程
       function syncDaysArray(targetDays) {
         const count = Math.max(1, Math.min(21, Number(targetDays) || 1));
         state.trip.daysCount = count;
@@ -712,7 +636,7 @@
           const p = palette[idx % palette.length];
           state.days.push({
             level: idx + 1,
-            title: `LEVEL 0${idx + 1}`,
+            title: `LEVEL ${String(idx + 1).padStart(2, '0')}`,
             subtitle: `第 ${idx + 1} 天關卡探險`,
             accentColor: p.accent,
             gradient: p.grad,
@@ -728,6 +652,102 @@
         });
         if (state.selectedDayIndex >= count) {
           state.selectedDayIndex = 0;
+        }
+      }
+
+      // 依出發與回程日期計算天數：(end - start) + 1
+      function calculateDaysFromDates(startDateStr, endDateStr) {
+        if (!startDateStr || !endDateStr) return null;
+        const sParts = startDateStr.split('-').map(Number);
+        const eParts = endDateStr.split('-').map(Number);
+        if (sParts.length !== 3 || eParts.length !== 3) return null;
+        const s = new Date(Date.UTC(sParts[0], sParts[1] - 1, sParts[2]));
+        const e = new Date(Date.UTC(eParts[0], eParts[1] - 1, eParts[2]));
+        if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return null;
+        const diff = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
+        return diff;
+      }
+
+      // 全球熱門旅遊地點 -> 時區、幣別、符號與預設匯率（1 TWD = ? 外幣）對照
+      const DESTINATION_PRESETS = [
+        { keywords: ['釜山', 'busan', '首爾', 'seoul', '濟州', 'jeju', '韓國', 'korea'], timezone: 'Asia/Seoul', currencyCode: 'KRW', currencySymbol: '₩', defaultRate: 43.5, lat: 35.1796, lon: 129.0756 },
+        { keywords: ['東京', 'tokyo', '大阪', 'osaka', '京都', 'kyoto', '福岡', 'fukuoka', '北海道', 'sapporo', '沖繩', 'okinawa', '日本', 'japan'], timezone: 'Asia/Tokyo', currencyCode: 'JPY', currencySymbol: '¥', defaultRate: 4.75, lat: 35.6762, lon: 139.6503 },
+        { keywords: ['蘇黎世', 'zurich', '日內瓦', 'geneva', '瑞士', 'switzerland'], timezone: 'Europe/Zurich', currencyCode: 'CHF', currencySymbol: 'CHF ', defaultRate: 0.0275, lat: 47.3769, lon: 8.5417 },
+        { keywords: ['柏林', 'berlin', '慕尼黑', 'munich', '法蘭克福', 'frankfurt', '德國', 'germany'], timezone: 'Europe/Berlin', currencyCode: 'EUR', currencySymbol: '€', defaultRate: 0.0285, lat: 52.52, lon: 13.405 },
+        { keywords: ['巴黎', 'paris', '法國', 'france', '羅馬', 'rome', '義大利', 'italy', '西班牙', 'spain', '歐洲', 'europe'], timezone: 'Europe/Paris', currencyCode: 'EUR', currencySymbol: '€', defaultRate: 0.0285, lat: 48.8566, lon: 2.3522 },
+        { keywords: ['倫敦', 'london', '英國', 'uk', 'united kingdom', 'britain'], timezone: 'Europe/London', currencyCode: 'GBP', currencySymbol: '£', defaultRate: 0.0242, lat: 51.5072, lon: -0.1276 },
+        { keywords: ['曼谷', 'bangkok', '清邁', 'chiang mai', '普吉', 'phuket', '泰國', 'thailand'], timezone: 'Asia/Bangkok', currencyCode: 'THB', currencySymbol: '฿', defaultRate: 1.08, lat: 13.7563, lon: 100.5018 },
+        { keywords: ['新加坡', 'singapore'], timezone: 'Asia/Singapore', currencyCode: 'SGD', currencySymbol: 'S$', defaultRate: 0.0415, lat: 1.3521, lon: 103.8198 },
+        { keywords: ['台北', 'taipei', '高雄', 'kaohsiung', '台中', 'taichung', '台灣', 'taiwan'], timezone: 'Asia/Taipei', currencyCode: 'TWD', currencySymbol: 'NT$', defaultRate: 1, lat: 25.033, lon: 121.5654 },
+        { keywords: ['紐約', 'new york', '波士頓', 'boston', '芝加哥', 'chicago', '華盛頓', 'washington'], timezone: 'America/New_York', currencyCode: 'USD', currencySymbol: '$', defaultRate: 0.031, lat: 40.7128, lon: -74.006 },
+        { keywords: ['洛杉磯', 'los angeles', '舊金山', 'san francisco', '西雅圖', 'seattle', '美國', 'usa', 'united states'], timezone: 'America/Los_Angeles', currencyCode: 'USD', currencySymbol: '$', defaultRate: 0.031, lat: 34.0522, lon: -118.2437 }
+      ];
+
+      function detectDestinationProfile(countryStr, cityStr) {
+        const hay = `${countryStr || ''} ${cityStr || ''}`.toLowerCase().trim();
+        if (!hay) return null;
+        for (const preset of DESTINATION_PRESETS) {
+          if (preset.keywords.some((kw) => hay.includes(kw.toLowerCase()))) {
+            return preset;
+          }
+        }
+        return null;
+      }
+
+      // 計算目的地相對於台灣（UTC+8）的時差字串，例如「比台灣快 1 小時」或「比台灣慢 7 小時」
+      function getTimeOffsetVsTaiwan(timeZone) {
+        try {
+          const now = new Date();
+          const getOffsetMinutes = (tz) => {
+            const parts = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz,
+              timeZoneName: 'longOffset'
+            }).formatToParts(now);
+            const tzPart = parts.find((p) => p.type === 'timeZoneName')?.value || 'GMT+08:00';
+            if (tzPart === 'GMT' || tzPart === 'UTC') return 0;
+            const m = tzPart.match(/([+-])(\d{1,2}):?(\d{2})?/);
+            if (!m) return 0;
+            const sign = m[1] === '-' ? -1 : 1;
+            return sign * (Number(m[2]) * 60 + Number(m[3] || 0));
+          };
+
+          const destMin = getOffsetMinutes(timeZone || 'Asia/Taipei');
+          const twMin = getOffsetMinutes('Asia/Taipei');
+          const diffHours = (destMin - twMin) / 60;
+          if (Math.abs(diffHours) < 0.05) return '與台灣零時差';
+          const absH = Number.isInteger(Math.abs(diffHours)) ? Math.abs(diffHours) : Math.abs(diffHours).toFixed(1);
+          return diffHours > 0 ? `比台灣快 ${absH} 小時` : `比台灣慢 ${absH} 小時`;
+        } catch {
+          return '';
+        }
+      }
+
+      // 抓取即時匯率（1 TWD = ? targetCurrency），失敗時保留現有或預設匯率
+      async function fetchLiveExchangeRate(targetCurrency, silent = false) {
+        const code = (targetCurrency || state.trip.currencyCode || 'TWD').toUpperCase();
+        if (code === 'TWD') {
+          state.trip.exchangeRate = 1;
+          saveState();
+          renderAll();
+          if (!silent) showToast('台幣 TWD 匯率為 1', 'info');
+          return;
+        }
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/TWD');
+          if (!res.ok) throw new Error('Network response not ok');
+          const data = await res.json();
+          const rate = data?.rates?.[code];
+          if (typeof rate === 'number' && rate > 0) {
+            state.trip.exchangeRate = Number(rate.toFixed(4));
+            saveState();
+            renderAll();
+            if (!silent) showToast(`已更新 1 TWD = ${state.trip.exchangeRate} ${code}`, 'success');
+            return;
+          }
+          throw new Error('Currency not found');
+        } catch (err) {
+          console.warn('即時匯率抓取失敗，使用現有／預設匯率：', err);
+          if (!silent) showToast(`無法連線即時匯率，已保留目前設定（${state.trip.exchangeRate}）`, 'info');
         }
       }
 
@@ -1128,13 +1148,13 @@
                     </div>
                   </div>
                 </div>
-
-                <!-- 當地時間與天氣氣溫條 -->
+                <!-- 當地時間、時差與天氣氣溫條 -->
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
                   <div class="arcade-badge bg-white px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
                     <span>🕒</span>
                     <span>${escapeHtml(t.city || '目的地')}時間</span>
                     <span id="destClock" class="font-pixel text-xs sm:text-sm text-[#141418]">${localClock}</span>
+                    <span class="text-[11px] text-[#141418]/70">(${escapeHtml(getTimeOffsetVsTaiwan(t.timezone))})</span>
                   </div>
                   <div class="arcade-badge bg-white px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
                     <span>☀</span>
@@ -1327,7 +1347,7 @@
               ${state.days
                 .map((d, i) => {
                   const selected = i === idx;
-                  const lvLabel = `LV.0${d.level}`;
+                  const lvLabel = formatLevelCode(d.level);
                   return `
                     <button
                       type="button"
@@ -1352,7 +1372,7 @@
               >
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="arcade-badge bg-[#ffe66d] text-[#141418] font-pixel text-xs px-2.5 py-0.5 font-bold">
-                    LEVEL 0${day.level} · ${escapeHtml(dateLabel)}
+                    ${formatLevelCode(day.level)} · ${escapeHtml(dateLabel)}
                   </span>
                   <button
                     type="button"
@@ -1894,58 +1914,58 @@
                 </div>
               </div>
             </section>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="space-y-1">
+                    <label class="text-xs font-bold block">旅行總預算（${escapeHtml(code)}）</label>
+                    <div class="flex gap-2">
+                      <input
+                        id="inputBudget"
+                        type="number"
+                        min="0"
+                        value="${fin.budget || ''}"
+                        placeholder="例如 1500000"
+                        class="w-full px-3 py-2 rounded-xl border-[2.5px] border-[#141418] bg-white text-sm font-bold"
+                      />
+                      <button
+                        type="button"
+                        data-action="save-budget"
+                        class="arcade-btn bg-[#ffe66d] px-3.5 py-2 text-xs font-bold shrink-0"
+                      >
+                        儲存
+                      </button>
+                    </div>
+                  </div>
 
-            <!-- 每日金幣花費統計 -->
-            <section class="arcade-card overflow-hidden">
-              <div class="arcade-window-bar bg-[#d8eef8] px-4 py-2 flex items-center justify-between">
-                <span class="font-pixel text-xs sm:text-sm font-bold">DAILY COINS · 每日花費</span>
-              </div>
-              <div class="p-4 space-y-2.5">
-                ${fin.dailyTotals
-                  .map((amt, i) => {
-                    const pct = Math.min(100, Math.round((amt / maxDaily) * 100));
-                    return `
-                      <div class="flex items-center gap-3 text-xs sm:text-sm">
-                        <div class="w-20 shrink-0 font-bold">
-                          <div class="font-pixel text-xs">DAY ${i + 1}</div>
-                          <div class="text-[11px] text-[#141418]/70">${escapeHtml(getDayDateLabel(i))}</div>
-                        </div>
-                        <div class="flex-1 h-5 bg-white border-2 border-[#141418] rounded-full overflow-hidden p-0.5">
-                          <div class="h-full bg-[#ffe66d] rounded-full transition-all" style="width:${amt > 0 ? Math.max(pct, 6) : 0}%"></div>
-                        </div>
-                        <div class="w-24 text-right font-pixel text-xs font-bold shrink-0">
-                          ${escapeHtml(sym)}${amt.toLocaleString()}
-                        </div>
-                      </div>
-                    `;
-                  })
-                  .join('')}
-              </div>
-            </section>
+                  <div class="space-y-1">
+                    <label class="text-xs font-bold block">匯率（1 台幣 TWD = ? ${escapeHtml(code)}）</label>
+                    <div class="flex gap-2">
+                      <input
+                        id="inputRate"
+                        type="number"
+                        step="0.0001"
+                        min="0.0001"
+                        value="${fin.rate || ''}"
+                        placeholder="例如 43.5"
+                        class="w-full px-3 py-2 rounded-xl border-[2.5px] border-[#141418] bg-white text-sm font-bold"
+                      />
+                      <button
+                        type="button"
+                        data-action="save-rate"
+                        class="arcade-btn bg-[#ffe66d] px-3 py-2 text-xs font-bold shrink-0"
+                      >
+                        儲存
+                      </button>
+                    </div>
+                  </div>
 
-            <!-- 共同分帳計算器 -->
-            <section class="arcade-card overflow-hidden">
-              <div class="arcade-window-bar bg-[#c7b8ea] px-4 py-2 flex items-center justify-between">
-                <span class="font-pixel text-xs sm:text-sm font-bold">SPLIT BILL · 共同分帳</span>
-                <span class="text-xs font-bold">${fin.peopleCount} 人分攤</span>
-              </div>
-              <div class="p-4 space-y-3">
-                <div class="space-y-1">
-                  <label class="text-xs font-bold block">旅伴名單（用 、 或逗號分隔）</label>
-                  <div class="flex gap-2">
-                    <input
-                      id="inputTravelers"
-                      type="text"
-                      value="${escapeHtml(state.trip.travelersText || '')}"
-                      placeholder="例如 Belinda、旅伴"
-                      class="flex-1 px-3 py-2 rounded-xl border-[2.5px] border-[#141418] bg-white text-sm font-bold"
-                    />
+                  <div class="space-y-1">
+                    <label class="text-xs font-bold block">即時匯率同步</label>
                     <button
                       type="button"
-                      data-action="save-travelers"
-                      class="arcade-btn bg-[#ffe66d] px-3.5 py-2 text-xs font-bold shrink-0"
+                      data-action="fetch-live-rate"
+                      class="arcade-btn w-full bg-[#72efdd] px-3 py-2 text-xs font-bold"
                     >
-                      儲存
+                      🌐 抓取最新 ${escapeHtml(code)} 匯率
                     </button>
                   </div>
                 </div>
@@ -2386,127 +2406,22 @@
         if (btnSaveRate) {
           btnSaveRate.addEventListener('click', () => {
             const val = Number(document.getElementById('inputRate').value) || 1;
-            state.trip.exchangeRate = Math.max(0.01, val);
+            state.trip.exchangeRate = Math.max(0.0001, val);
             saveState();
             renderAll();
-            showToast('已儲存匯率設定', 'success');
+            showToast('已儲存自訂匯率設定', 'success');
+          });
+        }
+
+        const btnFetchRate = mainEl.querySelector('[data-action="fetch-live-rate"]');
+        if (btnFetchRate) {
+          btnFetchRate.addEventListener('click', () => {
+            fetchLiveExchangeRate(state.trip.currencyCode, false);
           });
         }
 
         const btnSaveTravelers = mainEl.querySelector('[data-action="save-travelers"]');
-        if (btnSaveTravelers) {
-          btnSaveTravelers.addEventListener('click', () => {
-            const text = document.getElementById('inputTravelers').value.trim();
-            state.trip.travelersText = text;
-            const list = text.split(/[、,，\s]+/).filter(Boolean);
-            if (list.length > 0) state.trip.travelersCount = list.length;
-            saveState();
-            renderAll();
-            showToast('已更新旅伴名單與分帳人數', 'success');
-          });
-        }
-
-        // 快速台幣換算輸入監聽
-        const quickInput = document.getElementById('quickConvertInput');
-        if (quickInput) {
-          quickInput.addEventListener('input', () => {
-            const amt = Number(quickInput.value) || 0;
-            const rate = Number(state.trip.exchangeRate) || 1;
-            const twd = Math.round(amt / rate);
-            const outEl = document.getElementById('quickConvertResult');
-            if (outEl) outEl.textContent = `≈ NT$ ${twd.toLocaleString()}`;
-          });
-        }
-
-        mainEl.querySelectorAll('[data-action="open-add-expense"]').forEach((btn) => {
-          btn.addEventListener('click', openAddExpenseModal);
-        });
-
-        mainEl.querySelectorAll('[data-action="delete-expense"]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.expenses = state.expenses.filter((x) => x.id !== btn.dataset.expenseId);
-            saveState();
-            renderAll();
-            showToast('已刪除記帳紀錄', 'info');
-          });
-        });
-
-        // 行前準備事件
-        mainEl.querySelectorAll('[data-action="open-add-prep"]').forEach((btn) => {
-          btn.addEventListener('click', () => openPrepModal(null));
-        });
-
-        mainEl.querySelectorAll('[data-action="toggle-prep-done"]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const target = state.prepItems.find((x) => x.id === btn.dataset.prepId);
-            if (!target) return;
-            target.done = !target.done;
-            saveState();
-            renderAll();
-          });
-        });
-
-        mainEl.querySelectorAll('[data-action="edit-prep"]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            openPrepModal(btn.dataset.prepId);
-          });
-        });
-
-        mainEl.querySelectorAll('[data-action="delete-prep"]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.prepItems = state.prepItems.filter((x) => x.id !== btn.dataset.prepId);
-            saveState();
-            renderAll();
-            showToast('已刪除行前項目', 'info');
-          });
-        });
-      }
-
-      // 複製文字至剪貼簿（含 iFrame 相容備援）
-      function copyTextToClipboard(text) {
-        if (!text) return;
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast(`已複製：${text}`, 'success');
-        } catch {
-          showToast('複製失敗，請手動選取複製', 'error');
-        } finally {
-          document.body.removeChild(ta);
-        }
-      }
-
-      // =====================================================================
-      // 彈窗系統：開啟、關閉與各表單
-      // =====================================================================
-      const modalBackdrop = document.getElementById('modalBackdrop');
-      const modalTitle = document.getElementById('modalTitle');
-      const modalBody = document.getElementById('modalBody');
-
-      function openModal(title, bodyHtml) {
-        modalTitle.textContent = title;
-        modalBody.innerHTML = bodyHtml;
-        modalBackdrop.classList.remove('hidden');
-        modalBackdrop.classList.add('flex');
-      }
-
-      function closeModal() {
-        modalBackdrop.classList.add('hidden');
-        modalBackdrop.classList.remove('flex');
-        modalBody.innerHTML = '';
-      }
-
-      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
-      modalBackdrop.addEventListener('click', (e) => {
-        if (e.target === modalBackdrop) closeModal();
-      });
-
-      // 1. 旅行基本設定彈窗
+      // 1. 旅行基本設定彈窗（含：日期自動算天數、地點自動切時區／幣別／匯率、縮短天數防呆確認）
       function openTripSetupModal() {
         const t = state.trip;
         openModal(
@@ -2516,27 +2431,35 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="font-bold block mb-1">旅遊國家</label>
-                  <input name="country" type="text" value="${escapeHtml(t.country || '')}" placeholder="例如：韓國、日本" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                  <input id="setupCountry" name="country" type="text" value="${escapeHtml(t.country || '')}" placeholder="例如：韓國、日本、瑞士" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
                 </div>
                 <div>
                   <label class="font-bold block mb-1">旅遊城市</label>
-                  <input name="city" type="text" value="${escapeHtml(t.city || '')}" placeholder="例如：釜山、東京" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                  <input id="setupCity" name="city" type="text" value="${escapeHtml(t.city || '')}" placeholder="例如：釜山、東京、蘇黎世" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
                 </div>
+              </div>
+
+              <div id="destAutoHint" class="rounded-xl border-2 border-[#141418] bg-[#d8eef8] px-3 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+                <span>🌍 時區：${escapeHtml(t.timezone || 'Asia/Taipei')}（${escapeHtml(getTimeOffsetVsTaiwan(t.timezone))}）</span>
+                <span>💱 幣別：${escapeHtml(t.currencyCode || 'KRW')} (${escapeHtml(t.currencySymbol || '₩')}) · 1 TWD ≈ ${escapeHtml(String(t.exchangeRate || 1))}</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="font-bold block mb-1">出發日期</label>
-                  <input name="startDate" type="date" value="${escapeHtml(t.startDate || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                  <input id="setupStartDate" name="startDate" type="date" value="${escapeHtml(t.startDate || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
                 </div>
                 <div>
                   <label class="font-bold block mb-1">回程日期</label>
-                  <input name="endDate" type="date" value="${escapeHtml(t.endDate || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                  <input id="setupEndDate" name="endDate" type="date" value="${escapeHtml(t.endDate || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
                 </div>
                 <div>
                   <label class="font-bold block mb-1">旅行天數（關卡數）</label>
-                  <input name="daysCount" type="number" min="1" max="21" value="${t.daysCount || state.days.length}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                  <input id="setupDaysCount" name="daysCount" type="number" min="1" max="21" value="${t.daysCount || state.days.length}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
                 </div>
+              </div>
+              <div id="dateCalcHint" class="text-xs font-bold text-[#141418]/80 px-1">
+                輸入出發與回程日期後，系統會自動計算天數（回程 - 出發 + 1 天）並生成關卡。
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2545,19 +2468,19 @@
                   <input name="travelersText" type="text" value="${escapeHtml(t.travelersText || '')}" placeholder="例如：Belinda、旅伴（2人）" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
                 </div>
                 <div>
-                  <label class="font-bold block mb-1">目的地時區（IANA）</label>
-                  <input name="timezone" type="text" value="${escapeHtml(t.timezone || 'Asia/Seoul')}" placeholder="Asia/Seoul 或 Asia/Tokyo" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                  <label class="font-bold block mb-1">目的地時區（IANA，可自動或自訂）</label>
+                  <input id="setupTimezone" name="timezone" type="text" value="${escapeHtml(t.timezone || 'Asia/Seoul')}" placeholder="Asia/Seoul、Asia/Tokyo、Europe/Zurich" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="font-bold block mb-1">幣別代碼</label>
-                  <input name="currencyCode" type="text" value="${escapeHtml(t.currencyCode || 'KRW')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                  <input id="setupCurrencyCode" name="currencyCode" type="text" value="${escapeHtml(t.currencyCode || 'KRW')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
                 </div>
                 <div>
                   <label class="font-bold block mb-1">幣別符號</label>
-                  <input name="currencySymbol" type="text" value="${escapeHtml(t.currencySymbol || '₩')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
+                  <input id="setupCurrencySymbol" name="currencySymbol" type="text" value="${escapeHtml(t.currencySymbol || '₩')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
                 </div>
                 <div>
                   <label class="font-bold block mb-1">旅行總預算</label>
@@ -2585,7 +2508,16 @@
                 <input name="preferences" type="text" value="${escapeHtml(t.preferences || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] font-bold" />
               </div>
 
-              <div class="flex justify-end gap-2 pt-2">
+              <!-- 縮短天數時的防呆確認區（取代瀏覽器 confirm） -->
+              <div id="shrinkConfirmBox" class="hidden rounded-xl border-[2.5px] border-[#141418] bg-[#ffe66d] p-3 space-y-2">
+                <div id="shrinkConfirmText" class="text-xs font-black text-[#141418]"></div>
+                <div class="flex justify-end gap-2">
+                  <button type="button" id="btnCancelShrink" class="arcade-btn bg-white px-3 py-1 text-xs font-bold">保留現有天數</button>
+                  <button type="button" id="btnConfirmShrink" class="arcade-btn bg-[#ff6b9d] text-white px-3 py-1 text-xs font-bold">確認移除多餘關卡</button>
+                </div>
+              </div>
+
+              <div id="setupActionRow" class="flex justify-end gap-2 pt-2">
                 <button type="button" id="btnCancelSetup" class="arcade-btn bg-white px-4 py-2 font-bold">取消</button>
                 <button type="submit" class="arcade-btn bg-[#7ae582] px-5 py-2 font-bold">儲存設定</button>
               </div>
@@ -2593,10 +2525,69 @@
           `
         );
 
-        document.getElementById('btnCancelSetup').addEventListener('click', closeModal);
-        document.getElementById('formTripSetup').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
+        const countryEl = document.getElementById('setupCountry');
+        const cityEl = document.getElementById('setupCity');
+        const tzEl = document.getElementById('setupTimezone');
+        const currCodeEl = document.getElementById('setupCurrencyCode');
+        const currSymEl = document.getElementById('setupCurrencySymbol');
+        const destHintEl = document.getElementById('destAutoHint');
+        const startEl = document.getElementById('setupStartDate');
+        const endEl = document.getElementById('setupEndDate');
+        const daysEl = document.getElementById('setupDaysCount');
+        const dateHintEl = document.getElementById('dateCalcHint');
+
+        let pendingRateFromPreset = null;
+        let pendingCoordsFromPreset = null;
+
+        function updateDestHintText() {
+          const tzVal = tzEl.value || 'Asia/Taipei';
+          const codeVal = currCodeEl.value || 'TWD';
+          const symVal = currSymEl.value || '';
+          const rateVal = pendingRateFromPreset ?? state.trip.exchangeRate ?? 1;
+          destHintEl.innerHTML = `
+            <span>🌍 時區：${escapeHtml(tzVal)}（${escapeHtml(getTimeOffsetVsTaiwan(tzVal))}）</span>
+            <span>💱 幣別：${escapeHtml(codeVal)} (${escapeHtml(symVal)}) · 1 TWD ≈ ${escapeHtml(String(rateVal))}</span>
+          `;
+        }
+
+        function handleDestinationAutoSwitch() {
+          const preset = detectDestinationProfile(countryEl.value, cityEl.value);
+          if (preset) {
+            tzEl.value = preset.timezone;
+            currCodeEl.value = preset.currencyCode;
+            currSymEl.value = preset.currencySymbol;
+            pendingRateFromPreset = preset.defaultRate;
+            pendingCoordsFromPreset = { lat: preset.lat, lon: preset.lon };
+          }
+          updateDestHintText();
+        }
+
+        function handleDateAutoCalc() {
+          const sVal = startEl.value;
+          const eVal = endEl.value;
+          if (!sVal || !eVal) return;
+          const diff = calculateDaysFromDates(sVal, eVal);
+          if (diff === null) return;
+          if (diff < 1) {
+            dateHintEl.innerHTML = `<span class="text-[#ff6b9d] font-black">⚠ 回程日期早於出發日期，請確認起訖日期。</span>`;
+            return;
+          }
+          const clamped = Math.min(21, diff);
+          daysEl.value = clamped;
+          dateHintEl.innerHTML = `<span class="text-[#141418] font-black">✓ 自動計算為 ${diff} 天${diff > 21 ? '（已上限調整為 21 關卡）' : ''}（${sVal} ～ ${eVal}）</span>`;
+        }
+
+        countryEl.addEventListener('input', handleDestinationAutoSwitch);
+        cityEl.addEventListener('input', handleDestinationAutoSwitch);
+        tzEl.addEventListener('input', updateDestHintText);
+        currCodeEl.addEventListener('input', updateDestHintText);
+        currSymEl.addEventListener('input', updateDestHintText);
+        startEl.addEventListener('change', handleDateAutoCalc);
+        endEl.addEventListener('change', handleDateAutoCalc);
+
+        let pendingFormApply = null;
+
+        function applySetupValues(fd, finalDaysCount) {
           const prevCity = state.trip.city;
           const nextCity = (fd.get('city') || '').trim();
 
@@ -2614,27 +2605,256 @@
           state.trip.confirmedBookings = (fd.get('confirmedBookings') || '').trim();
           state.trip.preferences = (fd.get('preferences') || '').trim();
 
-          if (prevCity !== nextCity) {
+          if (pendingRateFromPreset !== null) {
+            state.trip.exchangeRate = pendingRateFromPreset;
+          }
+          if (pendingCoordsFromPreset) {
+            state.trip.lat = pendingCoordsFromPreset.lat;
+            state.trip.lon = pendingCoordsFromPreset.lon;
+          } else if (prevCity !== nextCity) {
             state.trip.lat = null;
             state.trip.lon = null;
           }
 
-          let requestedDays = Number(fd.get('daysCount')) || 1;
-          if (state.trip.startDate && state.trip.endDate) {
-            const s = new Date(`${state.trip.startDate}T00:00:00`);
-            const en = new Date(`${state.trip.endDate}T00:00:00`);
-            const diffDays = Math.round((en - s) / 86400000) + 1;
-            if (diffDays >= 1 && diffDays <= 21 && !fd.get('daysCount')) {
-              requestedDays = diffDays;
-            }
-          }
-
-          syncDaysArray(requestedDays);
+          syncDaysArray(finalDaysCount);
           saveState();
           closeModal();
           renderAll();
           showToast('旅行設定已更新！', 'success');
-          if (nextCity) refreshWeather(true);
+          if (nextCity || state.trip.country) refreshWeather(true);
+        }
+
+        document.getElementById('btnCancelShrink').addEventListener('click', () => {
+          document.getElementById('shrinkConfirmBox').classList.add('hidden');
+          document.getElementById('setupActionRow').classList.remove('hidden');
+          pendingFormApply = null;
+        });
+
+        document.getElementById('btnConfirmShrink').addEventListener('click', () => {
+          if (pendingFormApply) {
+            pendingFormApply();
+            pendingFormApply = null;
+          }
+        });
+
+        document.getElementById('btnCancelSetup').addEventListener('click', closeModal);
+        document.getElementById('formTripSetup').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+
+          let requestedDays = Number(fd.get('daysCount')) || 1;
+          const sVal = (fd.get('startDate') || '').trim();
+          const eVal = (fd.get('endDate') || '').trim();
+          const calcDiff = calculateDaysFromDates(sVal, eVal);
+          if (calcDiff !== null && calcDiff >= 1) {
+            requestedDays = Math.min(21, calcDiff);
+          } else {
+            requestedDays = Math.max(1, Math.min(21, requestedDays));
+          }
+
+          const currentLen = state.days.length;
+          if (requestedDays < currentLen) {
+            const removedDays = state.days.slice(requestedDays);
+            const hasItinerary = removedDays.some((d) => (d.items || []).length > 0);
+            const box = document.getElementById('shrinkConfirmBox');
+            const textEl = document.getElementById('shrinkConfirmText');
+            textEl.textContent = hasItinerary
+              ? `天數將從 ${currentLen} 天縮短為 ${requestedDays} 天，第 ${requestedDays + 1}～${currentLen} 關卡內含已排行程，移除後將無法復原，確定要繼續嗎？`
+              : `天數將從 ${currentLen} 天縮短為 ${requestedDays} 天，將移除第 ${requestedDays + 1}～${currentLen} 關卡，確定要繼續嗎？`;
+            box.classList.remove('hidden');
+            document.getElementById('setupActionRow').classList.add('hidden');
+            pendingFormApply = () => applySetupValues(fd, requestedDays);
+            return;
+          }
+
+          applySetupValues(fd, requestedDays);
+        });
+      }
+      // 8. C3 存檔管理：Synology 手動 JSON 匯出／匯入提醒、自動命名與還原防呆
+      function buildSuggestedJsonFilename() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const datePart = `${y}${m}${d}`;
+        const rawDest = (state.trip.city || state.trip.country || 'trip')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9\u4e00-\u9fff_-]+/g, '-');
+        const editorInput = document.getElementById('jsonEditorName')?.value.trim() || state.trip.lastEditor || 'me';
+        const safeEditor = editorInput.replace(/[^a-z0-9\u4e00-\u9fff_-]+/g, '-') || 'me';
+        return `travel-${rawDest || 'trip'}-${datePart}-${safeEditor}.json`;
+      }
+
+      function buildExportPayload(editorName) {
+        return {
+          ...state,
+          meta: {
+            app: 'TRAVEL ARCADE',
+            version: 'v1.2-C3',
+            exportedAt: new Date().toISOString(),
+            editor: editorName || 'me'
+          }
+        };
+      }
+
+      function openBackupModal() {
+        const defaultEditor = state.trip.lastEditor || (state.trip.travelersText ? state.trip.travelersText.split(/[、,，\s]+/)[0] : 'me') || 'me';
+        const initialPayload = buildExportPayload(defaultEditor);
+        const jsonStr = JSON.stringify(initialPayload, null, 2);
+
+        openModal(
+          '💾 C3 私人雲同步 · JSON 備份與還原',
+          `
+            <div class="space-y-3 text-xs sm:text-sm">
+              <!-- C3 Synology 流程提醒 -->
+              <div class="rounded-xl border-[2.5px] border-[#141418] bg-[#d8eef8] p-3 space-y-1.5">
+                <div class="font-black text-[#141418]">☁ Synology Drive / DS file 接力同步提醒（C3）</div>
+                <p class="text-xs font-bold text-[#141418]/85 leading-relaxed">
+                  1. 編輯完先點「下載 .json 檔」，再以 Synology Drive / DS file 上傳至 NAS 旅程資料夾。<br/>
+                  2. 旅伴或換裝置時，先從 Synology 下載最新 .json 到「檔案」App，再按下方「套用上方 JSON 還原」。<br/>
+                  3. <strong>匯入會覆蓋目前瀏覽器現有資料</strong>，建議每次都用「日期＋編輯者」命名（例如 <code>travel-busan-20261213-me.json</code>）。
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-bold block mb-1">本次匯出編輯者標記</label>
+                  <input
+                    id="jsonEditorName"
+                    type="text"
+                    value="${escapeHtml(defaultEditor)}"
+                    placeholder="例如：Belinda、旅伴"
+                    class="w-full px-3 py-1.5 rounded-xl border-2 border-[#141418] bg-white text-xs sm:text-sm font-bold"
+                  />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">建議存檔檔名</label>
+                  <input
+                    id="jsonSuggestedName"
+                    type="text"
+                    readonly
+                    class="w-full px-3 py-1.5 rounded-xl border-2 border-[#141418] bg-[#fffdf5] text-xs font-bold text-[#141418]/80"
+                  />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btnRefreshExportJson" class="arcade-btn bg-white px-3 py-1.5 text-xs font-bold">
+                  ↻ 更新最新 JSON
+                </button>
+                <button type="button" id="btnCopyJson" class="arcade-btn bg-[#ffe66d] px-3 py-1.5 text-xs font-bold">
+                  📋 複製 JSON
+                </button>
+                <button type="button" id="btnDownloadJson" class="arcade-btn bg-[#72efdd] px-3 py-1.5 text-xs font-bold">
+                  ⬇ 下載 .json 檔
+                </button>
+              </div>
+
+              <textarea id="jsonBackupArea" rows="7" class="w-full px-3 py-2 rounded-xl border-2 border-[#141418] bg-[#fffdf5] font-mono text-xs">${escapeHtml(jsonStr)}</textarea>
+
+              <!-- 還原前覆蓋警示與二次確認 -->
+              <div class="rounded-xl border-2 border-[#141418] bg-[#ffe66d]/70 p-2.5 text-xs font-bold text-[#141418]">
+                ⚠ 注意：套用 JSON 將<strong>覆蓋</strong>此瀏覽器目前儲存的行程、背包、記帳與準備清單；若要保留目前進度，請先下載一份備份檔。
+              </div>
+
+              <div id="importConfirmBox" class="hidden rounded-xl border-[2.5px] border-[#141418] bg-[#ffd6e4] p-3 space-y-2">
+                <div class="text-xs font-black text-[#141418]">
+                  確定要用上方 JSON 覆蓋目前瀏覽器上的所有資料嗎？此動作無法直接復原。
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button type="button" id="btnCancelImport" class="arcade-btn bg-white px-3 py-1 text-xs font-bold">取消</button>
+                  <button type="button" id="btnConfirmImport" class="arcade-btn bg-[#ff6b9d] text-white px-3 py-1 text-xs font-bold">確認覆蓋還原</button>
+                </div>
+              </div>
+
+              <div id="importActionRow" class="flex justify-end gap-2 pt-1">
+                <button type="button" id="btnImportJson" class="arcade-btn bg-[#7ae582] px-4 py-2 font-bold">
+                  ⬆ 套用上方 JSON 還原
+                </button>
+              </div>
+            </div>
+          `
+        );
+
+        const editorInputEl = document.getElementById('jsonEditorName');
+        const suggestedNameEl = document.getElementById('jsonSuggestedName');
+        const areaEl = document.getElementById('jsonBackupArea');
+
+        function syncExportPreview() {
+          const ed = editorInputEl.value.trim() || 'me';
+          state.trip.lastEditor = ed;
+          saveState();
+          suggestedNameEl.value = buildSuggestedJsonFilename();
+          areaEl.value = JSON.stringify(buildExportPayload(ed), null, 2);
+        }
+
+        syncExportPreview();
+        editorInputEl.addEventListener('input', syncExportPreview);
+
+        document.getElementById('btnRefreshExportJson').addEventListener('click', () => {
+          syncExportPreview();
+          showToast('已更新為最新畫面資料 JSON', 'info');
+        });
+
+        document.getElementById('btnCopyJson').addEventListener('click', () => {
+          copyTextToClipboard(areaEl.value);
+        });
+
+        document.getElementById('btnDownloadJson').addEventListener('click', () => {
+          try {
+            const filename = suggestedNameEl.value || buildSuggestedJsonFilename();
+            const blob = new Blob([areaEl.value], {
+              type: 'application/json'
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`已下載 ${filename}，可上傳至 Synology`, 'success');
+          } catch {
+            showToast('下載失敗，請改用複製 JSON', 'error');
+          }
+        });
+
+        let parsedPendingRestore = null;
+
+        document.getElementById('btnImportJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(areaEl.value);
+            if (!parsed || !parsed.trip || !Array.isArray(parsed.days)) {
+              showToast('JSON 結構不完整，請確認格式', 'error');
+              return;
+            }
+            parsedPendingRestore = parsed;
+            document.getElementById('importConfirmBox').classList.remove('hidden');
+            document.getElementById('importActionRow').classList.add('hidden');
+          } catch {
+            showToast('JSON 格式有誤，無法解析', 'error');
+          }
+        });
+
+        document.getElementById('btnCancelImport').addEventListener('click', () => {
+          parsedPendingRestore = null;
+          document.getElementById('importConfirmBox').classList.add('hidden');
+          document.getElementById('importActionRow').classList.remove('hidden');
+        });
+
+        document.getElementById('btnConfirmImport').addEventListener('click', () => {
+          if (!parsedPendingRestore) return;
+          const { meta, ...restState } = parsedPendingRestore;
+          state = {
+            ...createBlankState(),
+            ...restState,
+            trip: { ...createBlankState().trip, ...restState.trip },
+            weather: { ...createBlankState().weather, ...restState.weather }
+          };
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('已成功還原旅行資料！', 'success');
         });
       }
 
