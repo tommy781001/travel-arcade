@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.4</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.1</title>
 <style>
   :root {
     --sky: #88C6F2;
@@ -628,7 +628,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.4 · 載入中</span>
+        <span id="topTripSub">v3.0.1 · 載入中</span>
       </div>
     </div>
     <div class="top-actions">
@@ -642,7 +642,7 @@
 <main class="container" id="appMain">
   <div class="window-card">
     <div class="window-body" style="text-align:center;padding:24px 14px;">
-      <div style="font-weight:900;font-size:15px;">旅遊街機 v3.0.4 啟動中...</div>
+      <div style="font-weight:900;font-size:15px;">旅遊街機 v3.0.1 啟動中...</div>
       <div style="font-size:12px;margin-top:6px;opacity:0.75;">若持續停在此畫面，請點選右上角「⚙ 設定」或「預設/空白」初始化。</div>
     </div>
   </div>
@@ -655,7 +655,7 @@
       <span class="nav-en pixel-font">START</span>
       <span class="nav-zh">首頁</span>
     </button>
-    <button class="nav-item" data-tab="level" onclick="switchTab('level')">
+    <button class="nav-item" data-tab="level" onclick="switchTab(&quot;level&quot;)">
       <span class="nav-circle c-level">🗺</span>
       <span class="nav-en pixel-font">LEVEL</span>
       <span class="nav-zh">行程</span>
@@ -665,12 +665,12 @@
       <span class="nav-en pixel-font">BAG</span>
       <span class="nav-zh">背包</span>
     </button>
-    <button class="nav-item" data-tab="coin" onclick="switchTab('coin')">
+    <button class="nav-item" data-tab="coin" onclick="switchTab(&quot;coin&quot;)">
       <span class="nav-circle c-coin">🪙</span>
       <span class="nav-en pixel-font">COIN</span>
       <span class="nav-zh">金幣</span>
     </button>
-    <button class="nav-item" data-tab="ready" onclick="switchTab('ready')">
+    <button class="nav-item" data-tab="ready" onclick="switchTab(&quot;ready&quot;)">
       <span class="nav-circle c-ready">☑</span>
       <span class="nav-en pixel-font">READY</span>
       <span class="nav-zh">準備</span>
@@ -685,7 +685,7 @@
 <div class="toast" id="toastEl">MISSION CLEAR!</div>
 
 <script>
-const APP_VERSION = 'v3.0.4';
+const APP_VERSION = 'v3.0.1';
 const BUILD_STAMP = '2026-12-13';
 const STORAGE_KEY = 'travel_arcade_v3_state';
 const WEEKDAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
@@ -1296,10 +1296,10 @@ function renderStartTab() {
           '<span style="font-size:13px;font-weight:900;">已完成 ' + doneQuests + ' / ' + allQuests.length + ' 個景點（' + pct + '%）</span>' +
         '</div>' +
         '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-        '<div style="margin-top:12px;"><button class="arcade-btn pink block" onclick="switchTab('level')">▶ PRESS START · 看 DAY 1 關卡</button></div>' +
+        '<div style="margin-top:12px;"><button class="arcade-btn pink block" onclick="switchTab(&quot;level&quot;)">▶ PRESS START · 看 DAY 1 關卡</button></div>' +
         '<div class="row-2" style="margin-top:8px;">' +
-          '<button class="arcade-btn lilac" onclick="switchTab('ready')">☑ 行前準備 ' + readyDone + '/' + state.readyList.length + '</button>' +
-          '<button class="arcade-btn cream" onclick="switchTab('coin')">🪙 剩餘 ' + (budget > 0 ? formatMoney(remain) : '未設預算') + '</button>' +
+          '<button class="arcade-btn lilac" onclick="switchTab(&quot;ready&quot;)">☑ 行前準備 ' + readyDone + '/' + state.readyList.length + '</button>' +
+          '<button class="arcade-btn cream" onclick="switchTab(&quot;coin&quot;)">🪙 剩餘 ' + (budget > 0 ? formatMoney(remain) : '未設預算') + '</button>' +
         '</div>' +
       '</div>' +
     '</section>' +
@@ -1451,14 +1451,14 @@ function renderBagTab() {
       '</div></div>'
     : filtered.map(function(b) {
         const dayBtns = state.days.map(function(_, dIdx) {
-          return '<button class="arcade-btn cream sm" onclick="moveBagToDay('' + esc(b.id) + '', ' + dIdx + ')">DAY ' + (dIdx + 1) + '</button>';
+          return '<button class="arcade-btn cream sm" onclick="moveBagToDay(this.dataset.id, + dIdx +)">DAY ' + (dIdx + 1) + '</button>';
         }).join('');
         return '<div class="quest-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
             '<div><span class="tag-pill mint">' + esc(b.cat) + '</span><div class="quest-title">' + esc(b.name) + '</div>' +
             (b.localName ? '<div style="font-size:12px;font-weight:800;color:#4B5563;">' + esc(b.localName) + '</div>' : '') +
             (b.note ? '<p class="quest-note" style="margin-top:4px;">' + esc(b.note) + '</p>' : '') + '</div>' +
-            '<button class="arcade-btn sm" onclick="deleteBagItem('' + esc(b.id) + '')">🗑</button>' +
+            '<button class="arcade-btn sm" data-id="' + esc(b.id) + '" onclick="deleteBagItem(this.dataset.id)">🗑</button>' +
           '</div>' +
           '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span style="font-size:11px;font-weight:900;">塞進行程：</span>' + dayBtns + '</div>' +
         '</div>';
@@ -1472,7 +1472,7 @@ function renderBagTab() {
       '</div>' +
       '<div class="window-body">' +
         '<p style="margin:0 0 10px;font-size:13px;font-weight:700;line-height:1.5;">想吃、想買、想拍的口袋名單先收進背包，隨時一鍵塞進某一天關卡！</p>' +
-        '<div class="chip-group">' + cats.map(function(c) { return '<button class="chip ' + (state.bagCategory === c ? 'active' : '') + '" onclick="setBagCat('' + c + '')">' + c + '</button>'; }).join('') + '</div>' +
+        '<div class="chip-group">' + cats.map(function(c) { return '<button class="chip ' + (state.bagCategory === c ? 'active' : '') + '" data-cat="' + c + '" onclick="setBagCat(this.dataset.cat)">' + c + '</button>'; }).join('') + '</div>' +
         '<button class="arcade-btn pink" onclick="openBagModal()">＋ 新增願望道具</button>' +
       '</div>' +
     '</section>' + listHtml;
@@ -1523,7 +1523,7 @@ function renderCoinTab() {
     : state.expenses.slice().reverse().map(function(ex) {
         return '<div class="quest-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
           '<div><span class="tag-pill">DAY ' + ((ex.dayIndex || 0) + 1) + '</span><span class="tag-pill ' + (ex.type === 'shared' ? 'cream' : 'blue') + '">' + (ex.type === 'shared' ? '共同 · ' + esc(ex.payer) + '付' : '個人支出') + '</span><div class="quest-title">' + esc(ex.title) + '</div>' + (ex.note ? '<p class="quest-note">' + esc(ex.note) + '</p>' : '') + '</div>' +
-          '<div style="text-align:right;"><div style="font-size:16px;font-weight:900;">' + formatMoney(ex.amount) + '</div><div style="font-size:11px;font-weight:800;opacity:0.75;">≈ NT$ ' + toTwd(ex.amount).toLocaleString() + '</div><button class="arcade-btn sm" style="margin-top:6px;" onclick="deleteExpense('' + esc(ex.id) + '')">🗑</button></div>' +
+          '<div style="text-align:right;"><div style="font-size:16px;font-weight:900;">' + formatMoney(ex.amount) + '</div><div style="font-size:11px;font-weight:800;opacity:0.75;">≈ NT$ ' + toTwd(ex.amount).toLocaleString() + '</div><button class="arcade-btn sm" style="margin-top:6px;" data-id="' + esc(ex.id) + '" onclick="deleteExpense(this.dataset.id)">🗑</button></div>' +
         '</div></div>';
       }).join('');
 
