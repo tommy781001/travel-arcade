@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.2.1</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.2.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -727,7 +727,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.2.1 · 雲端存檔版</span>
+        <span id="topTripSub">v3.0.2.2 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -783,7 +783,33 @@ const WEEKDAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
 // 內建熱門目的地對照表（自動切換時區、時差、幣別、參考匯率與緯經度天氣）
 const DESTINATION_PRESETS = [
   {
-    keywords: ['釜山', 'busan', '韓國', 'korea', '首爾', 'seoul', '濟州', 'jeju', '大邱'],
+    keywords: ['首爾', 'seoul', '仁川', '弘大', '明洞'],
+    cityLabel: '韓國首爾',
+    enTitle: 'SEOUL TRAVEL ARCADE',
+    timezone: 'Asia/Seoul',
+    utcOffset: 9,
+    currencyCode: 'KRW',
+    currencySymbol: '₩',
+    currencyName: '韓元',
+    defaultRate: 43.5,
+    lat: 37.5665,
+    lon: 126.9780
+  },
+  {
+    keywords: ['濟州', 'jeju'],
+    cityLabel: '韓國濟州',
+    enTitle: 'JEJU TRAVEL ARCADE',
+    timezone: 'Asia/Seoul',
+    utcOffset: 9,
+    currencyCode: 'KRW',
+    currencySymbol: '₩',
+    currencyName: '韓元',
+    defaultRate: 43.5,
+    lat: 33.4996,
+    lon: 126.5312
+  },
+  {
+    keywords: ['釜山', 'busan', '韓國', 'korea', '大邱'],
     cityLabel: '韓國釜山',
     enTitle: 'BUSAN TRAVEL ARCADE',
     timezone: 'Asia/Seoul',
@@ -796,7 +822,59 @@ const DESTINATION_PRESETS = [
     lon: 129.0756
   },
   {
-    keywords: ['日本', 'japan', '東京', 'tokyo', '大阪', 'osaka', '京都', 'kyoto', '北海道', '札幌', '沖繩', '福岡', '名古屋', '藏王'],
+    keywords: ['沖繩', 'okinawa', '那霸', 'naha', '石垣', '宮古島'],
+    cityLabel: '日本沖繩',
+    enTitle: 'OKINAWA TRAVEL ARCADE',
+    timezone: 'Asia/Tokyo',
+    utcOffset: 9,
+    currencyCode: 'JPY',
+    currencySymbol: '¥',
+    currencyName: '日圓',
+    defaultRate: 4.65,
+    lat: 26.2124,
+    lon: 127.6809
+  },
+  {
+    keywords: ['北海道', 'hokkaido', '札幌', 'sapporo', '小樽', '函館', '富良野', '旭川'],
+    cityLabel: '日本北海道',
+    enTitle: 'HOKKAIDO TRAVEL ARCADE',
+    timezone: 'Asia/Tokyo',
+    utcOffset: 9,
+    currencyCode: 'JPY',
+    currencySymbol: '¥',
+    currencyName: '日圓',
+    defaultRate: 4.65,
+    lat: 43.0618,
+    lon: 141.3545
+  },
+  {
+    keywords: ['大阪', 'osaka', '京都', 'kyoto', '奈良', '神戶', '關西'],
+    cityLabel: '日本關西',
+    enTitle: 'KANSAI TRAVEL ARCADE',
+    timezone: 'Asia/Tokyo',
+    utcOffset: 9,
+    currencyCode: 'JPY',
+    currencySymbol: '¥',
+    currencyName: '日圓',
+    defaultRate: 4.65,
+    lat: 34.6937,
+    lon: 135.5023
+  },
+  {
+    keywords: ['福岡', 'fukuoka', '九州', '熊本', '由布院', '鹿兒島'],
+    cityLabel: '日本九州',
+    enTitle: 'KYUSHU TRAVEL ARCADE',
+    timezone: 'Asia/Tokyo',
+    utcOffset: 9,
+    currencyCode: 'JPY',
+    currencySymbol: '¥',
+    currencyName: '日圓',
+    defaultRate: 4.65,
+    lat: 33.5902,
+    lon: 130.4017
+  },
+  {
+    keywords: ['日本', 'japan', '東京', 'tokyo', '名古屋', '藏王', '輕井澤', '富士山'],
     cityLabel: '日本',
     enTitle: 'JAPAN TRAVEL ARCADE',
     timezone: 'Asia/Tokyo',
@@ -1226,14 +1304,36 @@ function getCountdownParts() {
   return { d, h, m, s, label: `距離出發（${startStr} ${normTime.slice(0, 5)}）還有` };
 }
 
+async function resolveDestinationCoords(destText) {
+  const preset = matchDestinationPreset(destText);
+  if (preset) {
+    return { lat: preset.lat, lon: preset.lon };
+  }
+  const cleanName = (destText || '').replace(/^(日本|韓國|美國|英國|法國|德國|瑞士|泰國)/, '').trim() || destText;
+  if (!cleanName) return null;
+  try {
+    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanName)}&count=1&language=zh`);
+    const geoData = await geoRes.json();
+    if (geoData && geoData.results && geoData.results.length > 0) {
+      return { lat: geoData.results[0].latitude, lon: geoData.results[0].longitude };
+    }
+  } catch (e) {}
+  return null;
+}
+
 async function fetchLiveWeather() {
+  showToast('正在定位並抓取當地即時氣象...');
+  const resolved = await resolveDestinationCoords(state.trip.destination);
+  if (resolved) {
+    state.trip.lat = resolved.lat;
+    state.trip.lon = resolved.lon;
+  }
   const lat = Number(state.trip.lat);
   const lon = Number(state.trip.lon);
   if (!lat || !lon) {
     showToast('請先在設定輸入旅遊地點');
     return;
   }
-  showToast('正在抓取當地即時氣象...');
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
     const res = await fetch(url);
@@ -1303,7 +1403,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v3.0.2.1 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.2.2 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2081,6 +2181,7 @@ function saveTripSettings() {
   closeModal();
   renderAll();
   showToast(`已更新設定（共 ${newDaysCount} 天 · ${state.trip.currencyCode}）！`);
+  fetchLiveWeather();
 }
 
 // 2. C3 Synology NAS 手動 JSON 同步與防覆蓋助手
@@ -2092,7 +2193,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.2.1)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.2.2)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
