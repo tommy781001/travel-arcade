@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.1.1</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -712,13 +712,13 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.1.1 · 旅行遊戲儀表板</span>
+        <span id="topTripSub">v3.0.2 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
       <button class="arcade-btn cream sm" onclick="toggleMode()">預設/空白</button>
       <button class="arcade-btn mint sm" onclick="openSettingsModal()">⚙ 設定</button>
-      <button class="arcade-btn lilac sm" onclick="openBackupModal()">💾 Synology同步</button>
+      <button class="arcade-btn lilac sm" onclick="openBackupModal()">☁ 雲端同步</button>
     </div>
   </div>
 </header>
@@ -940,6 +940,7 @@ function getDemoState() {
       arcadeTitle: 'BUSAN TRAVEL ARCADE',
       destination: '韓國釜山',
       startDate: '2027-01-13',
+      startTime: '07:45',
       endDate: '2027-01-17',
       timezone: 'Asia/Seoul',
       utcOffset: 9,
@@ -1044,6 +1045,7 @@ function getBlankState() {
       arcadeTitle: 'MY TRAVEL ARCADE',
       destination: '日本東京',
       startDate: startStr,
+      startTime: '09:00',
       endDate: endStr,
       timezone: 'Asia/Tokyo',
       utcOffset: 9,
@@ -1139,7 +1141,7 @@ function switchTab(tab) {
 function toggleMode() {
   const nextIsBlank = state.mode === 'demo';
   const ok = confirm(nextIsBlank
-    ? '要切換成「空白自訂旅程」嗎？目前畫面資料會被重置（建議先點「Synology同步」匯出備份）。'
+    ? '要切換成「空白自訂旅程」嗎？目前畫面資料會被重置（建議先點「雲端同步」匯出備份）。'
     : '要載入「釜山 5 天示範行程」嗎？目前畫面資料會被覆蓋。');
   if (!ok) return;
   state = nextIsBlank ? getBlankState() : getDemoState();
@@ -1190,10 +1192,14 @@ function getLocalClockInfo() {
 function getCountdownParts() {
   const startStr = state.trip.startDate;
   if (!startStr) return { d: '00', h: '00', m: '00', s: '00', label: '請設定出發日期' };
-  const target = new Date(startStr + 'T00:00:00');
+  const rawTime = (state.trip.startTime || '00:00').trim();
+  const normTime = /^\d{1,2}:\d{2}$/.test(rawTime)
+    ? rawTime.split(':').map((p, idx) => idx === 0 ? p.padStart(2, '0') : p).join(':') + ':00'
+    : '00:00:00';
+  const target = new Date(startStr + 'T' + normTime);
   const now = new Date();
   const diff = target - now;
-  if (isNaN(target)) return { d: '00', h: '00', m: '00', s: '00', label: '日期格式錯誤' };
+  if (isNaN(target)) return { d: '00', h: '00', m: '00', s: '00', label: '日期或時間格式錯誤' };
   if (diff <= 0) {
     return { d: '00', h: '00', m: '00', s: '00', label: '🎮 冒險進行中 / 已出發！' };
   }
@@ -1202,7 +1208,7 @@ function getCountdownParts() {
   const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
   const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
   const s = String(totalSec % 60).padStart(2, '0');
-  return { d, h, m, s, label: '距離出發還有' };
+  return { d, h, m, s, label: `距離出發（${startStr} ${normTime.slice(0, 5)}）還有` };
 }
 
 async function fetchLiveWeather() {
@@ -1282,7 +1288,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.2 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1308,14 +1314,13 @@ function renderStartTab() {
   const budget = Number(state.trip.budgetLocal) || 0;
   const remain = budget - totalSpent;
 
-  const titleWords = (state.trip.arcadeTitle || 'TRAVEL ARCADE').split(' ');
-  const firstWord = titleWords[0] || 'TRAVEL';
-  const restWords = titleWords.slice(1).join(' ') || 'ARCADE';
+  const destBadge = esc(state.trip.destination || '未設定目的地');
 
   return `
     <section class="hero-banner">
       <div class="hero-top">
-        <h2 class="hero-title pixel-font">${esc(firstWord)} <span class="accent">${esc(restWords)}</span></h2>
+        <div style="font-size:13px;font-weight:900;letter-spacing:0.06em;margin-bottom:4px;">📍 ${destBadge}</div>
+        <h2 class="hero-title pixel-font">TRAVEL <span class="accent">ARCADE</span> <span style="font-size:12px;vertical-align:middle;">v3.0.2</span></h2>
         <p class="hero-sub">${esc(formatRangeHeader(state.trip.startDate, state.trip.endDate, state.trip.destination))}</p>
 
         <div style="margin-top:12px;font-size:12px;font-weight:900;">${esc(cd.label)}</div>
@@ -1913,6 +1918,11 @@ function openSettingsModal() {
       </div>
     </div>
 
+    <div class="field">
+      <label>飛機／出發時間（影響倒數計時精準度）</label>
+      <input class="input" type="time" id="setStartTime" value="${esc(state.trip.startTime || '00:00')}" />
+    </div>
+
     <div class="callout-box" style="display:flex;justify-content:space-between;align-items:center;">
       <span>自動計算旅遊天數：</span>
       <span class="badge-auto" id="calcDaysBadge">共 ${daysCount} 天（${daysCount} 個關卡）</span>
@@ -1951,7 +1961,7 @@ function openSettingsModal() {
     </div>
 
     <div class="field">
-      <label>我的編輯者代號（用於 Synology 同步備份檔名）</label>
+      <label>我的編輯者代號（用於雲端 JSON 備份檔名）</label>
       <input class="input" id="setEditor" value="${esc(state.editorName || '我')}" placeholder="例如：我、媽媽、Belinda" />
     </div>
 
@@ -2031,7 +2041,9 @@ function saveTripSettings() {
 
   state.trip.destination = dest;
   state.trip.arcadeTitle = document.getElementById('setTitle').value.trim() || 'TRAVEL ARCADE';
+  const startTimeVal = (document.getElementById('setStartTime')?.value || '00:00').trim();
   state.trip.startDate = startStr;
+  state.trip.startTime = startTimeVal;
   state.trip.endDate = endStr;
   state.trip.timezone = document.getElementById('setTz').value;
   state.trip.currencyCode = (document.getElementById('setCurrCode').value.trim() || 'TWD').toUpperCase();
@@ -2064,14 +2076,14 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">💾 SYNOLOGY SYNC (C3)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.2)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
     <div class="callout-box">
-      <div style="font-weight:900;margin-bottom:4px;">☁ 私人雲 Synology Drive / DS file 同步流程：</div>
-      <div>1. <strong>上傳分享：</strong>點下方「匯出 JSON 存檔」，存到 iPhone「檔案」後，用 Synology App 上傳到共用資料夾。</div>
-      <div>2. <strong>接收同步：</strong>從 Synology App 取得旅伴最新的 <code>.json</code> 檔，點下方「匯入 JSON 還原」。</div>
+      <div style="font-weight:900;margin-bottom:4px;">☁ 雲端硬碟 / 個人雲端同步流程（任一雲端皆可存 .json）：</div>
+      <div>1. <strong>上傳分享：</strong>點下方「匯出 JSON 存檔」，存到 iPhone「檔案」後，上傳到你習慣的雲端空間（如 iCloud、Google 雲端硬碟、Synology 等）。</div>
+      <div>2. <strong>接收同步：</strong>從雲端空間取得旅伴最新的 <code>.json</code> 檔，點下方「匯入 JSON 還原」。</div>
       <div style="margin-top:4px;color:#B91C1C;font-weight:800;">⚠ 防覆蓋提醒：匯入會覆蓋目前畫面資料，建議匯入前先匯出一份留底！</div>
     </div>
 
@@ -2080,10 +2092,10 @@ function openBackupModal() {
       <input class="input" id="backupFileNameInput" value="${esc(suggestedFilename)}" />
     </div>
 
-    <button class="arcade-btn pink block" style="margin-bottom:10px;" onclick="exportTripJson()">⬇ 1. 匯出 JSON 存檔（準備傳至 Synology）</button>
+    <button class="arcade-btn pink block" style="margin-bottom:10px;" onclick="exportTripJson()">⬇ 1. 匯出 JSON 存檔（準備存至雲端）</button>
 
     <label class="arcade-btn mint block" style="cursor:pointer;">
-      ⬆ 2. 匯入 JSON 檔（從 Synology 載入旅伴進度）
+      ⬆ 2. 匯入 JSON 檔（從雲端載入旅伴進度）
       <input type="file" accept=".json,application/json" style="display:none;" onchange="importTripJson(event)" />
     </label>
 
