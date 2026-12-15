@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.3.1</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.3.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -742,7 +742,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.3.1 · 雲端存檔版</span>
+        <span id="topTripSub">v3.0.3.2 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1490,7 +1490,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v3.0.3.1 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.3.2 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1725,8 +1725,10 @@ function renderQuestCard(dayIdx, idx, item) {
       </div>
 
       <div class="quest-controls">
-        <button class="arcade-btn sm" onclick="moveQuest(${dayIdx}, ${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.4;"' : ''}>▲</button>
-        <button class="arcade-btn sm" onclick="moveQuest(${dayIdx}, ${idx}, 1)" ${idx === state.days[dayIdx].items.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>▼</button>
+        <button class="arcade-btn blue sm" title="移到前一天" onclick="moveQuestDay(${dayIdx}, ${idx}, -1)" ${dayIdx === 0 ? 'disabled style="opacity:0.4;"' : ''}>◀</button>
+        <button class="arcade-btn blue sm" title="移到後一天" onclick="moveQuestDay(${dayIdx}, ${idx}, 1)" ${dayIdx === state.days.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>▶</button>
+        <button class="arcade-btn sm" title="往上移" onclick="moveQuest(${dayIdx}, ${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.4;"' : ''}>▲</button>
+        <button class="arcade-btn sm" title="往下移" onclick="moveQuest(${dayIdx}, ${idx}, 1)" ${idx === state.days[dayIdx].items.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>▼</button>
         <button class="arcade-btn cream sm" onclick="openQuestModal(${dayIdx}, ${idx})">✎ 編輯</button>
         <button class="arcade-btn sm" onclick="deleteQuest(${dayIdx}, ${idx})">🗑</button>
       </div>
@@ -1755,6 +1757,17 @@ function moveQuest(dayIdx, idx, dir) {
   [arr[idx], arr[target]] = [arr[target], arr[idx]];
   saveState();
   renderAll();
+}
+
+function moveQuestDay(dayIdx, idx, dayDir) {
+  const targetDay = dayIdx + dayDir;
+  if (targetDay < 0 || targetDay >= state.days.length) return;
+  const [item] = state.days[dayIdx].items.splice(idx, 1);
+  if (!item) return;
+  state.days[targetDay].items.push(item);
+  saveState();
+  renderAll();
+  showToast(`已移至 LEVEL 0${targetDay + 1} (${formatDayShort(state.trip.startDate, targetDay)})`);
 }
 
 function deleteQuest(dayIdx, idx) {
@@ -2300,7 +2313,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.3.1)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.3.2)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
