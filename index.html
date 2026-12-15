@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.2.3</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -401,9 +401,24 @@
     margin-bottom: 12px;
   }
 
+  .quest-card.cat-transit { background: #EFF6FF; }
+  .quest-card.cat-food { background: #FFF7ED; }
+  .quest-card.cat-cafe { background: #FEFCE8; }
+  .quest-card.cat-spot { background: #F5F3FF; }
+  .quest-card.cat-shop { background: #FDF2F8; }
+  .quest-card.cat-stay { background: #ECFDF5; }
+
   .quest-card.done {
-    background: #F0FDF4;
+    background: #E5E7EB;
+    opacity: 0.85;
   }
+
+  .tag-pill.cat-transit { background: #BFDBFE; }
+  .tag-pill.cat-food { background: #FED7AA; }
+  .tag-pill.cat-cafe { background: #FEF08A; }
+  .tag-pill.cat-spot { background: #DDD6FE; }
+  .tag-pill.cat-shop { background: #FBCFE8; }
+  .tag-pill.cat-stay { background: #A7F3D0; }
 
   .quest-top {
     display: flex;
@@ -727,7 +742,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.2.3 · 雲端存檔版</span>
+        <span id="topTripSub">v3.0.3 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1064,8 +1079,8 @@ function getDemoState() {
         subtitle: '抵達釜山 · 海景咖啡 · 廣安里夜景',
         items: [
           { id: 'q1', period: 'NOON 中午', time: '11:00', badge: '必去', cat: '交通', title: '抵達金海國際機場', localName: '김해국제공항', note: '長榮 BR194 台北 07:45 → 釜山 11:00（已訂，2人）', done: false },
-          { id: 'q2', period: 'AFTERNOON 下午', time: '14:30', badge: '想去', cat: '景點', title: '廣安里海水浴場', localName: '광안리해수욕장', note: '沿著沙灘散步拍廣安大橋', done: false },
-          { id: 'q3', period: 'AFTERNOON 下午', time: '16:00', badge: '想去', cat: '咖啡廳', title: '海景咖啡廳', localName: '광안리 오션뷰 카페', note: '廣安里海景第一排，挑一間喜歡的看夕陽', done: true }
+          { id: 'q2', period: 'AFTERNOON 下午', time: '14:30', badge: '', cat: '景點', title: '廣安里海水浴場', localName: '광안리해수욕장', note: '沿著沙灘散步拍廣安大橋', done: false },
+          { id: 'q3', period: 'AFTERNOON 下午', time: '16:00', badge: '', cat: '咖啡廳', title: '海景咖啡廳', localName: '광안리 오션뷰 카페', note: '廣安里海景第一排，挑一間喜歡的看夕陽', done: true }
         ]
       },
       {
@@ -1080,7 +1095,7 @@ function getDemoState() {
         title: 'GAMCHEON & NAMPO',
         subtitle: '甘川洞文化村 · 南浦洞採買',
         items: [
-          { id: 'q6', period: 'MORNING 上午', time: '10:00', badge: '想去', cat: '景點', title: '甘川洞文化村', localName: '감천문화마을', note: '與小王子合照、蓋集章地圖', done: false },
+          { id: 'q6', period: 'MORNING 上午', time: '10:00', badge: '', cat: '景點', title: '甘川洞文化村', localName: '감천문화마을', note: '與小王子合照、蓋集章地圖', done: false },
           { id: 'q7', period: 'NIGHT 晚上', time: '19:00', badge: '必吃', cat: '美食', title: '南浦洞烤肉晚餐', localName: '남포동 맛집', note: '吃完順便逛 BIFF 廣場', done: false }
         ]
       },
@@ -1321,8 +1336,76 @@ async function resolveDestinationCoords(destText) {
   return null;
 }
 
+function getWeatherDescByCode(code) {
+  if (code === 0) return '☀ 晴朗';
+  if (code <= 3) return '⛅ 多雲時晴';
+  if (code === 45 || code === 48) return '🌫 起霧';
+  if (code >= 71 && code <= 77) return '❄ 降雪';
+  if (code >= 85 && code <= 86) return '❄ 陣雪';
+  if (code >= 95) return '⛈ 雷雨';
+  if (code >= 51) return '🌧 有雨';
+  return '☁ 陰天';
+}
+
+function getOotdByTemp(refTemp) {
+  if (refTemp <= 5) {
+    return {
+      advice: '氣溫極冷，務必穿著發熱衣與防風厚羽絨外套，留意保暖配件。',
+      tags: ['發熱衣', '厚毛衣', '防風羽絨', '圍巾手套']
+    };
+  }
+  if (refTemp <= 15) {
+    return {
+      advice: '涼冷天氣，建議洋蔥式穿搭，室內暖氣強可方便穿脫。',
+      tags: ['薄針織/帽T', '防風外套', '好走長褲']
+    };
+  }
+  if (refTemp <= 24) {
+    return {
+      advice: '氣候舒適宜人，白天薄長袖或短袖搭配薄外套即可。',
+      tags: ['薄長袖', '薄開襟外套', '休閒鞋']
+    };
+  }
+  return {
+    advice: '天氣炎熱，穿著透氣排汗衣物並注意防曬與補充水分。',
+    tags: ['透氣短袖', '防曬遮陽帽', '太陽眼鏡']
+  };
+}
+
+function getDateStrForDay(startStr, dayOffset) {
+  if (!startStr) return '';
+  const d = new Date(startStr + 'T00:00:00');
+  if (isNaN(d)) return '';
+  d.setDate(d.getDate() + dayOffset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getDayWeatherSummary(dayIdx) {
+  const dateStr = getDateStrForDay(state.trip.startDate, dayIdx);
+  const dailyMap = state.weather && state.weather.dailyByDate ? state.weather.dailyByDate : null;
+  if (dateStr && dailyMap && dailyMap[dateStr]) {
+    const info = dailyMap[dateStr];
+    const avgTemp = Math.round((info.min + info.max) / 2);
+    const ootd = getOotdByTemp(avgTemp);
+    return {
+      isSpecific: true,
+      headline: `${state.trip.destination}（${formatDayShort(state.trip.startDate, dayIdx)}）${info.sky} · 氣溫 ${info.min}~${info.max}°C`,
+      subline: info.rainProb != null ? `降雨機率約 ${info.rainProb}% · 體感約 ${info.appMin}~${info.appMax}°C` : '',
+      advice: ootd.advice,
+      tags: ootd.tags
+    };
+  }
+  return {
+    isSpecific: false,
+    headline: state.weather.tempText,
+    subline: dateStr ? `（${dateStr} 尚未進入 16 天預報範圍，先顯示當地目前天氣）` : '',
+    advice: state.weather.ootdAdvice,
+    tags: state.weather.ootdTags || []
+  };
+}
+
 async function fetchLiveWeather() {
-  showToast('正在定位並抓取當地即時氣象...');
+  showToast('正在定位並抓取當地每日預報...');
   const resolved = await resolveDestinationCoords(state.trip.destination);
   if (resolved) {
     state.trip.lat = resolved.lat;
@@ -1335,7 +1418,7 @@ async function fetchLiveWeather() {
     return;
   }
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max&timezone=auto&forecast_days=16`;
     const res = await fetch(url);
     const data = await res.json();
     const cur = data.current;
@@ -1344,30 +1427,34 @@ async function fetchLiveWeather() {
     const appT = Math.round(cur.apparent_temperature);
     const minT = Math.round(daily.temperature_2m_min[0]);
     const maxT = Math.round(daily.temperature_2m_max[0]);
-    const code = cur.weather_code;
-    const skyDesc = code === 0 ? '晴朗' : (code <= 3 ? '多雲時晴' : (code >= 71 ? '降雪' : (code >= 51 ? '有雨' : '陰天')));
+    const skyDesc = getWeatherDescByCode(cur.weather_code);
 
     state.weather.tempText = `${state.trip.destination} ${skyDesc} ${t}°C · 體感 ${appT}°C · 今日 ${minT}~${maxT}°C`;
     const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
-    state.weather.updatedAt = `Open-Meteo 即時更新於 ${nowStr}`;
+    state.weather.updatedAt = `Open-Meteo 即時與 16 天預報更新於 ${nowStr}`;
 
-    if (appT <= 5) {
-      state.weather.ootdAdvice = '氣溫極冷，務必穿著發熱衣與防風厚羽絨外套，留意保暖配件。';
-      state.weather.ootdTags = ['發熱衣', '厚毛衣', '防風羽絨', '圍巾手套'];
-    } else if (appT <= 15) {
-      state.weather.ootdAdvice = '涼冷天氣，建議洋蔥式穿搭，室內暖氣強可方便穿脫。';
-      state.weather.ootdTags = ['薄針織/帽T', '防風外套', '好走長褲'];
-    } else if (appT <= 24) {
-      state.weather.ootdAdvice = '氣候舒適宜人，白天薄長袖或短袖搭配薄外套即可。';
-      state.weather.ootdTags = ['薄長袖', '薄開襟外套', '休閒鞋'];
-    } else {
-      state.weather.ootdAdvice = '天氣炎熱，穿著透氣排汗衣物並注意防曬與補充水分。';
-      state.weather.ootdTags = ['透氣短袖', '防曬遮陽帽', '太陽眼鏡'];
+    const ootdNow = getOotdByTemp(appT);
+    state.weather.ootdAdvice = ootdNow.advice;
+    state.weather.ootdTags = ootdNow.tags;
+
+    const dailyByDate = {};
+    if (daily && Array.isArray(daily.time)) {
+      daily.time.forEach((dt, i) => {
+        dailyByDate[dt] = {
+          sky: getWeatherDescByCode(daily.weather_code ? daily.weather_code[i] : 0),
+          min: Math.round(daily.temperature_2m_min[i]),
+          max: Math.round(daily.temperature_2m_max[i]),
+          appMin: daily.apparent_temperature_min ? Math.round(daily.apparent_temperature_min[i]) : Math.round(daily.temperature_2m_min[i]),
+          appMax: daily.apparent_temperature_max ? Math.round(daily.apparent_temperature_max[i]) : Math.round(daily.temperature_2m_max[i]),
+          rainProb: daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null
+        };
+      });
     }
+    state.weather.dailyByDate = dailyByDate;
 
     saveState();
     renderAll();
-    showToast('天氣與穿搭建議已更新！');
+    showToast('已更新當地即時天氣與每日預報！');
   } catch (err) {
     showToast('無法連線氣象站，保留原顯示');
   }
@@ -1403,7 +1490,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v3.0.2.3 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.3 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1561,19 +1648,24 @@ function renderLevelTab() {
       </div>
     </div>
 
-    <section class="window-card">
-      <div class="window-header sky">
-        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">WEATHER & OOTD</span><span>今日穿搭</span></div>
-        <button class="arcade-btn sm" onclick="fetchLiveWeather()">🔄 更新</button>
-      </div>
-      <div class="window-body">
-        <div style="font-size:14px;font-weight:900;margin-bottom:4px;">${esc(state.weather.tempText)}</div>
-        <div style="font-size:12px;line-height:1.5;margin-bottom:8px;">${esc(state.weather.ootdAdvice)}</div>
-        <div>
-          ${state.weather.ootdTags.map(t => `<span class="tag-pill cream">👕 ${esc(t)}</span>`).join('')}
+    ${(() => {
+      const dw = getDayWeatherSummary(dayIdx);
+      return `
+      <section class="window-card">
+        <div class="window-header sky">
+          <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">WEATHER & OOTD</span><span>DAY ${dayIdx + 1} 天氣與穿搭</span></div>
+          <button class="arcade-btn sm" onclick="fetchLiveWeather()">🔄 更新預報</button>
         </div>
-      </div>
-    </section>
+        <div class="window-body">
+          <div style="font-size:14px;font-weight:900;margin-bottom:3px;">${esc(dw.headline)}</div>
+          ${dw.subline ? `<div style="font-size:11px;font-weight:800;color:#1D4ED8;margin-bottom:6px;">${esc(dw.subline)}</div>` : ''}
+          <div style="font-size:12px;line-height:1.5;margin-bottom:8px;">${esc(dw.advice)}</div>
+          <div>
+            ${dw.tags.map(t => `<span class="tag-pill cream">👕 ${esc(t)}</span>`).join('')}
+          </div>
+        </div>
+      </section>`;
+    })()}
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;">
       <span class="pixel-font" style="font-size:13px;font-weight:900;">QUEST LIST (${day.items.length})</span>
@@ -1590,14 +1682,25 @@ function renderLevelTab() {
   `;
 }
 
+function getCategoryStyleInfo(cat) {
+  const c = (cat || '景點').trim();
+  if (c.includes('交通')) return { cls: 'cat-transit', icon: '🚌' };
+  if (c.includes('美食')) return { cls: 'cat-food', icon: '🍜' };
+  if (c.includes('咖啡')) return { cls: 'cat-cafe', icon: '☕' };
+  if (c.includes('購物') || c.includes('美妝') || c.includes('伴手禮')) return { cls: 'cat-shop', icon: '🛍' };
+  if (c.includes('住宿')) return { cls: 'cat-stay', icon: '🏨' };
+  return { cls: 'cat-spot', icon: '📍' };
+}
+
 function renderQuestCard(dayIdx, idx, item) {
   const query = encodeURIComponent(`${item.localName || item.title} ${state.trip.destination}`);
   const googleMapUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
   const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(item.localName || item.title)}`;
   const isKorea = /韓|釜山|首爾|濟州|korea|busan|seoul/i.test(state.trip.destination);
+  const catInfo = getCategoryStyleInfo(item.cat);
 
   return `
-    <div class="quest-card ${item.done ? 'done' : ''}">
+    <div class="quest-card ${catInfo.cls} ${item.done ? 'done' : ''}">
       <div class="quest-top">
         <button class="check-box ${item.done ? 'checked' : ''}" onclick="toggleQuestDone(${dayIdx}, ${idx})">
           ${item.done ? '✔' : ''}
@@ -1605,8 +1708,8 @@ function renderQuestCard(dayIdx, idx, item) {
         <div style="flex:1;min-width:0;">
           <div>
             ${item.time ? `<span class="tag-pill">${esc(item.time)}</span>` : ''}
-            <span class="tag-pill ${item.done ? 'mint' : 'pink'}">${item.done ? '已完成' : esc(item.badge || '想去')}</span>
-            <span class="tag-pill blue">${esc(item.cat || '景點')}</span>
+            <span class="tag-pill ${catInfo.cls}">${catInfo.icon} ${esc(item.cat || '景點')}</span>
+            ${item.done ? `<span class="tag-pill mint">✔ 已完成</span>` : ''}
           </div>
           <div class="quest-title">${esc(item.title)}</div>
           ${item.localName ? `<div style="font-size:12px;font-weight:800;color:#4B5563;margin-bottom:3px;">${esc(item.localName)}</div>` : ''}
@@ -1741,7 +1844,7 @@ function moveBagToDay(bagId, dayIdx) {
     id: 'q_' + Date.now(),
     period: 'AFTERNOON 下午',
     time: '',
-    badge: '願望',
+    badge: '',
     cat: item.cat,
     title: item.name,
     localName: item.localName || '',
@@ -2196,7 +2299,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.2.3)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.3)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2370,7 +2473,7 @@ function saveDayHeader(dayIdx) {
 function openQuestModal(dayIdx, itemIdx) {
   const isNew = itemIdx === -1;
   const item = isNew
-    ? { time: '', badge: '想去', cat: '景點', title: '', localName: '', note: '', done: false }
+    ? { time: '', badge: '', cat: '景點', title: '', localName: '', note: '', done: false }
     : state.days[dayIdx].items[itemIdx];
 
   openModal(`
@@ -2416,7 +2519,7 @@ function saveQuest(dayIdx, itemIdx) {
     id: itemIdx === -1 ? 'q_' + Date.now() : state.days[dayIdx].items[itemIdx].id,
     time: document.getElementById('qTime').value.trim(),
     cat: document.getElementById('qCat').value,
-    badge: itemIdx === -1 ? '想去' : state.days[dayIdx].items[itemIdx].badge,
+    badge: '',
     title,
     localName: document.getElementById('qLocal').value.trim(),
     note: document.getElementById('qNote').value.trim(),
