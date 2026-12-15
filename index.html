@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.3</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.3.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -742,7 +742,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.3 · 雲端存檔版</span>
+        <span id="topTripSub">v3.0.3.1 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1490,7 +1490,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v3.0.3 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.3.1 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1693,9 +1693,10 @@ function getCategoryStyleInfo(cat) {
 }
 
 function renderQuestCard(dayIdx, idx, item) {
-  const query = encodeURIComponent(`${item.localName || item.title} ${state.trip.destination}`);
+  const rawPlace = (item.localName || item.title || '').trim();
+  const query = encodeURIComponent(rawPlace);
   const googleMapUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
-  const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(item.localName || item.title)}`;
+  const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(rawPlace)}`;
   const isKorea = /韓|釜山|首爾|濟州|korea|busan|seoul/i.test(state.trip.destination);
   const catInfo = getCategoryStyleInfo(item.cat);
 
@@ -2299,7 +2300,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.3)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.3.1)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
