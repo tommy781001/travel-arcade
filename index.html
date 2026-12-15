@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.2.2</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.2.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -727,7 +727,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.2.2 · 雲端存檔版</span>
+        <span id="topTripSub">v3.0.2.3 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1403,7 +1403,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v3.0.2.2 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.2.3 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1705,7 +1705,10 @@ function renderBagTab() {
               ${b.localName ? `<div style="font-size:12px;font-weight:800;color:#4B5563;">${esc(b.localName)}</div>` : ''}
               ${b.note ? `<p class="quest-note" style="margin-top:4px;">${esc(b.note)}</p>` : ''}
             </div>
-            <button class="arcade-btn sm" onclick="deleteBagItem('${b.id}')">🗑</button>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button class="arcade-btn cream sm" onclick="openBagModal('${b.id}')">✎ 編輯</button>
+              <button class="arcade-btn sm" onclick="deleteBagItem('${b.id}')">🗑</button>
+            </div>
           </div>
           <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
             <span style="font-size:11px;font-weight:900;">塞進行程：</span>
@@ -2193,7 +2196,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.2.2)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.2.3)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2428,48 +2431,68 @@ function saveQuest(dayIdx, itemIdx) {
   showToast('行程已儲存！');
 }
 
-function openBagModal() {
+function openBagModal(editId) {
+  const existing = editId ? state.bagItems.find(b => b.id === editId) : null;
+  const cats = ['必吃美食', '咖啡廳', '購物血拼', '美妝保養', '必買伴手禮', '拍照景點', '備用景點'];
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong>🎒 新增願望道具</strong>
+      <strong>${existing ? '✎ 編輯願望道具' : '🎒 新增願望道具'}</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕</button>
     </div>
     <div class="field">
       <label>分類</label>
       <select class="input" id="bCat">
-        ${['必吃美食', '咖啡廳', '購物血拼', '美妝保養', '必買伴手禮', '拍照景點', '備用景點'].map(c => `<option value="${c}">${c}</option>`).join('')}
+        ${cats.map(c => `<option value="${c}" ${existing && existing.cat === c ? 'selected' : ''}>${c}</option>`).join('')}
       </select>
     </div>
     <div class="field">
       <label>道具名稱 *</label>
-      <input class="input" id="bName" placeholder="例如：一蘭拉麵、瑞士蓮巧克力" />
+      <input class="input" id="bName" value="${existing ? esc(existing.name) : ''}" placeholder="例如：一蘭拉麵、瑞士蓮巧克力" />
     </div>
     <div class="field">
       <label>當地原文名稱（選填）</label>
-      <input class="input" id="bLocal" />
+      <input class="input" id="bLocal" value="${existing ? esc(existing.localName || '') : ''}" />
     </div>
     <div class="field">
       <label>備註（選填）</label>
-      <input class="input" id="bNote" placeholder="例如：幫家人帶兩盒" />
+      <input class="input" id="bNote" value="${existing ? esc(existing.note || '') : ''}" placeholder="例如：幫家人帶兩盒" />
     </div>
-    <button class="arcade-btn pink block" onclick="saveBagItem()">✔ 放進背包</button>
+    <button class="arcade-btn pink block" onclick="saveBagItem('${existing ? esc(existing.id) : ''}')">✔ ${existing ? '儲存修改' : '放進背包'}</button>
   `);
 }
 
-function saveBagItem() {
+function saveBagItem(editId) {
   const name = document.getElementById('bName').value.trim();
-  if (!name) return;
-  state.bagItems.push({
-    id: 'b_' + Date.now(),
-    cat: document.getElementById('bCat').value,
-    name,
-    localName: document.getElementById('bLocal').value.trim(),
-    note: document.getElementById('bNote').value.trim()
-  });
-  saveState();
-  closeModal();
-  renderAll();
-  showToast('已收入旅行背包！');
+  if (!name) {
+    alert('請輸入道具名稱！');
+    return;
+  }
+  const cat = document.getElementById('bCat').value;
+  const localName = document.getElementById('bLocal').value.trim();
+  const note = document.getElementById('bNote').value.trim();
+
+  if (editId) {
+    const idx = state.bagItems.findIndex(b => b.id === editId);
+    if (idx !== -1) {
+      state.bagItems[idx] = { ...state.bagItems[idx], cat, name, localName, note };
+    }
+    saveState();
+    closeModal();
+    renderAll();
+    showToast('已更新背包道具！');
+  } else {
+    state.bagItems.push({
+      id: 'b_' + Date.now(),
+      cat,
+      name,
+      localName,
+      note
+    });
+    saveState();
+    closeModal();
+    renderAll();
+    showToast('已收入旅行背包！');
+  }
 }
 
 function openExpenseModal() {
