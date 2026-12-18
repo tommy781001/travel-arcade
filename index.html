@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.4</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.4.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -742,7 +742,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.4 · 雲端存檔版</span>
+        <span id="topTripSub">v3.0.4.1 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1490,7 +1490,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v3.0.4 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.4.1 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1753,7 +1753,16 @@ function renderQuestCard(dayIdx, idx, item) {
       <div class="quest-controls">
         <button class="arcade-btn sm" title="往上移" onclick="moveQuest(${dayIdx}, ${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.4;"' : ''}>▲</button>
         <button class="arcade-btn sm" title="往下移" onclick="moveQuest(${dayIdx}, ${idx}, 1)" ${idx === state.days[dayIdx].items.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>▼</button>
-        <button class="arcade-btn cream sm" title="更多操作" onclick="openQuestMoreModal(${dayIdx}, ${idx})" style="letter-spacing:1px;font-weight:900;">⠿</button>
+        <button class="arcade-btn cream sm" title="更多操作" onclick="openQuestMoreModal(${dayIdx}, ${idx})" style="width:32px;height:30px;padding:0;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="16" height="18" viewBox="0 0 16 18" fill="#18181B" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="4.5" cy="3.5" r="1.9"/>
+            <circle cx="11.5" cy="3.5" r="1.9"/>
+            <circle cx="4.5" cy="9" r="1.9"/>
+            <circle cx="11.5" cy="9" r="1.9"/>
+            <circle cx="4.5" cy="14.5" r="1.9"/>
+            <circle cx="11.5" cy="14.5" r="1.9"/>
+          </svg>
+        </button>
         <button class="arcade-btn cream sm" onclick="openQuestModal(${dayIdx}, ${idx})">✎ 編輯</button>
         <button class="arcade-btn sm" onclick="deleteQuest(${dayIdx}, ${idx})">🗑</button>
       </div>
@@ -1804,13 +1813,13 @@ function openQuestMoreModal(dayIdx, itemIdx) {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong>⠿ 更多操作 · ${esc(item.title)}</strong>
+      <strong style="display:inline-flex;align-items:center;gap:6px;"><svg width="13" height="15" viewBox="0 0 16 18" fill="#18181B" xmlns="http://www.w3.org/2000/svg"><circle cx="4.5" cy="3.5" r="1.9"/><circle cx="11.5" cy="3.5" r="1.9"/><circle cx="4.5" cy="9" r="1.9"/><circle cx="11.5" cy="9" r="1.9"/><circle cx="4.5" cy="14.5" r="1.9"/><circle cx="11.5" cy="14.5" r="1.9"/></svg> 更多操作 · ${esc(item.title)}</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕</button>
     </div>
 
     <div class="window-card" style="margin-bottom:10px;">
       <div class="window-body" style="padding:10px;">
-        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">a. 移動到其他天數</div>
+        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">移動到其他天數</div>
         <div style="display:flex;gap:6px;">
           <select class="input" id="qmMoveDay">${dayOptions}</select>
           <button class="arcade-btn blue sm" onclick="executeQuestTransfer(${dayIdx}, ${itemIdx}, 'move')">確認移動</button>
@@ -1820,7 +1829,7 @@ function openQuestMoreModal(dayIdx, itemIdx) {
 
     <div class="window-card" style="margin-bottom:10px;">
       <div class="window-body" style="padding:10px;">
-        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">b. 複製到其他天數（保留原卡片）</div>
+        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">複製到其他天數（保留原卡片）</div>
         <div style="display:flex;gap:6px;">
           <select class="input" id="qmCopyDay">${dayOptions}</select>
           <button class="arcade-btn mint sm" onclick="executeQuestTransfer(${dayIdx}, ${itemIdx}, 'copy')">確認複製</button>
@@ -1828,11 +1837,10 @@ function openQuestMoreModal(dayIdx, itemIdx) {
       </div>
     </div>
 
-    <div class="row-2" style="margin-bottom:8px;">
+    <div class="row-2">
       <button class="arcade-btn cream" onclick="moveQuestToTop(${dayIdx}, ${itemIdx})">⬆ 移到最上方</button>
       <button class="arcade-btn lilac" onclick="duplicateQuestToBag(${dayIdx}, ${itemIdx})">🎒 存入背包</button>
     </div>
-    <button class="arcade-btn block" onclick="toggleQuestDoneFromMenu(${dayIdx}, ${itemIdx})">${item.done ? '↩ 標示為未完成' : '✔ 標示為已完成'}</button>
   `);
 }
 
@@ -1893,10 +1901,6 @@ function duplicateQuestToBag(dayIdx, itemIdx) {
   showToast('已存入旅行背包');
 }
 
-function toggleQuestDoneFromMenu(dayIdx, itemIdx) {
-  closeModal();
-  toggleQuestDone(dayIdx, itemIdx);
-}
 
 function deleteQuest(dayIdx, idx) {
   if (!confirm('確定要刪除這個行程景點嗎？')) return;
@@ -2441,7 +2445,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.4)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.4.1)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2640,11 +2644,11 @@ function openQuestModal(dayIdx, itemIdx) {
       <input class="input" id="qTitle" value="${esc(item.title)}" placeholder="例如：清水寺、策馬特小鎮" />
     </div>
     <div class="field">
-      <label>當地原文名稱（路上比對用，不影響 Google 地圖定位）</label>
+      <label>當地原文名稱</label>
       <input class="input" id="qLocal" value="${esc(item.localName)}" placeholder="例如：獅子丸 / 沖縄県那覇市..." />
     </div>
     <div class="field">
-      <label>Google 地圖地址或網址（可直接貼上，網址不會顯示在卡片上）</label>
+      <label>Google 地圖地址或網址</label>
       <input class="input" id="qAddr" value="${esc(item.address || '')}" placeholder="貼上地址或 Google Maps 分享連結" />
     </div>
     <div class="field">
