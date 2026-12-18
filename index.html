@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.5</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.5.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -742,7 +742,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.5 · 雲端存檔版</span>
+        <span id="topTripSub">v3.0.5.1 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1050,6 +1050,7 @@ function getDemoState() {
       startDate: '2027-01-13',
       startTime: '07:45',
       endDate: '2027-01-17',
+      endTime: '11:15',
       timezone: 'Asia/Seoul',
       utcOffset: 9,
       currencyCode: 'KRW',
@@ -1155,6 +1156,7 @@ function getBlankState() {
       startDate: startStr,
       startTime: '09:00',
       endDate: endStr,
+      endTime: '18:00',
       timezone: 'Asia/Tokyo',
       utcOffset: 9,
       currencyCode: 'JPY',
@@ -1326,14 +1328,18 @@ function getCountdownParts() {
 
   // 已出發／冒險進行中：改為距離回國倒數
   const endStr = state.trip.endDate || startStr;
-  const endTarget = new Date(endStr + 'T23:59:59');
+  const rawEndTime = (state.trip.endTime || '23:59').trim();
+  const normEndTime = /^\d{1,2}:\d{2}$/.test(rawEndTime)
+    ? rawEndTime.split(':').map((p, idx) => idx === 0 ? p.padStart(2, '0') : p).join(':') + ':00'
+    : '23:59:59';
+  const endTarget = new Date(endStr + 'T' + normEndTime);
   if (isNaN(endTarget)) {
     return { d: '00', h: '00', m: '00', s: '00', label: '🎮 冒險進行中 / 距離回國倒數' };
   }
   const endDiff = endTarget - now;
   if (endDiff > 0) {
     const parts = formatDiffParts(endDiff);
-    return { ...parts, label: `✈ 距離回國（${endStr}）還有` };
+    return { ...parts, label: `✈ 距離回國（${endStr} ${normEndTime.slice(0, 5)}）還有` };
   }
   return { d: '00', h: '00', m: '00', s: '00', label: '🏠 本趟旅程已圓滿回國！' };
 }
@@ -1509,7 +1515,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v3.0.5 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.5.1 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2305,9 +2311,15 @@ function openSettingsModal() {
       </div>
     </div>
 
-    <div class="field">
-      <label>飛機／出發時間（影響倒數計時精準度）</label>
-      <input class="input" type="time" id="setStartTime" value="${esc(state.trip.startTime || '00:00')}" />
+    <div class="row-2">
+      <div class="field">
+        <label>出發時間</label>
+        <input class="input" type="time" id="setStartTime" value="${esc(state.trip.startTime || '00:00')}" />
+      </div>
+      <div class="field">
+        <label>回程時間</label>
+        <input class="input" type="time" id="setEndTime" value="${esc(state.trip.endTime || '23:59')}" />
+      </div>
     </div>
 
     <div class="callout-box" style="display:flex;justify-content:space-between;align-items:center;">
@@ -2429,9 +2441,11 @@ function saveTripSettings() {
   state.trip.destination = dest;
   state.trip.arcadeTitle = document.getElementById('setTitle').value.trim() || 'TRAVEL ARCADE';
   const startTimeVal = (document.getElementById('setStartTime')?.value || '00:00').trim();
+  const endTimeVal = (document.getElementById('setEndTime')?.value || '23:59').trim();
   state.trip.startDate = startStr;
   state.trip.startTime = startTimeVal;
   state.trip.endDate = endStr;
+  state.trip.endTime = endTimeVal;
   state.trip.timezone = document.getElementById('setTz').value;
   state.trip.currencyCode = (document.getElementById('setCurrCode').value.trim() || 'TWD').toUpperCase();
   state.trip.currencySymbol = document.getElementById('setCurrSym').value || '$';
@@ -2464,7 +2478,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.5)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.5.1)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
