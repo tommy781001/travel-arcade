@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.4.1</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -742,7 +742,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.4.1 · 雲端存檔版</span>
+        <span id="topTripSub">v3.0.5 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1297,6 +1297,16 @@ function getLocalClockInfo() {
   return { localTimeStr, diffText };
 }
 
+function formatDiffParts(diffMs) {
+  const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+  return {
+    d: String(Math.floor(totalSec / 86400)).padStart(2, '0'),
+    h: String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0'),
+    m: String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0'),
+    s: String(totalSec % 60).padStart(2, '0')
+  };
+}
+
 function getCountdownParts() {
   const startStr = state.trip.startDate;
   if (!startStr) return { d: '00', h: '00', m: '00', s: '00', label: '請設定出發日期' };
@@ -1304,19 +1314,28 @@ function getCountdownParts() {
   const normTime = /^\d{1,2}:\d{2}$/.test(rawTime)
     ? rawTime.split(':').map((p, idx) => idx === 0 ? p.padStart(2, '0') : p).join(':') + ':00'
     : '00:00:00';
-  const target = new Date(startStr + 'T' + normTime);
+  const startTarget = new Date(startStr + 'T' + normTime);
   const now = new Date();
-  const diff = target - now;
-  if (isNaN(target)) return { d: '00', h: '00', m: '00', s: '00', label: '日期或時間格式錯誤' };
-  if (diff <= 0) {
-    return { d: '00', h: '00', m: '00', s: '00', label: '🎮 冒險進行中 / 已出發！' };
+  if (isNaN(startTarget)) return { d: '00', h: '00', m: '00', s: '00', label: '日期或時間格式錯誤' };
+
+  const startDiff = startTarget - now;
+  if (startDiff > 0) {
+    const parts = formatDiffParts(startDiff);
+    return { ...parts, label: `距離出發（${startStr} ${normTime.slice(0, 5)}）還有` };
   }
-  const totalSec = Math.floor(diff / 1000);
-  const d = String(Math.floor(totalSec / 86400)).padStart(2, '0');
-  const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
-  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-  const s = String(totalSec % 60).padStart(2, '0');
-  return { d, h, m, s, label: `距離出發（${startStr} ${normTime.slice(0, 5)}）還有` };
+
+  // 已出發／冒險進行中：改為距離回國倒數
+  const endStr = state.trip.endDate || startStr;
+  const endTarget = new Date(endStr + 'T23:59:59');
+  if (isNaN(endTarget)) {
+    return { d: '00', h: '00', m: '00', s: '00', label: '🎮 冒險進行中 / 距離回國倒數' };
+  }
+  const endDiff = endTarget - now;
+  if (endDiff > 0) {
+    const parts = formatDiffParts(endDiff);
+    return { ...parts, label: `✈ 距離回國（${endStr}）還有` };
+  }
+  return { d: '00', h: '00', m: '00', s: '00', label: '🏠 本趟旅程已圓滿回國！' };
 }
 
 async function resolveDestinationCoords(destText) {
@@ -1490,7 +1509,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v3.0.4.1 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.5 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2445,7 +2464,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.4.1)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.5)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2863,6 +2882,8 @@ setInterval(() => {
     document.getElementById('cdHours').textContent = cd.h;
     document.getElementById('cdMins').textContent = cd.m;
     document.getElementById('cdSecs').textContent = cd.s;
+    const lblEl = dEl.parentElement && dEl.parentElement.previousElementSibling;
+    if (lblEl) lblEl.textContent = cd.label;
   }
   const clkEl = document.getElementById('localClockPill');
   if (clkEl) {
