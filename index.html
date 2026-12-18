@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v3.0.3.2</title>
+<title>旅遊街機 | TRAVEL ARCADE v3.0.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -742,7 +742,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v3.0.3.2 · 雲端存檔版</span>
+        <span id="topTripSub">v3.0.4 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1490,7 +1490,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v3.0.3.2 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v3.0.4 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1692,13 +1692,39 @@ function getCategoryStyleInfo(cat) {
   return { cls: 'cat-spot', icon: '📍' };
 }
 
+function extractMapQuery(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const u = new URL(raw);
+      const q = u.searchParams.get('q') || u.searchParams.get('query') || u.searchParams.get('destination');
+      if (q) return decodeURIComponent(q).replace(/\+/g, ' ').trim();
+      const placeMatch = u.pathname.match(/\/maps\/place\/([^/]+)/);
+      if (placeMatch) return decodeURIComponent(placeMatch[1]).replace(/\+/g, ' ').trim();
+      const atMatch = u.pathname.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (atMatch) return `${atMatch[1]},${atMatch[2]}`;
+    } catch (e) {}
+  }
+  return raw;
+}
+
+function getQuestMapQuery(item) {
+  const addrQ = extractMapQuery(item.address || '');
+  if (addrQ) return addrQ;
+  return extractMapQuery(item.localName || item.title || '');
+}
+
 function renderQuestCard(dayIdx, idx, item) {
-  const rawPlace = (item.localName || item.title || '').trim();
-  const query = encodeURIComponent(rawPlace);
+  const mapQuery = getQuestMapQuery(item);
+  const query = encodeURIComponent(mapQuery);
   const googleMapUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
-  const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(rawPlace)}`;
+  const naverQuery = encodeURIComponent((item.localName || item.title || '').trim());
+  const naverUrl = `https://map.naver.com/p/search/${naverQuery}`;
   const isKorea = /韓|釜山|首爾|濟州|korea|busan|seoul/i.test(state.trip.destination);
   const catInfo = getCategoryStyleInfo(item.cat);
+  const displayAddr = extractMapQuery(item.address || '');
+  const copyTarget = (item.localName || displayAddr || item.title || '').replace(/'/g, "\'");
 
   return `
     <div class="quest-card ${catInfo.cls} ${item.done ? 'done' : ''}">
@@ -1721,14 +1747,13 @@ function renderQuestCard(dayIdx, idx, item) {
       <div class="nav-btn-grid">
         <a class="arcade-btn sm" href="${googleMapUrl}" target="_blank" rel="noopener" style="text-decoration:none;">📍 Google 地圖</a>
         ${isKorea ? `<a class="arcade-btn mint sm" href="${naverUrl}" target="_blank" rel="noopener" style="text-decoration:none;">🧭 NAVER Map</a>` : ''}
-        <button class="arcade-btn blue sm" onclick="copyText('${esc((item.localName || item.title).replace(/'/g, "\\'"))}')">📋 複製地名</button>
+        <button class="arcade-btn blue sm" onclick="copyText('${esc(copyTarget)}')">📋 複製地名</button>
       </div>
 
       <div class="quest-controls">
-        <button class="arcade-btn blue sm" title="移到前一天" onclick="moveQuestDay(${dayIdx}, ${idx}, -1)" ${dayIdx === 0 ? 'disabled style="opacity:0.4;"' : ''}>◀</button>
-        <button class="arcade-btn blue sm" title="移到後一天" onclick="moveQuestDay(${dayIdx}, ${idx}, 1)" ${dayIdx === state.days.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>▶</button>
         <button class="arcade-btn sm" title="往上移" onclick="moveQuest(${dayIdx}, ${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.4;"' : ''}>▲</button>
         <button class="arcade-btn sm" title="往下移" onclick="moveQuest(${dayIdx}, ${idx}, 1)" ${idx === state.days[dayIdx].items.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>▼</button>
+        <button class="arcade-btn cream sm" title="更多操作" onclick="openQuestMoreModal(${dayIdx}, ${idx})" style="letter-spacing:1px;font-weight:900;">⠿</button>
         <button class="arcade-btn cream sm" onclick="openQuestModal(${dayIdx}, ${idx})">✎ 編輯</button>
         <button class="arcade-btn sm" onclick="deleteQuest(${dayIdx}, ${idx})">🗑</button>
       </div>
@@ -1768,6 +1793,109 @@ function moveQuestDay(dayIdx, idx, dayDir) {
   saveState();
   renderAll();
   showToast(`已移至 LEVEL 0${targetDay + 1} (${formatDayShort(state.trip.startDate, targetDay)})`);
+}
+
+function openQuestMoreModal(dayIdx, itemIdx) {
+  const item = state.days[dayIdx].items[itemIdx];
+  if (!item) return;
+  const dayOptions = state.days.map((d, i) =>
+    `<option value="${i}" ${i === dayIdx ? 'selected' : ''}>DAY ${i + 1} (${formatDayShort(state.trip.startDate, i)})</option>`
+  ).join('');
+
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>⠿ 更多操作 · ${esc(item.title)}</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="window-card" style="margin-bottom:10px;">
+      <div class="window-body" style="padding:10px;">
+        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">a. 移動到其他天數</div>
+        <div style="display:flex;gap:6px;">
+          <select class="input" id="qmMoveDay">${dayOptions}</select>
+          <button class="arcade-btn blue sm" onclick="executeQuestTransfer(${dayIdx}, ${itemIdx}, 'move')">確認移動</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="window-card" style="margin-bottom:10px;">
+      <div class="window-body" style="padding:10px;">
+        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">b. 複製到其他天數（保留原卡片）</div>
+        <div style="display:flex;gap:6px;">
+          <select class="input" id="qmCopyDay">${dayOptions}</select>
+          <button class="arcade-btn mint sm" onclick="executeQuestTransfer(${dayIdx}, ${itemIdx}, 'copy')">確認複製</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-2" style="margin-bottom:8px;">
+      <button class="arcade-btn cream" onclick="moveQuestToTop(${dayIdx}, ${itemIdx})">⬆ 移到最上方</button>
+      <button class="arcade-btn lilac" onclick="duplicateQuestToBag(${dayIdx}, ${itemIdx})">🎒 存入背包</button>
+    </div>
+    <button class="arcade-btn block" onclick="toggleQuestDoneFromMenu(${dayIdx}, ${itemIdx})">${item.done ? '↩ 標示為未完成' : '✔ 標示為已完成'}</button>
+  `);
+}
+
+function executeQuestTransfer(dayIdx, itemIdx, mode) {
+  const selId = mode === 'move' ? 'qmMoveDay' : 'qmCopyDay';
+  const targetDay = Number(document.getElementById(selId)?.value);
+  if (isNaN(targetDay) || !state.days[targetDay]) return;
+  const sourceItem = state.days[dayIdx].items[itemIdx];
+  if (!sourceItem) return;
+
+  if (mode === 'move') {
+    if (targetDay === dayIdx) {
+      closeModal();
+      return;
+    }
+    const [moved] = state.days[dayIdx].items.splice(itemIdx, 1);
+    state.days[targetDay].items.push(moved);
+    saveState();
+    closeModal();
+    renderAll();
+    showToast(`已移動至 DAY ${targetDay + 1}`);
+  } else {
+    const cloned = { ...sourceItem, id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5) };
+    state.days[targetDay].items.push(cloned);
+    saveState();
+    closeModal();
+    renderAll();
+    showToast(`已複製到 DAY ${targetDay + 1}`);
+  }
+}
+
+function moveQuestToTop(dayIdx, itemIdx) {
+  const arr = state.days[dayIdx].items;
+  if (itemIdx <= 0 || itemIdx >= arr.length) {
+    closeModal();
+    return;
+  }
+  const [item] = arr.splice(itemIdx, 1);
+  arr.unshift(item);
+  saveState();
+  closeModal();
+  renderAll();
+  showToast('已移到當日最上方');
+}
+
+function duplicateQuestToBag(dayIdx, itemIdx) {
+  const item = state.days[dayIdx].items[itemIdx];
+  if (!item) return;
+  state.bagItems.push({
+    id: 'b_' + Date.now(),
+    cat: item.cat === '美食' ? '必吃美食' : (item.cat === '咖啡廳' ? '咖啡廳' : '備用景點'),
+    name: item.title,
+    localName: item.localName || '',
+    note: item.note || ''
+  });
+  saveState();
+  closeModal();
+  showToast('已存入旅行背包');
+}
+
+function toggleQuestDoneFromMenu(dayIdx, itemIdx) {
+  closeModal();
+  toggleQuestDone(dayIdx, itemIdx);
 }
 
 function deleteQuest(dayIdx, idx) {
@@ -2313,7 +2441,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.3.2)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v3.0.4)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2512,8 +2640,12 @@ function openQuestModal(dayIdx, itemIdx) {
       <input class="input" id="qTitle" value="${esc(item.title)}" placeholder="例如：清水寺、策馬特小鎮" />
     </div>
     <div class="field">
-      <label>當地原文名稱 / 地址（方便一鍵開地圖導航）</label>
-      <input class="input" id="qLocal" value="${esc(item.localName)}" placeholder="例如：清水寺 / Zermatt" />
+      <label>當地原文名稱（路上比對用，不影響 Google 地圖定位）</label>
+      <input class="input" id="qLocal" value="${esc(item.localName)}" placeholder="例如：獅子丸 / 沖縄県那覇市..." />
+    </div>
+    <div class="field">
+      <label>Google 地圖地址或網址（可直接貼上，網址不會顯示在卡片上）</label>
+      <input class="input" id="qAddr" value="${esc(item.address || '')}" placeholder="貼上地址或 Google Maps 分享連結" />
     </div>
     <div class="field">
       <label>備註 / 訂位資訊</label>
@@ -2536,6 +2668,7 @@ function saveQuest(dayIdx, itemIdx) {
     badge: '',
     title,
     localName: document.getElementById('qLocal').value.trim(),
+    address: document.getElementById('qAddr').value.trim(),
     note: document.getElementById('qNote').value.trim(),
     done: itemIdx === -1 ? false : state.days[dayIdx].items[itemIdx].done
   };
