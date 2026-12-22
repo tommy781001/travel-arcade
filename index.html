@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v2.0.6</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.0.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -593,8 +593,9 @@
     right: 0;
     bottom: 0;
     z-index: 45;
-    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+    padding: 8px 10px calc(14px + env(safe-area-inset-bottom));
     pointer-events: none;
+    transform: translateZ(0);
   }
 
   .bottom-dock {
@@ -771,7 +772,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v2.0.6 · 雲端存檔版</span>
+        <span id="topTripSub">v2.0.7 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1545,7 +1546,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v2.0.6 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.0.7 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2508,7 +2509,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.6)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.7)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -3079,6 +3080,8 @@ renderAll();
     status: 'local', // local | connecting | live | syncing | offline | conflict
     statusText: '本機模式（未連線房間）',
     roomId: '',
+    connectingRoomId: '',
+    connectingStartedAt: 0,
     lastRemoteBy: '',
     lastRemoteAt: '',
     conflictPending: null, // { remoteData, remoteRev, remoteBy }
@@ -3154,7 +3157,20 @@ renderAll();
         return;
       }
 
+      const nowTs = Date.now();
+      if (
+        this.connectingRoomId === roomId &&
+        !createFromLocalIfMissing &&
+        (nowTs - this.connectingStartedAt) < 2500
+      ) {
+        pushDebugLog(`[SKIP] 防重入略過重複連線 ${roomId}`);
+        return;
+      }
+
       const seq = ++connectSeq;
+      this.connectingRoomId = roomId;
+      this.connectingStartedAt = nowTs;
+
       if (unsubscribeRoom) {
         unsubscribeRoom();
         unsubscribeRoom = null;
@@ -3177,6 +3193,7 @@ renderAll();
         pushDebugLog('[2/3] Firebase 初始化完成');
       } catch (initErr) {
         if (seq !== connectSeq) return;
+        if (this.connectingRoomId === roomId) this.connectingRoomId = '';
         const msg = initErr?.code || initErr?.message || 'init-timeout';
         recordRoomHistory(roomId, Number(localStorage.getItem(ROOM_REV_KEY)) || 0, window.state?.trip?.destination || '');
         this.setStatus('offline', `初始化失敗：${msg}`);
@@ -3195,7 +3212,41 @@ renderAll();
         pushDebugLog(`[3/3] getDoc 完成 (exists=${snap.exists()})`);
         if (seq !== connectSeq) return;
         gotDocOk = true;
-        if (!snap.exists()) {
+        if (snap.exists()) {
+          const payload = snap.data() || {};
+          const remoteRev = Number(payload.rev) || 0;
+          const remoteState = payload.state;
+          const localRev = Number(localStorage.getItem(ROOM_REV_KEY)) || 0;
+          this.lastRemoteBy = payload.updatedBy || '旅伴';
+          this.lastRemoteAt = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+          if (remoteState && remoteState.trip && Array.isArray(remoteState.days)) {
+            const hasUnsyncedLocal = Boolean(pushTimer) || (localRev > lastKnownRemoteRev && lastKnownRemoteRev > 0 && remoteRev > lastKnownRemoteRev);
+            if (hasUnsyncedLocal && payload.updatedByUid !== currentUid) {
+              this.conflictPending = { remoteState, remoteRev, remoteBy: this.lastRemoteBy };
+              lastKnownRemoteRev = Math.max(lastKnownRemoteRev, remoteRev);
+              this.setStatus('conflict', `版本衝突（${this.lastRemoteBy} 已更新 rev ${remoteRev}）`);
+              window.renderSyncBar?.();
+            } else {
+              lastKnownRemoteRev = Math.max(lastKnownRemoteRev, remoteRev);
+              localStorage.setItem(ROOM_REV_KEY, String(lastKnownRemoteRev));
+              if (remoteRev > localRev && payload.updatedByUid !== currentUid) {
+                isApplyingRemote = true;
+                window.state = remoteState;
+                try { localStorage.setItem(window.STORAGE_KEY, JSON.stringify(window.state)); } catch (e) {}
+                window.renderAll?.();
+                isApplyingRemote = false;
+              }
+              lastPushedFingerprint = getSyncFingerprint(remoteState);
+              recordRoomHistory(roomId, remoteRev, remoteState?.trip?.destination || '');
+              this.setStatus('live', `即時同步中 · ${roomId} (rev ${remoteRev})`);
+              window.renderSyncBar?.();
+            }
+          } else {
+            this.setStatus('live', `即時同步中 · ${roomId} (rev ${remoteRev})`);
+            window.renderSyncBar?.();
+          }
+        } else {
           if (createFromLocalIfMissing) {
             const rev = (Number(localStorage.getItem(ROOM_REV_KEY)) || 0) + 1;
             localStorage.setItem(ROOM_REV_KEY, String(rev));
@@ -3210,6 +3261,8 @@ renderAll();
             lastKnownRemoteRev = rev;
             lastPushedFingerprint = getSyncFingerprint(window.state);
             recordRoomHistory(roomId, rev, window.state?.trip?.destination || '');
+            this.setStatus('live', `即時同步中 · ${roomId} (rev ${rev})`);
+            window.renderSyncBar?.();
             window.showToast?.(`已建立房間 ${roomId} 並上傳目前行程！`);
           } else {
             recordRoomHistory(roomId, 0, window.state?.trip?.destination || '');
@@ -3224,6 +3277,8 @@ renderAll();
         recordRoomHistory(roomId, Number(localStorage.getItem(ROOM_REV_KEY)) || 0, window.state?.trip?.destination || '');
         this.setStatus('offline', `連線異常（${code}），可點重試`);
         window.renderSyncBar?.();
+      } finally {
+        if (this.connectingRoomId === roomId) this.connectingRoomId = '';
       }
 
       if (seq !== connectSeq) return;
@@ -3248,6 +3303,11 @@ renderAll();
         const localRev = Number(localStorage.getItem(ROOM_REV_KEY)) || 0;
         this.lastRemoteBy = payload.updatedBy || '旅伴';
         this.lastRemoteAt = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        // 若版本未變且已 live，只刷新狀態列不重複整頁渲染
+        if (remoteRev === lastKnownRemoteRev && this.status === 'live' && !this.conflictPending) {
+          return;
+        }
 
         // 首次收到或遠端版本較新
         if (remoteRev > lastKnownRemoteRev) {
@@ -3514,7 +3574,7 @@ renderAll();
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.6)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.7)</strong>
         <button class="arcade-btn sm" onclick="closeModal()">✕</button>
       </div>
       <div class="callout-box">
@@ -3558,7 +3618,7 @@ renderAll();
     const hist = syncBridge.getHistory();
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.6)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.7)</strong>
         <button class="arcade-btn sm" onclick="openRoomModal()">← 返回</button>
       </div>
       <div class="callout-box">
