@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v1.5.1</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.0.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -723,6 +723,35 @@
     margin-bottom: 12px;
   }
 
+
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--white);
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 0 3px 0 var(--ink);
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .sync-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    display: inline-block;
+    background: #9CA3AF;
+  }
+  .sync-dot.live { background: #10B981; }
+  .sync-dot.syncing { background: #F59E0B; }
+  .sync-dot.offline { background: #EF4444; }
+  .sync-dot.local { background: #60A5FA; }
+
   .badge-auto {
     display: inline-block;
     background: var(--mint);
@@ -742,7 +771,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v1.5.1 · 雲端存檔版</span>
+        <span id="topTripSub">v2.0.0 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1515,7 +1544,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v1.5.1 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.0.0 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2478,7 +2507,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v1.5.1)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.0)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2908,5 +2937,368 @@ setInterval(() => {
 
 renderAll();
 </script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+  import {
+    getAuth, signInAnonymously, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCn0_5sDVLpDrxSoQgTsbr0VA65nTfxmg8",
+    authDomain: "travel-arcade-sync.firebaseapp.com",
+    projectId: "travel-arcade-sync",
+    storageBucket: "travel-arcade-sync.firebasestorage.app",
+    messagingSenderId: "1022884824586",
+    appId: "1:1022884824586:web:8be49779b300332275c1f3",
+    measurementId: "G-BPMXNM5PTZ"
+  };
+
+  const ROOM_STORAGE_KEY = 'travel_arcade_v2_room_id';
+  const ROOM_REV_KEY = 'travel_arcade_v2_room_rev';
+
+  let app = null;
+  let db = null;
+  let auth = null;
+  let currentUid = null;
+  let unsubscribeRoom = null;
+  let isApplyingRemote = false;
+  let pushTimer = null;
+  let lastKnownRemoteRev = 0;
+
+  const syncBridge = {
+    status: 'local', // local | connecting | live | syncing | offline | conflict
+    statusText: '本機模式（未連線房間）',
+    roomId: '',
+    lastRemoteBy: '',
+    lastRemoteAt: '',
+    conflictPending: null, // { remoteData, remoteRev, remoteBy }
+
+    getRoomId() {
+      const urlRoom = new URLSearchParams(location.search).get('room');
+      if (urlRoom && urlRoom.trim()) {
+        const clean = urlRoom.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '').slice(0, 32);
+        if (clean) {
+          localStorage.setItem(ROOM_STORAGE_KEY, clean);
+          return clean;
+        }
+      }
+      return (localStorage.getItem(ROOM_STORAGE_KEY) || '').trim();
+    },
+
+    setStatus(status, text) {
+      this.status = status;
+      this.statusText = text;
+      const dot = document.getElementById('syncStatusDot');
+      const txt = document.getElementById('syncStatusText');
+      if (dot) {
+        dot.className = 'sync-dot ' + status;
+      }
+      if (txt) {
+        txt.textContent = text;
+      }
+    },
+
+    generateRoomCode() {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let code = 'trip-';
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    },
+
+    async initFirebase() {
+      if (app) return;
+      app = initializeApp(FIREBASE_CONFIG);
+      db = getFirestore(app);
+      auth = getAuth(app);
+
+      onAuthStateChanged(auth, (user) => {
+        currentUid = user ? user.uid : null;
+      });
+
+      try {
+        await signInAnonymously(auth);
+      } catch (e) {
+        // 若主控台尚未啟用匿名登入，仍可走測試規則連線 Firestore
+        console.warn('Anonymous auth fallback:', e?.message || e);
+      }
+    },
+
+    async connectRoom(rawRoomId, { createFromLocalIfMissing = false } = {}) {
+      const roomId = String(rawRoomId || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '').slice(0, 32);
+      if (!roomId) {
+        this.disconnectRoom();
+        return;
+      }
+
+      await this.initFirebase();
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+
+      this.roomId = roomId;
+      this.conflictPending = null;
+      localStorage.setItem(ROOM_STORAGE_KEY, roomId);
+
+      const url = new URL(location.href);
+      url.searchParams.set('room', roomId);
+      history.replaceState(null, '', url.toString());
+
+      this.setStatus('connecting', `連線房間 ${roomId} 中...`);
+
+      const roomRef = doc(db, 'rooms', roomId);
+      try {
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          if (createFromLocalIfMissing) {
+            const rev = (Number(localStorage.getItem(ROOM_REV_KEY)) || 0) + 1;
+            localStorage.setItem(ROOM_REV_KEY, String(rev));
+            await setDoc(roomRef, {
+              roomId,
+              rev,
+              updatedBy: window.state?.editorName || '我',
+              updatedByUid: currentUid || 'anon',
+              updatedAt: serverTimestamp(),
+              state: window.state
+            });
+            lastKnownRemoteRev = rev;
+            window.showToast?.(`已建立房間 ${roomId} 並上傳目前行程！`);
+          } else {
+            this.setStatus('offline', `房間 ${roomId} 尚無資料（可點建立上傳）`);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        this.setStatus('offline', `連線失敗：${err?.code || '權限或網路錯誤'}`);
+        return;
+      }
+
+      unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        const payload = snap.data() || {};
+        const remoteRev = Number(payload.rev) || 0;
+        const remoteState = payload.state;
+        if (!remoteState || !remoteState.trip || !Array.isArray(remoteState.days)) return;
+
+        const localRev = Number(localStorage.getItem(ROOM_REV_KEY)) || 0;
+        this.lastRemoteBy = payload.updatedBy || '旅伴';
+        this.lastRemoteAt = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        // 首次收到或遠端版本較新
+        if (remoteRev > lastKnownRemoteRev) {
+          const hasUnsyncedLocal = Boolean(pushTimer) || (localRev > lastKnownRemoteRev && lastKnownRemoteRev > 0);
+          if (hasUnsyncedLocal && payload.updatedByUid !== currentUid) {
+            this.conflictPending = { remoteState, remoteRev, remoteBy: this.lastRemoteBy };
+            this.setStatus('conflict', `版本衝突（${this.lastRemoteBy} 已更新 rev ${remoteRev}）`);
+            window.renderSyncBar?.();
+            return;
+          }
+
+          lastKnownRemoteRev = remoteRev;
+          localStorage.setItem(ROOM_REV_KEY, String(remoteRev));
+
+          if (payload.updatedByUid !== currentUid) {
+            isApplyingRemote = true;
+            window.state = remoteState;
+            try { localStorage.setItem(window.STORAGE_KEY, JSON.stringify(window.state)); } catch (e) {}
+            window.renderAll?.();
+            isApplyingRemote = false;
+            window.showToast?.(`已同步 ${this.lastRemoteBy} 的最新修改`);
+          }
+        }
+        this.setStatus('live', `即時同步中 · ${roomId} (rev ${remoteRev})`);
+        window.renderSyncBar?.();
+      }, (err) => {
+        console.error(err);
+        this.setStatus('offline', `監聽中斷：${err?.code || '離線'}`);
+      });
+    },
+
+    disconnectRoom() {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+      this.roomId = '';
+      this.conflictPending = null;
+      localStorage.removeItem(ROOM_STORAGE_KEY);
+      const url = new URL(location.href);
+      url.searchParams.delete('room');
+      history.replaceState(null, '', url.toString());
+      this.setStatus('local', '本機模式（未連線房間）');
+      window.renderSyncBar?.();
+    },
+
+    schedulePush() {
+      if (isApplyingRemote || !this.roomId || !db) return;
+      const nextRev = (Number(localStorage.getItem(ROOM_REV_KEY)) || lastKnownRemoteRev || 0) + 1;
+      localStorage.setItem(ROOM_REV_KEY, String(nextRev));
+      this.setStatus('syncing', `同步中 · ${this.roomId}...`);
+
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(async () => {
+        pushTimer = null;
+        try {
+          const roomRef = doc(db, 'rooms', this.roomId);
+          await setDoc(roomRef, {
+            roomId: this.roomId,
+            rev: nextRev,
+            updatedBy: window.state?.editorName || '我',
+            updatedByUid: currentUid || 'anon',
+            updatedAt: serverTimestamp(),
+            state: window.state
+          });
+          lastKnownRemoteRev = Math.max(lastKnownRemoteRev, nextRev);
+          this.setStatus('live', `即時同步中 · ${this.roomId} (rev ${nextRev})`);
+        } catch (err) {
+          console.error(err);
+          this.setStatus('offline', `寫入失敗（已存本機）：${err?.code || 'error'}`);
+        }
+      }, 450);
+    },
+
+    acceptConflictRemote() {
+      if (!this.conflictPending) return;
+      const { remoteState, remoteRev, remoteBy } = this.conflictPending;
+      this.conflictPending = null;
+      lastKnownRemoteRev = remoteRev;
+      localStorage.setItem(ROOM_REV_KEY, String(remoteRev));
+      isApplyingRemote = true;
+      window.state = remoteState;
+      try { localStorage.setItem(window.STORAGE_KEY, JSON.stringify(window.state)); } catch (e) {}
+      window.renderAll?.();
+      isApplyingRemote = false;
+      window.showToast?.(`已採用 ${remoteBy} 的雲端版本 (rev ${remoteRev})`);
+    },
+
+    async forcePushLocal() {
+      this.conflictPending = null;
+      if (!this.roomId) return;
+      await this.initFirebase();
+      const nextRev = Math.max(lastKnownRemoteRev, Number(localStorage.getItem(ROOM_REV_KEY)) || 0) + 1;
+      localStorage.setItem(ROOM_REV_KEY, String(nextRev));
+      const roomRef = doc(db, 'rooms', this.roomId);
+      await setDoc(roomRef, {
+        roomId: this.roomId,
+        rev: nextRev,
+        updatedBy: window.state?.editorName || '我',
+        updatedByUid: currentUid || 'anon',
+        updatedAt: serverTimestamp(),
+        state: window.state
+      });
+      lastKnownRemoteRev = nextRev;
+      this.setStatus('live', `即時同步中 · ${this.roomId} (rev ${nextRev})`);
+      window.renderSyncBar?.();
+      window.showToast?.(`已強制覆蓋上傳本機版本 (rev ${nextRev})`);
+    }
+  };
+
+  window.firebaseSync = syncBridge;
+
+  // 包裝原有的 saveState，寫入本機後自動排程推播到 Firestore
+  const origSaveState = window.saveState;
+  if (typeof origSaveState === 'function') {
+    window.saveState = function() {
+      origSaveState.apply(this, arguments);
+      syncBridge.schedulePush();
+    };
+  }
+
+  // 渲染首頁上方的即時同步狀態列
+  window.renderSyncBar = function() {
+    const main = document.getElementById('appMain');
+    if (!main || document.getElementById('roomSyncBar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'roomSyncBar';
+    bar.className = 'sync-bar';
+    const hasConflict = Boolean(syncBridge.conflictPending);
+    bar.innerHTML = `
+      <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+        <span class="sync-dot ${syncBridge.status}" id="syncStatusDot"></span>
+        <span id="syncStatusText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${syncBridge.statusText}</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        ${hasConflict
+          ? `<button class="arcade-btn pink sm" onclick="window.firebaseSync.acceptConflictRemote()">採納雲端</button>
+             <button class="arcade-btn cream sm" onclick="window.firebaseSync.forcePushLocal()">覆蓋上傳</button>`
+          : `<button class="arcade-btn blue sm" onclick="openRoomModal()">${syncBridge.roomId ? '房間設定' : '建立/加入房間'}</button>`}
+      </div>
+    `;
+    main.prepend(bar);
+  };
+
+  const origRenderAll = window.renderAll;
+  if (typeof origRenderAll === 'function') {
+    window.renderAll = function() {
+      origRenderAll.apply(this, arguments);
+      window.renderSyncBar();
+    };
+  }
+
+  // 房間連線彈窗
+  window.openRoomModal = function() {
+    const currentRoom = syncBridge.roomId || '';
+    const inviteUrl = currentRoom
+      ? `${location.origin}${location.pathname}?room=${encodeURIComponent(currentRoom)}`
+      : '';
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.0)</strong>
+        <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+      </div>
+      <div class="callout-box">
+        <div><strong>專案：</strong><code>travel-arcade-sync</code>（Firestore 即時監聽）</div>
+        <div><strong>狀態：</strong>${esc(syncBridge.statusText)}</div>
+      </div>
+      <div class="field">
+        <label>房間代碼（小寫英數與連字號，例如 <code>busan-2027</code>）</label>
+        <div style="display:flex;gap:6px;">
+          <input class="input" id="roomCodeInput" value="${esc(currentRoom)}" placeholder="輸入或產生房間碼" />
+          <button class="arcade-btn cream sm" type="button" onclick="document.getElementById('roomCodeInput').value = window.firebaseSync.generateRoomCode()">隨機產生</button>
+        </div>
+      </div>
+      <div class="row-2" style="margin-bottom:10px;">
+        <button class="arcade-btn pink" onclick="joinRoomFromModal(false)">加入房間</button>
+        <button class="arcade-btn mint" onclick="joinRoomFromModal(true)">建立並上傳目前行程</button>
+      </div>
+      ${inviteUrl ? `
+        <div class="field">
+          <label>旅伴邀請連結</label>
+          <div style="display:flex;gap:6px;">
+            <input class="input" readonly value="${esc(inviteUrl)}" />
+            <button class="arcade-btn blue sm" onclick="copyText('${esc(inviteUrl)}')">複製</button>
+          </div>
+        </div>
+        <button class="arcade-btn block" style="margin-top:6px;" onclick="window.firebaseSync.disconnectRoom();closeModal();">中斷連線（切回純本機）</button>
+      ` : ''}
+    `);
+  };
+
+  window.joinRoomFromModal = async function(createIfMissing) {
+    const code = document.getElementById('roomCodeInput')?.value || '';
+    if (!code.trim()) {
+      alert('請先輸入或產生房間代碼');
+      return;
+    }
+    closeModal();
+    await syncBridge.connectRoom(code, { createFromLocalIfMissing: createIfMissing });
+  };
+
+  // 啟動時若網址或本機有 roomId，自動連線
+  const savedRoom = syncBridge.getRoomId();
+  if (savedRoom) {
+    syncBridge.connectRoom(savedRoom, { createFromLocalIfMissing: false });
+  } else {
+    window.renderSyncBar();
+  }
+</script>
+
 </body>
 </html>
