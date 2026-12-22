@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v2.0.0</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.0.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -771,7 +771,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v2.0.0 · 雲端存檔版</span>
+        <span id="topTripSub">v2.0.1 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1544,7 +1544,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v2.0.0 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.0.1 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2507,7 +2507,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.0)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.1)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2969,6 +2969,26 @@ renderAll();
   let pushTimer = null;
   let lastKnownRemoteRev = 0;
 
+
+  function sanitizeForFirestore(obj) {
+    try {
+      return JSON.parse(JSON.stringify(obj ?? {}));
+    } catch (e) {
+      console.warn('sanitizeForFirestore fallback:', e);
+      return {};
+    }
+  }
+
+  function sanitizeRoomId(rawRoomId) {
+    return String(rawRoomId || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 32);
+  }
+
   const syncBridge = {
     status: 'local', // local | connecting | live | syncing | offline | conflict
     statusText: '本機模式（未連線房間）',
@@ -2980,7 +3000,7 @@ renderAll();
     getRoomId() {
       const urlRoom = new URLSearchParams(location.search).get('room');
       if (urlRoom && urlRoom.trim()) {
-        const clean = urlRoom.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '').slice(0, 32);
+        const clean = sanitizeRoomId(urlRoom);
         if (clean) {
           localStorage.setItem(ROOM_STORAGE_KEY, clean);
           return clean;
@@ -3030,7 +3050,7 @@ renderAll();
     },
 
     async connectRoom(rawRoomId, { createFromLocalIfMissing = false } = {}) {
-      const roomId = String(rawRoomId || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '').slice(0, 32);
+      const roomId = sanitizeRoomId(rawRoomId);
       if (!roomId) {
         this.disconnectRoom();
         return;
@@ -3065,7 +3085,7 @@ renderAll();
               updatedBy: window.state?.editorName || '我',
               updatedByUid: currentUid || 'anon',
               updatedAt: serverTimestamp(),
-              state: window.state
+              state: sanitizeForFirestore(window.state)
             });
             lastKnownRemoteRev = rev;
             window.showToast?.(`已建立房間 ${roomId} 並上傳目前行程！`);
@@ -3075,7 +3095,7 @@ renderAll();
         }
       } catch (err) {
         console.error(err);
-        this.setStatus('offline', `連線失敗：${err?.code || '權限或網路錯誤'}`);
+        this.setStatus('offline', `連線失敗：${err?.code || 'error'} (${String(err?.message || '').slice(0, 40)})`);
         return;
       }
 
@@ -3152,7 +3172,7 @@ renderAll();
             updatedBy: window.state?.editorName || '我',
             updatedByUid: currentUid || 'anon',
             updatedAt: serverTimestamp(),
-            state: window.state
+            state: sanitizeForFirestore(window.state)
           });
           lastKnownRemoteRev = Math.max(lastKnownRemoteRev, nextRev);
           this.setStatus('live', `即時同步中 · ${this.roomId} (rev ${nextRev})`);
@@ -3190,7 +3210,7 @@ renderAll();
         updatedBy: window.state?.editorName || '我',
         updatedByUid: currentUid || 'anon',
         updatedAt: serverTimestamp(),
-        state: window.state
+        state: sanitizeForFirestore(window.state)
       });
       lastKnownRemoteRev = nextRev;
       this.setStatus('live', `即時同步中 · ${this.roomId} (rev ${nextRev})`);
@@ -3250,7 +3270,7 @@ renderAll();
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.0)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.1)</strong>
         <button class="arcade-btn sm" onclick="closeModal()">✕</button>
       </div>
       <div class="callout-box">
