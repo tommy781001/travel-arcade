@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v2.0.2</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.0.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -771,7 +771,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v2.0.2 · 雲端存檔版</span>
+        <span id="topTripSub">v2.0.3 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1545,7 +1545,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v2.0.2 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.0.3 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2508,7 +2508,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.2)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.3)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2942,7 +2942,7 @@ renderAll();
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import {
-    getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp
+    getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   import {
     getAuth, signInAnonymously, onAuthStateChanged
@@ -3003,6 +3003,14 @@ renderAll();
     } catch (e) {
       return '';
     }
+  }
+
+  function withTimeout(promise, ms = 8000, label = '連線逾時') {
+    let timer = null;
+    const timeoutPromise = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(label)), ms);
+    });
+    return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
   }
 
   function loadRoomHistory() {
@@ -3099,9 +3107,9 @@ renderAll();
       });
 
       try {
-        await signInAnonymously(auth);
+        await withTimeout(signInAnonymously(auth), 5000, '匿名登入逾時');
       } catch (e) {
-        // 若主控台尚未啟用匿名登入，仍可走測試規則連線 Firestore
+        // 若主控台尚未啟用匿名登入或逾時，仍可走測試規則連線 Firestore
         console.warn('Anonymous auth fallback:', e?.message || e);
       }
     },
@@ -3132,7 +3140,7 @@ renderAll();
 
       const roomRef = doc(db, 'rooms', roomId);
       try {
-        const snap = await getDoc(roomRef);
+        const snap = await withTimeout(getDoc(roomRef), 8000, '連線逾時');
         if (!snap.exists()) {
           if (createFromLocalIfMissing) {
             const rev = (Number(localStorage.getItem(ROOM_REV_KEY)) || 0) + 1;
@@ -3154,9 +3162,10 @@ renderAll();
           }
         }
       } catch (err) {
-        console.error(err);
-        this.setStatus('offline', `連線失敗：${err?.code || 'error'} (${String(err?.message || '').slice(0, 40)})`);
-        return;
+        console.warn('getDoc timeout/error, falling back to snapshot listener:', err);
+        recordRoomHistory(roomId, Number(localStorage.getItem(ROOM_REV_KEY)) || 0, window.state?.trip?.destination || '');
+        this.setStatus('offline', `${err?.message === '連線逾時' ? '連線逾時' : '連線異常'}（仍嘗試監聽，可點重試）`);
+        window.renderSyncBar?.();
       }
 
       unsubscribeRoom = onSnapshot(roomRef, (snap) => {
@@ -3329,13 +3338,39 @@ renderAll();
       }
     },
 
+    async retryConnect() {
+      if (!this.roomId) return;
+      await this.connectRoom(this.roomId, { createFromLocalIfMissing: false });
+    },
+
+    async deleteCloudRoom(roomId, { deleteRemote = true } = {}) {
+      const target = sanitizeRoomId(roomId);
+      if (!target) return;
+      if (deleteRemote) {
+        try {
+          await this.initFirebase();
+          await withTimeout(deleteDoc(doc(db, 'rooms', target)), 8000, '刪除逾時');
+          window.showToast?.(`已刪除雲端房間 ${target}`);
+        } catch (err) {
+          console.error(err);
+          alert(`刪除雲端房間失敗（${err?.code || err?.message || 'error'}），請確認 Firestore Rules 是否允許 delete。`);
+          return;
+        }
+      }
+      removeRoomFromHistory(target);
+      if (this.roomId === target) {
+        this.disconnectRoom();
+      }
+      window.openRoomManagerModal?.();
+    },
+
     getHistory() {
       return loadRoomHistory();
     },
 
     removeHistory(roomId) {
       removeRoomFromHistory(roomId);
-      window.openRoomModal?.();
+      window.openRoomManagerModal?.();
     }
   };
 
@@ -3369,7 +3404,8 @@ renderAll();
         ${hasConflict
           ? `<button class="arcade-btn pink sm" onclick="window.firebaseSync.acceptConflictRemote()">採納雲端</button>
              <button class="arcade-btn cream sm" onclick="window.firebaseSync.forcePushLocal()">覆蓋上傳</button>`
-          : `<button class="arcade-btn blue sm" onclick="openRoomModal()">${syncBridge.roomId ? '房間設定' : '建立/加入房間'}</button>`}
+          : `${syncBridge.status === 'offline' && syncBridge.roomId ? `<button class="arcade-btn cream sm" onclick="window.firebaseSync.retryConnect()">重試</button>` : ''}
+             <button class="arcade-btn blue sm" onclick="openRoomModal()">${syncBridge.roomId ? '房間設定' : '建立/加入房間'}</button>`}
       </div>
     `;
     main.prepend(bar);
@@ -3392,7 +3428,7 @@ renderAll();
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.2)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.3)</strong>
         <button class="arcade-btn sm" onclick="closeModal()">✕</button>
       </div>
       <div class="callout-box">
@@ -3418,39 +3454,80 @@ renderAll();
             <button class="arcade-btn blue sm" onclick="copyText('${esc(inviteUrl)}')">複製</button>
           </div>
         </div>
-        <div class="field" style="margin-top:8px;">
-          <label>改名遷移（複製目前行程到新房名並自動切換）</label>
+        <button class="arcade-btn block" style="margin-top:6px;" onclick="window.firebaseSync.disconnectRoom();closeModal();">中斷連線（切回純本機）</button>
+      ` : ''}
+      <div style="margin-top:10px;padding-top:10px;border-top:2px dashed #D1D5DB;display:flex;gap:6px;">
+        <button class="arcade-btn cream block" onclick="openRoomManagerModal()">🗂 管理已建房間（清單 / 改名 / 刪除）</button>
+      </div>
+    `);
+  };
+
+  window.openRoomManagerModal = function() {
+    const currentRoom = syncBridge.roomId || '';
+    const hist = syncBridge.getHistory();
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.3)</strong>
+        <button class="arcade-btn sm" onclick="openRoomModal()">← 返回</button>
+      </div>
+      <div class="callout-box">
+        <div><strong>目前房間：</strong><code>${esc(currentRoom || '未連線')}</code></div>
+        <div style="font-size:11px;opacity:0.8;margin-top:2px;">提示：Firestore 預設不支援前端直接列出全集合，此清單為本機已建立/連線過的房間紀錄（可手動補入或切換）。</div>
+      </div>
+      <div class="field">
+        <label>手動補登既有房間代碼（例如 okinawa-2026）</label>
+        <div style="display:flex;gap:6px;">
+          <input class="input" id="manualHistoryRoomInput" placeholder="輸入既有房間 ID" />
+          <button class="arcade-btn blue sm" onclick="addManualRoomHistory()">加入清單</button>
+        </div>
+      </div>
+      ${currentRoom ? `
+        <div class="field">
+          <label>重新命名 / 遷移目前房間（複製到新房名並切換）</label>
           <div style="display:flex;gap:6px;">
             <input class="input" id="renameRoomInput" placeholder="輸入新房間代碼，例如 202612-okinawa-v2" />
             <button class="arcade-btn cream sm" onclick="renameRoomFromModal()">改名遷移</button>
           </div>
         </div>
-        <button class="arcade-btn block" style="margin-top:6px;" onclick="window.firebaseSync.disconnectRoom();closeModal();">中斷連線（切回純本機）</button>
       ` : ''}
-      ${(() => {
-        const hist = syncBridge.getHistory();
-        if (!hist.length) return '';
-        return `
-          <div style="margin-top:12px;padding-top:10px;border-top:2px dashed #D1D5DB;">
-            <div style="font-size:12px;font-weight:900;margin-bottom:6px;">本機曾連過的房間紀錄（僅本機清單）</div>
-            ${hist.map(h => `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--white);border:2px solid var(--ink);border-radius:10px;padding:6px 8px;margin-bottom:6px;font-size:11px;">
-                <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                  <strong>${esc(h.roomId)}</strong>
-                  <span style="opacity:0.7;"> · rev ${esc(h.rev)} · ${esc(h.label || '')}</span>
-                </div>
-                <div style="display:flex;gap:4px;flex-shrink:0;">
-                  ${h.roomId === currentRoom
-                    ? '<span class="tag-pill mint" style="margin:0;">目前</span>'
-                    : `<button class="arcade-btn blue sm" onclick="closeModal();window.firebaseSync.connectRoom('${esc(h.roomId)}', { createFromLocalIfMissing: false });">切換</button>`}
-                  <button class="arcade-btn sm" title="從本機清單移除" onclick="window.firebaseSync.removeHistory('${esc(h.roomId)}')">✕</button>
-                </div>
+      <div style="margin-top:10px;">
+        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">房間清單（${hist.length}）</div>
+        ${hist.length === 0
+          ? '<div class="callout-box" style="text-align:center;">尚無房間紀錄，可於上方手動補登或建立房間。</div>'
+          : hist.map(h => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--white);border:2px solid var(--ink);border-radius:10px;padding:7px 9px;margin-bottom:6px;font-size:11px;">
+              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                <strong>${esc(h.roomId)}</strong>
+                <span style="opacity:0.7;"> · rev ${esc(h.rev)} · ${esc(h.label || '')}</span>
               </div>
-            `).join('')}
-          </div>
-        `;
-      })()}
+              <div style="display:flex;gap:4px;flex-shrink:0;">
+                ${h.roomId === currentRoom
+                  ? '<span class="tag-pill mint" style="margin:0;">目前</span>'
+                  : `<button class="arcade-btn blue sm" onclick="closeModal();window.firebaseSync.connectRoom('${esc(h.roomId)}', { createFromLocalIfMissing: false });">切換</button>`}
+                <button class="arcade-btn sm" title="僅從本機清單移除" onclick="window.firebaseSync.removeHistory('${esc(h.roomId)}')">移出</button>
+                <button class="arcade-btn pink sm" title="刪除雲端房間" onclick="confirmDeleteCloudRoom('${esc(h.roomId)}')">刪房</button>
+              </div>
+            </div>
+          `).join('')}
+      </div>
     `);
+  };
+
+  window.addManualRoomHistory = function() {
+    const raw = document.getElementById('manualHistoryRoomInput')?.value || '';
+    const clean = sanitizeRoomId(raw);
+    if (!clean) {
+      alert('請輸入有效的房間代碼');
+      return;
+    }
+    recordRoomHistory(clean, 0, '');
+    window.openRoomManagerModal();
+  };
+
+  window.confirmDeleteCloudRoom = function(roomId) {
+    const ok = confirm(`確定要刪除雲端房間「${roomId}」嗎？此動作會移除 Firestore 內的房間文件。`);
+    if (!ok) return;
+    window.firebaseSync.deleteCloudRoom(roomId, { deleteRemote: true });
   };
 
   window.renameRoomFromModal = async function() {
