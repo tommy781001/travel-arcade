@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v2.0.4</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.0.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -771,7 +771,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v2.0.4 · 雲端存檔版</span>
+        <span id="topTripSub">v2.0.5 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1545,7 +1545,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v2.0.4 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.0.5 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2508,7 +2508,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.4)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.5)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2942,7 +2942,7 @@ renderAll();
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import {
-    initializeFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp
+    getFirestore, initializeFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   import {
     getAuth, signInAnonymously, onAuthStateChanged
@@ -2971,6 +2971,26 @@ renderAll();
   let pushTimer = null;
   let lastKnownRemoteRev = 0;
   let connectSeq = 0;
+  let lastGlobalError = '';
+
+  function reportGlobalError(label, err) {
+    const code = err?.code || err?.name || '';
+    const msg = err?.message || String(err || 'unknown error');
+    const summary = `${label}: ${code ? code + ' · ' : ''}${msg}`.slice(0, 120);
+    lastGlobalError = summary;
+    const dot = document.getElementById('syncStatusDot');
+    const txt = document.getElementById('syncStatusText');
+    if (dot) dot.className = 'sync-dot offline';
+    if (txt) txt.textContent = summary;
+  }
+
+  window.addEventListener('error', (ev) => {
+    reportGlobalError('JS錯誤', ev?.error || ev?.message || 'error');
+  });
+
+  window.addEventListener('unhandledrejection', (ev) => {
+    reportGlobalError('未捕捉Promise', ev?.reason || 'rejection');
+  });
 
 
   function sanitizeForFirestore(obj) {
@@ -3101,13 +3121,18 @@ renderAll();
       if (app && db) return;
       app = initializeApp(FIREBASE_CONFIG);
       try {
-        db = initializeFirestore(app, {
-          experimentalForceLongPolling: true,
-          useFetchStreams: false
-        });
+        db = getFirestore(app);
       } catch (e) {
-        console.warn('initializeFirestore fallback:', e);
-        db = initializeFirestore(app, {});
+        console.warn('getFirestore failed, falling back to initializeFirestore:', e);
+        try {
+          db = initializeFirestore(app, {
+            experimentalForceLongPolling: true,
+            useFetchStreams: false
+          });
+        } catch (e2) {
+          console.warn('initializeFirestore fallback:', e2);
+          db = initializeFirestore(app, {});
+        }
       }
       auth = getAuth(app);
 
@@ -3473,12 +3498,13 @@ renderAll();
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.4)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.5)</strong>
         <button class="arcade-btn sm" onclick="closeModal()">✕</button>
       </div>
       <div class="callout-box">
         <div><strong>專案：</strong><code>travel-arcade-sync</code>（Firestore 即時監聽）</div>
         <div><strong>狀態：</strong>${esc(syncBridge.statusText)}</div>
+        ${lastGlobalError ? `<div style="color:#B91C1C;font-weight:800;margin-top:3px;">除錯錯誤：${esc(lastGlobalError)}</div>` : ''}
       </div>
       <div class="field">
         <label>房間代碼（小寫英數與連字號，例如 <code>busan-2027</code>）</label>
@@ -3512,7 +3538,7 @@ renderAll();
     const hist = syncBridge.getHistory();
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.4)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.5)</strong>
         <button class="arcade-btn sm" onclick="openRoomModal()">← 返回</button>
       </div>
       <div class="callout-box">
@@ -3599,7 +3625,9 @@ renderAll();
   window.renderSyncBar();
   const savedRoom = syncBridge.getRoomId();
   if (savedRoom) {
-    syncBridge.connectRoom(savedRoom, { createFromLocalIfMissing: false });
+    syncBridge.connectRoom(savedRoom, { createFromLocalIfMissing: false }).catch((err) => {
+      reportGlobalError('啟動連線失敗', err);
+    });
   }
 </script>
 
