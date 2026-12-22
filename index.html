@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v2.0.5</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.0.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -771,7 +771,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v2.0.5 · 雲端存檔版</span>
+        <span id="topTripSub">v2.0.6 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1545,7 +1545,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v2.0.5 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.0.6 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2508,7 +2508,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.5)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.6)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2978,10 +2978,10 @@ renderAll();
     const msg = err?.message || String(err || 'unknown error');
     const summary = `${label}: ${code ? code + ' · ' : ''}${msg}`.slice(0, 120);
     lastGlobalError = summary;
-    const dot = document.getElementById('syncStatusDot');
-    const txt = document.getElementById('syncStatusText');
-    if (dot) dot.className = 'sync-dot offline';
-    if (txt) txt.textContent = summary;
+    pushDebugLog(summary);
+    syncBridge.status = 'offline';
+    syncBridge.statusText = summary;
+    window.renderSyncBar?.();
   }
 
   window.addEventListener('error', (ev) => {
@@ -3168,11 +3168,13 @@ renderAll();
       url.searchParams.set('room', roomId);
       history.replaceState(null, '', url.toString());
 
-      this.setStatus('connecting', `連線房間 ${roomId} 中...`);
+      pushDebugLog(`[1/3] 開始連線 ${roomId}`);
+      this.setStatus('connecting', `[1/3] 初始化 ${roomId}...`);
       window.renderSyncBar?.();
 
       try {
         await withTimeout(this.initFirebase(), 6000, 'Firebase 初始化逾時');
+        pushDebugLog('[2/3] Firebase 初始化完成');
       } catch (initErr) {
         if (seq !== connectSeq) return;
         const msg = initErr?.code || initErr?.message || 'init-timeout';
@@ -3186,8 +3188,11 @@ renderAll();
 
       const roomRef = doc(db, 'rooms', roomId);
       let gotDocOk = false;
+      this.setStatus('connecting', `[2/3] 讀取房間 ${roomId}...`);
+      window.renderSyncBar?.();
       try {
         const snap = await withTimeout(getDoc(roomRef), 7000, 'getDoc 逾時');
+        pushDebugLog(`[3/3] getDoc 完成 (exists=${snap.exists()})`);
         if (seq !== connectSeq) return;
         gotDocOk = true;
         if (!snap.exists()) {
@@ -3457,28 +3462,39 @@ renderAll();
     };
   }
 
-  // 渲染首頁上方的即時同步狀態列
+  let debugLogs = [];
+  function pushDebugLog(msg) {
+    const ts = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+    debugLogs.unshift(`[${ts}] ${msg}`);
+    debugLogs = debugLogs.slice(0, 25);
+  }
+
+  // 渲染/更新首頁上方的即時同步狀態列（每次都刷新按鈕與狀態）
   window.renderSyncBar = function() {
     const main = document.getElementById('appMain');
-    if (!main || document.getElementById('roomSyncBar')) return;
-    const bar = document.createElement('div');
-    bar.id = 'roomSyncBar';
-    bar.className = 'sync-bar';
+    if (!main) return;
+    let bar = document.getElementById('roomSyncBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'roomSyncBar';
+      bar.className = 'sync-bar';
+      main.prepend(bar);
+    }
     const hasConflict = Boolean(syncBridge.conflictPending);
+    const showRetry = Boolean(syncBridge.roomId) && (syncBridge.status === 'offline' || syncBridge.status === 'connecting');
     bar.innerHTML = `
-      <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+      <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;">
         <span class="sync-dot ${syncBridge.status}" id="syncStatusDot"></span>
-        <span id="syncStatusText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${syncBridge.statusText}</span>
+        <span id="syncStatusText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(syncBridge.statusText)}</span>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0;">
         ${hasConflict
           ? `<button class="arcade-btn pink sm" onclick="window.firebaseSync.acceptConflictRemote()">採納雲端</button>
              <button class="arcade-btn cream sm" onclick="window.firebaseSync.forcePushLocal()">覆蓋上傳</button>`
-          : `${syncBridge.status === 'offline' && syncBridge.roomId ? `<button class="arcade-btn cream sm" onclick="window.firebaseSync.retryConnect()">重試</button>` : ''}
+          : `${showRetry ? `<button class="arcade-btn cream sm" onclick="window.firebaseSync.retryConnect()">重試</button>` : ''}
              <button class="arcade-btn blue sm" onclick="openRoomModal()">${syncBridge.roomId ? '房間設定' : '建立/加入房間'}</button>`}
       </div>
     `;
-    main.prepend(bar);
   };
 
   const origRenderAll = window.renderAll;
@@ -3498,13 +3514,17 @@ renderAll();
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.5)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.6)</strong>
         <button class="arcade-btn sm" onclick="closeModal()">✕</button>
       </div>
       <div class="callout-box">
         <div><strong>專案：</strong><code>travel-arcade-sync</code>（Firestore 即時監聽）</div>
         <div><strong>狀態：</strong>${esc(syncBridge.statusText)}</div>
         ${lastGlobalError ? `<div style="color:#B91C1C;font-weight:800;margin-top:3px;">除錯錯誤：${esc(lastGlobalError)}</div>` : ''}
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer;font-weight:800;">步驟紀錄（${debugLogs.length}）</summary>
+          <pre style="margin:4px 0 0;font-size:10px;white-space:pre-wrap;max-height:120px;overflow:auto;">${esc(debugLogs.join('\n') || '尚無紀錄')}</pre>
+        </details>
       </div>
       <div class="field">
         <label>房間代碼（小寫英數與連字號，例如 <code>busan-2027</code>）</label>
@@ -3538,7 +3558,7 @@ renderAll();
     const hist = syncBridge.getHistory();
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.5)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.6)</strong>
         <button class="arcade-btn sm" onclick="openRoomModal()">← 返回</button>
       </div>
       <div class="callout-box">
