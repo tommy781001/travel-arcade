@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v2.0.7</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.0.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -724,7 +724,6 @@
     margin-bottom: 12px;
   }
 
-
   .sync-bar {
     display: flex;
     align-items: center;
@@ -772,7 +771,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v2.0.7 · 雲端存檔版</span>
+        <span id="topTripSub">v2.0.8 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -862,7 +861,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'KRW',
     currencySymbol: '₩',
     currencyName: '韓元',
-    defaultRate: 43.5, // 1 TWD = 43.5 KRW
+    defaultRate: 43.5,
     lat: 35.1796,
     lon: 129.0756
   },
@@ -927,7 +926,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'JPY',
     currencySymbol: '¥',
     currencyName: '日圓',
-    defaultRate: 4.65, // 1 TWD = 4.65 JPY
+    defaultRate: 4.65,
     lat: 35.6762,
     lon: 139.6503
   },
@@ -940,7 +939,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'CHF',
     currencySymbol: 'CHF ',
     currencyName: '瑞士法郎',
-    defaultRate: 0.0275, // 1 TWD = 0.0275 CHF (約 1 CHF = 36.3 TWD)
+    defaultRate: 0.0275,
     lat: 47.3769,
     lon: 8.5417
   },
@@ -953,7 +952,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'EUR',
     currencySymbol: '€',
     currencyName: '歐元',
-    defaultRate: 0.029, // 1 TWD = 0.029 EUR (約 1 EUR = 34.5 TWD)
+    defaultRate: 0.029,
     lat: 48.1351,
     lon: 11.5820
   },
@@ -966,7 +965,7 @@ const DESTINATION_PRESETS = [
     currencyCode: 'THB',
     currencySymbol: '฿',
     currencyName: '泰銖',
-    defaultRate: 1.06, // 1 TWD = 1.06 THB
+    defaultRate: 1.06,
     lat: 13.7563,
     lon: 100.5018
   },
@@ -1223,6 +1222,24 @@ function getBlankState() {
 }
 
 let state = loadState();
+window.state = state;
+
+// 統一的 state 存取介面，確保 Firebase module 與主 script 永遠操作同一份參考
+window.getAppState = function () {
+  return state;
+};
+
+window.applyRemoteState = function (nextState) {
+  if (!nextState || !nextState.trip || !Array.isArray(nextState.days)) return;
+  state = nextState;
+  window.state = state;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error(e);
+  }
+  renderAll();
+};
 
 function loadState() {
   try {
@@ -1237,6 +1254,7 @@ function loadState() {
 }
 
 function saveState(skipCloudPush = false) {
+  window.state = state;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
@@ -1286,12 +1304,12 @@ function toggleMode() {
     : '要載入「釜山 5 天示範行程」嗎？目前畫面資料會被覆蓋。');
   if (!ok) return;
   state = nextIsBlank ? getBlankState() : getDemoState();
+  window.state = state;
   saveState();
   renderAll();
   showToast(nextIsBlank ? '已切換為空白旅程！' : '已載入釜山示範關卡！');
 }
 
-// 計算當地時間與與台灣（UTC+8）的時差字串
 function getLocalClockInfo() {
   const now = new Date();
   const tz = state.trip.timezone || 'Asia/Seoul';
@@ -1308,7 +1326,6 @@ function getLocalClockInfo() {
     localTimeStr = now.toTimeString().slice(0, 8);
   }
 
-  // 計算與台灣 UTC+8 的即時小時差（自動支援夏令時間）
   let diffText = '';
   try {
     const twParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now);
@@ -1357,7 +1374,6 @@ function getCountdownParts() {
     return { ...parts, label: `距離出發（${startStr} ${normTime.slice(0, 5)}）還有` };
   }
 
-  // 已出發／冒險進行中：改為距離回國倒數
   const endStr = state.trip.endDate || startStr;
   const rawEndTime = (state.trip.endTime || '23:59').trim();
   const normEndTime = /^\d{1,2}:\d{2}$/.test(rawEndTime)
@@ -1546,7 +1562,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v2.0.7 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.0.8 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1957,7 +1973,6 @@ function duplicateQuestToBag(dayIdx, itemIdx) {
   showToast('已存入旅行背包');
 }
 
-
 function deleteQuest(dayIdx, idx) {
   if (!confirm('確定要刪除這個行程景點嗎？')) return;
   state.days[dayIdx].items.splice(idx, 1);
@@ -2064,7 +2079,6 @@ function renderCoinTab() {
   const sharedTotal = state.expenses.filter(e => e.type === 'shared').reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const personalTotal = state.expenses.filter(e => e.type !== 'shared').reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
-  // 計算分帳
   const members = (state.trip.companions && state.trip.companions.length) ? state.trip.companions : ['我'];
   const paidBy = {};
   members.forEach(m => paidBy[m] = 0);
@@ -2306,7 +2320,6 @@ function closeModalOnBg(e) {
   if (e.target.id === 'modalBackdrop') closeModal();
 }
 
-// 1. 旅行基本設定（含：日期自動算天數 + 地點自動切換時差與幣別）
 function openSettingsModal() {
   const daysCount = calcDaysBetween(state.trip.startDate, state.trip.endDate);
   openModal(`
@@ -2451,7 +2464,6 @@ function saveTripSettings() {
   const newDaysCount = calcDaysBetween(startStr, endStr);
   const oldDaysCount = state.days.length;
 
-  // 若縮短天數，跳出確認避免誤刪
   if (newDaysCount < oldDaysCount) {
     const ok = confirm(`旅遊天數從 ${oldDaysCount} 天縮短為 ${newDaysCount} 天，第 ${newDaysCount + 1}～${oldDaysCount} 天的關卡將會移除，確定要繼續嗎？`);
     if (!ok) return;
@@ -2500,7 +2512,6 @@ function saveTripSettings() {
   fetchLiveWeather();
 }
 
-// 2. C3 Synology NAS 手動 JSON 同步與防覆蓋助手
 function openBackupModal() {
   const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const slugDest = (state.trip.destination || 'trip').replace(/[^\w\u4e00-\u9fa5]/g, '');
@@ -2509,7 +2520,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.7)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.8)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2578,6 +2589,7 @@ function importTripJson(event) {
         return;
       }
       state = nextState;
+      window.state = state;
       state.lastSyncNote = `已匯入 ${file.name}（來自 ${parsed.exportedBy || '旅伴'}）`;
       saveState();
       closeModal();
@@ -2590,7 +2602,6 @@ function importTripJson(event) {
   reader.readAsText(file);
 }
 
-// 3. 其他編輯彈窗
 function openFlightStayModal() {
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -2974,6 +2985,10 @@ renderAll();
   let connectSeq = 0;
   let lastGlobalError = '';
 
+  function getCurState() {
+    return (typeof window.getAppState === 'function' ? window.getAppState() : window.state) || {};
+  }
+
   function reportGlobalError(label, err) {
     const code = err?.code || err?.name || '';
     const msg = err?.message || String(err || 'unknown error');
@@ -2992,7 +3007,6 @@ renderAll();
   window.addEventListener('unhandledrejection', (ev) => {
     reportGlobalError('未捕捉Promise', ev?.reason || 'rejection');
   });
-
 
   function sanitizeForFirestore(obj) {
     try {
@@ -3016,7 +3030,6 @@ renderAll();
   function getSyncFingerprint(s) {
     try {
       const clean = sanitizeForFirestore(s);
-      // Exclude pure UI state so switching tabs/days never changes the sync fingerprint
       delete clean.activeTab;
       delete clean.activeDayIndex;
       delete clean.bagCategory;
@@ -3059,7 +3072,7 @@ renderAll();
     const entry = {
       roomId,
       rev: Number(rev) || 0,
-      label: label || window.state?.trip?.destination || '',
+      label: label || getCurState()?.trip?.destination || '',
       updatedAt: nowStr
     };
     if (existingIdx !== -1) {
@@ -3077,14 +3090,14 @@ renderAll();
   let lastPushedFingerprint = '';
 
   const syncBridge = {
-    status: 'local', // local | connecting | live | syncing | offline | conflict
+    status: 'local',
     statusText: '本機模式（未連線房間）',
     roomId: '',
     connectingRoomId: '',
     connectingStartedAt: 0,
     lastRemoteBy: '',
     lastRemoteAt: '',
-    conflictPending: null, // { remoteData, remoteRev, remoteBy }
+    conflictPending: null,
 
     getRoomId() {
       const urlRoom = new URLSearchParams(location.search).get('room');
@@ -3195,7 +3208,7 @@ renderAll();
         if (seq !== connectSeq) return;
         if (this.connectingRoomId === roomId) this.connectingRoomId = '';
         const msg = initErr?.code || initErr?.message || 'init-timeout';
-        recordRoomHistory(roomId, Number(localStorage.getItem(ROOM_REV_KEY)) || 0, window.state?.trip?.destination || '');
+        recordRoomHistory(roomId, Number(localStorage.getItem(ROOM_REV_KEY)) || 0, getCurState()?.trip?.destination || '');
         this.setStatus('offline', `初始化失敗：${msg}`);
         window.renderSyncBar?.();
         return;
@@ -3204,14 +3217,12 @@ renderAll();
       if (seq !== connectSeq) return;
 
       const roomRef = doc(db, 'rooms', roomId);
-      let gotDocOk = false;
       this.setStatus('connecting', `[2/3] 讀取房間 ${roomId}...`);
       window.renderSyncBar?.();
       try {
         const snap = await withTimeout(getDoc(roomRef), 7000, 'getDoc 逾時');
         pushDebugLog(`[3/3] getDoc 完成 (exists=${snap.exists()})`);
         if (seq !== connectSeq) return;
-        gotDocOk = true;
         if (snap.exists()) {
           const payload = snap.data() || {};
           const remoteRev = Number(payload.rev) || 0;
@@ -3232,9 +3243,7 @@ renderAll();
               localStorage.setItem(ROOM_REV_KEY, String(lastKnownRemoteRev));
               if (remoteRev > localRev && payload.updatedByUid !== currentUid) {
                 isApplyingRemote = true;
-                window.state = remoteState;
-                try { localStorage.setItem(window.STORAGE_KEY, JSON.stringify(window.state)); } catch (e) {}
-                window.renderAll?.();
+                window.applyRemoteState?.(remoteState);
                 isApplyingRemote = false;
               }
               lastPushedFingerprint = getSyncFingerprint(remoteState);
@@ -3249,23 +3258,24 @@ renderAll();
         } else {
           if (createFromLocalIfMissing) {
             const rev = (Number(localStorage.getItem(ROOM_REV_KEY)) || 0) + 1;
+            const curState = getCurState();
             localStorage.setItem(ROOM_REV_KEY, String(rev));
             await withTimeout(setDoc(roomRef, {
               roomId,
               rev,
-              updatedBy: window.state?.editorName || '我',
+              updatedBy: curState?.editorName || '我',
               updatedByUid: currentUid || 'anon',
               updatedAt: serverTimestamp(),
-              state: sanitizeForFirestore(window.state)
+              state: sanitizeForFirestore(curState)
             }), 8000, '建立寫入逾時');
             lastKnownRemoteRev = rev;
-            lastPushedFingerprint = getSyncFingerprint(window.state);
-            recordRoomHistory(roomId, rev, window.state?.trip?.destination || '');
+            lastPushedFingerprint = getSyncFingerprint(curState);
+            recordRoomHistory(roomId, rev, curState?.trip?.destination || '');
             this.setStatus('live', `即時同步中 · ${roomId} (rev ${rev})`);
             window.renderSyncBar?.();
             window.showToast?.(`已建立房間 ${roomId} 並上傳目前行程！`);
           } else {
-            recordRoomHistory(roomId, 0, window.state?.trip?.destination || '');
+            recordRoomHistory(roomId, 0, getCurState()?.trip?.destination || '');
             this.setStatus('offline', `房間 ${roomId} 尚無資料（可點建立上傳）`);
             window.renderSyncBar?.();
           }
@@ -3274,7 +3284,7 @@ renderAll();
         if (seq !== connectSeq) return;
         console.warn('getDoc timeout/error, falling back to snapshot listener:', err);
         const code = err?.code || err?.message || 'timeout';
-        recordRoomHistory(roomId, Number(localStorage.getItem(ROOM_REV_KEY)) || 0, window.state?.trip?.destination || '');
+        recordRoomHistory(roomId, Number(localStorage.getItem(ROOM_REV_KEY)) || 0, getCurState()?.trip?.destination || '');
         this.setStatus('offline', `連線異常（${code}），可點重試`);
         window.renderSyncBar?.();
       } finally {
@@ -3304,12 +3314,10 @@ renderAll();
         this.lastRemoteBy = payload.updatedBy || '旅伴';
         this.lastRemoteAt = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-        // 若版本未變且已 live，只刷新狀態列不重複整頁渲染
         if (remoteRev === lastKnownRemoteRev && this.status === 'live' && !this.conflictPending) {
           return;
         }
 
-        // 首次收到或遠端版本較新
         if (remoteRev > lastKnownRemoteRev) {
           const hasUnsyncedLocal = Boolean(pushTimer) || (localRev > lastKnownRemoteRev && lastKnownRemoteRev > 0);
           if (hasUnsyncedLocal && payload.updatedByUid !== currentUid) {
@@ -3324,9 +3332,7 @@ renderAll();
 
           if (payload.updatedByUid !== currentUid) {
             isApplyingRemote = true;
-            window.state = remoteState;
-            try { localStorage.setItem(window.STORAGE_KEY, JSON.stringify(window.state)); } catch (e) {}
-            window.renderAll?.();
+            window.applyRemoteState?.(remoteState);
             isApplyingRemote = false;
             window.showToast?.(`已同步 ${this.lastRemoteBy} 的最新修改`);
           }
@@ -3367,7 +3373,8 @@ renderAll();
         window.__lastSaveSkipPush = false;
         return;
       }
-      const fp = getSyncFingerprint(window.state);
+      const curState = getCurState();
+      const fp = getSyncFingerprint(curState);
       if (fp && fp === lastPushedFingerprint) {
         return;
       }
@@ -3379,18 +3386,19 @@ renderAll();
       pushTimer = setTimeout(async () => {
         pushTimer = null;
         try {
+          const latestState = getCurState();
           const roomRef = doc(db, 'rooms', this.roomId);
           await setDoc(roomRef, {
             roomId: this.roomId,
             rev: nextRev,
-            updatedBy: window.state?.editorName || '我',
+            updatedBy: latestState?.editorName || '我',
             updatedByUid: currentUid || 'anon',
             updatedAt: serverTimestamp(),
-            state: sanitizeForFirestore(window.state)
+            state: sanitizeForFirestore(latestState)
           });
           lastKnownRemoteRev = Math.max(lastKnownRemoteRev, nextRev);
-          lastPushedFingerprint = getSyncFingerprint(window.state);
-          recordRoomHistory(this.roomId, nextRev, window.state?.trip?.destination || '');
+          lastPushedFingerprint = getSyncFingerprint(latestState);
+          recordRoomHistory(this.roomId, nextRev, latestState?.trip?.destination || '');
           this.setStatus('live', `即時同步中 · ${this.roomId} (rev ${nextRev})`);
         } catch (err) {
           console.error(err);
@@ -3406,9 +3414,7 @@ renderAll();
       lastKnownRemoteRev = remoteRev;
       localStorage.setItem(ROOM_REV_KEY, String(remoteRev));
       isApplyingRemote = true;
-      window.state = remoteState;
-      try { localStorage.setItem(window.STORAGE_KEY, JSON.stringify(window.state)); } catch (e) {}
-      window.renderAll?.();
+      window.applyRemoteState?.(remoteState);
       isApplyingRemote = false;
       window.showToast?.(`已採用 ${remoteBy} 的雲端版本 (rev ${remoteRev})`);
     },
@@ -3417,18 +3423,20 @@ renderAll();
       this.conflictPending = null;
       if (!this.roomId) return;
       await this.initFirebase();
+      const curState = getCurState();
       const nextRev = Math.max(lastKnownRemoteRev, Number(localStorage.getItem(ROOM_REV_KEY)) || 0) + 1;
       localStorage.setItem(ROOM_REV_KEY, String(nextRev));
       const roomRef = doc(db, 'rooms', this.roomId);
       await setDoc(roomRef, {
         roomId: this.roomId,
         rev: nextRev,
-        updatedBy: window.state?.editorName || '我',
+        updatedBy: curState?.editorName || '我',
         updatedByUid: currentUid || 'anon',
         updatedAt: serverTimestamp(),
-        state: sanitizeForFirestore(window.state)
+        state: sanitizeForFirestore(curState)
       });
       lastKnownRemoteRev = nextRev;
+      lastPushedFingerprint = getSyncFingerprint(curState);
       this.setStatus('live', `即時同步中 · ${this.roomId} (rev ${nextRev})`);
       window.renderSyncBar?.();
       window.showToast?.(`已強制覆蓋上傳本機版本 (rev ${nextRev})`);
@@ -3449,21 +3457,22 @@ renderAll();
       this.setStatus('syncing', `正在遷移至 ${newRoomId}...`);
       window.renderSyncBar?.();
       try {
+        const curState = getCurState();
         const newRef = doc(db, 'rooms', newRoomId);
         const rev = 1;
         await setDoc(newRef, {
           roomId: newRoomId,
           rev,
           renamedFrom: oldRoomId || '',
-          updatedBy: window.state?.editorName || '我',
+          updatedBy: curState?.editorName || '我',
           updatedByUid: currentUid || 'anon',
           updatedAt: serverTimestamp(),
-          state: sanitizeForFirestore(window.state)
+          state: sanitizeForFirestore(curState)
         });
         localStorage.setItem(ROOM_REV_KEY, String(rev));
         lastKnownRemoteRev = rev;
-        lastPushedFingerprint = getSyncFingerprint(window.state);
-        recordRoomHistory(newRoomId, rev, window.state?.trip?.destination || '');
+        lastPushedFingerprint = getSyncFingerprint(curState);
+        recordRoomHistory(newRoomId, rev, curState?.trip?.destination || '');
         window.showToast?.(`已遷移並切換至新房間 ${newRoomId}`);
         await this.connectRoom(newRoomId, { createFromLocalIfMissing: false });
       } catch (err) {
@@ -3511,7 +3520,6 @@ renderAll();
 
   window.firebaseSync = syncBridge;
 
-  // 包裝原有的 saveState，寫入本機後自動排程推播到 Firestore
   const origSaveState = window.saveState;
   if (typeof origSaveState === 'function') {
     window.saveState = function(skipCloudPush = false) {
@@ -3529,7 +3537,6 @@ renderAll();
     debugLogs = debugLogs.slice(0, 25);
   }
 
-  // 渲染/更新首頁上方的即時同步狀態列（每次都刷新按鈕與狀態）
   window.renderSyncBar = function() {
     const main = document.getElementById('appMain');
     if (!main) return;
@@ -3565,7 +3572,6 @@ renderAll();
     };
   }
 
-  // 房間連線彈窗
   window.openRoomModal = function() {
     const currentRoom = syncBridge.roomId || '';
     const inviteUrl = currentRoom
@@ -3574,7 +3580,7 @@ renderAll();
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.7)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.8)</strong>
         <button class="arcade-btn sm" onclick="closeModal()">✕</button>
       </div>
       <div class="callout-box">
@@ -3615,10 +3621,14 @@ renderAll();
 
   window.openRoomManagerModal = function() {
     const currentRoom = syncBridge.roomId || '';
+    if (currentRoom) {
+      const rev = lastKnownRemoteRev || Number(localStorage.getItem(ROOM_REV_KEY)) || 0;
+      recordRoomHistory(currentRoom, rev, getCurState()?.trip?.destination || '');
+    }
     const hist = syncBridge.getHistory();
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.7)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.8)</strong>
         <button class="arcade-btn sm" onclick="openRoomModal()">← 返回</button>
       </div>
       <div class="callout-box">
@@ -3701,7 +3711,6 @@ renderAll();
     await syncBridge.connectRoom(code, { createFromLocalIfMissing: createIfMissing });
   };
 
-  // 啟動時立即渲染狀態列，若網址或本機有 roomId 再背景連線
   window.renderSyncBar();
   const savedRoom = syncBridge.getRoomId();
   if (savedRoom) {
