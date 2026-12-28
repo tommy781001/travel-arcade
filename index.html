@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v2.0.8</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.0.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -771,7 +771,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v2.0.8 · 雲端存檔版</span>
+        <span id="topTripSub">v2.0.9 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1305,9 +1305,12 @@ function toggleMode() {
   if (!ok) return;
   state = nextIsBlank ? getBlankState() : getDemoState();
   window.state = state;
-  saveState();
+  if (typeof window.firebaseSync?.resetLocalRev === 'function') {
+    window.firebaseSync.resetLocalRev();
+  }
+  saveState(true);
   renderAll();
-  showToast(nextIsBlank ? '已切換為空白旅程！' : '已載入釜山示範關卡！');
+  showToast(nextIsBlank ? '已切換為空白旅程（版本已重置）！' : '已載入釜山示範關卡！');
 }
 
 function getLocalClockInfo() {
@@ -1562,7 +1565,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v2.0.8 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.0.9 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1764,33 +1767,69 @@ function getCategoryStyleInfo(cat) {
   return { cls: 'cat-spot', icon: '📍' };
 }
 
+function isGoogleMapsShortUrl(raw) {
+  return /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(String(raw || '').trim());
+}
+
+function isAnyHttpUrl(raw) {
+  return /^https?:\/\//i.test(String(raw || '').trim());
+}
+
 function extractMapQuery(input) {
   const raw = String(input || '').trim();
   if (!raw) return '';
-  if (/^https?:\/\//i.test(raw)) {
+  if (isAnyHttpUrl(raw)) {
+    if (isGoogleMapsShortUrl(raw)) return '';
     try {
       const u = new URL(raw);
+      // 1) 優先抓取精準地標座標 !3dLAT!4dLNG
+      const dataCoordMatch = raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      if (dataCoordMatch) return `${dataCoordMatch[1]},${dataCoordMatch[2]}`;
+      // 2) 抓取查詢參數 q / query / destination / query_place_id
       const q = u.searchParams.get('q') || u.searchParams.get('query') || u.searchParams.get('destination');
       if (q) return decodeURIComponent(q).replace(/\+/g, ' ').trim();
+      // 3) 抓取 /maps/place/名稱/
       const placeMatch = u.pathname.match(/\/maps\/place\/([^/]+)/);
       if (placeMatch) return decodeURIComponent(placeMatch[1]).replace(/\+/g, ' ').trim();
+      // 4) 抓取 /maps/search/名稱/
+      const searchMatch = u.pathname.match(/\/maps\/search\/([^/]+)/);
+      if (searchMatch) return decodeURIComponent(searchMatch[1]).replace(/\+/g, ' ').trim();
+      // 5) 抓取 @lat,lng
       const atMatch = u.pathname.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
       if (atMatch) return `${atMatch[1]},${atMatch[2]}`;
     } catch (e) {}
+    return '';
   }
   return raw;
 }
 
 function getQuestMapQuery(item) {
-  const addrQ = extractMapQuery(item.address || '');
-  if (addrQ) return addrQ;
+  const addrRaw = String(item.address || '').trim();
+  if (addrRaw) {
+    const addrQ = extractMapQuery(addrRaw);
+    if (addrQ) return addrQ;
+  }
   return extractMapQuery(item.localName || item.title || '');
 }
 
-function renderQuestCard(dayIdx, idx, item) {
+function getQuestGoogleMapUrl(item) {
+  const addrRaw = String(item.address || '').trim();
+  // 若使用者貼的是完整 Google Maps 短網址或連結，點擊「Google 地圖」按鈕直接開原連結，避免丟進 search API 變「沒有任何結果」
+  if (addrRaw && isGoogleMapsShortUrl(addrRaw)) {
+    return addrRaw;
+  }
   const mapQuery = getQuestMapQuery(item);
-  const query = encodeURIComponent(mapQuery);
-  const googleMapUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
+  if (mapQuery) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  }
+  if (addrRaw && isAnyHttpUrl(addrRaw)) {
+    return addrRaw;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.title || '')}`;
+}
+
+function renderQuestCard(dayIdx, idx, item) {
+  const googleMapUrl = getQuestGoogleMapUrl(item);
   const naverQuery = encodeURIComponent((item.localName || item.title || '').trim());
   const naverUrl = `https://map.naver.com/p/search/${naverQuery}`;
   const isKorea = /韓|釜山|首爾|濟州|korea|busan|seoul/i.test(state.trip.destination);
@@ -2520,7 +2559,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.8)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.9)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2972,7 +3011,29 @@ renderAll();
 
   const ROOM_STORAGE_KEY = 'travel_arcade_v2_room_id';
   const ROOM_REV_KEY = 'travel_arcade_v2_room_rev';
+  const ROOM_REV_MAP_KEY = 'travel_arcade_v2_room_rev_map';
   const ROOM_HISTORY_KEY = 'travel_arcade_v2_room_history';
+
+  function getRoomRev(roomId) {
+    if (!roomId) return 0;
+    try {
+      const map = JSON.parse(localStorage.getItem(ROOM_REV_MAP_KEY) || '{}');
+      return Number(map[roomId]) || 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function setRoomRev(roomId, rev) {
+    const val = Number(rev) || 0;
+    if (!roomId) return;
+    try {
+      const map = JSON.parse(localStorage.getItem(ROOM_REV_MAP_KEY) || '{}');
+      map[roomId] = val;
+      localStorage.setItem(ROOM_REV_MAP_KEY, JSON.stringify(map));
+      localStorage.setItem(ROOM_REV_KEY, String(val));
+    } catch (e) {}
+  }
 
   let app = null;
   let db = null;
@@ -3191,6 +3252,7 @@ renderAll();
 
       this.roomId = roomId;
       this.conflictPending = null;
+      lastKnownRemoteRev = getRoomRev(roomId);
       localStorage.setItem(ROOM_STORAGE_KEY, roomId);
 
       const url = new URL(location.href);
@@ -3227,7 +3289,7 @@ renderAll();
           const payload = snap.data() || {};
           const remoteRev = Number(payload.rev) || 0;
           const remoteState = payload.state;
-          const localRev = Number(localStorage.getItem(ROOM_REV_KEY)) || 0;
+          const localRev = getRoomRev(roomId);
           this.lastRemoteBy = payload.updatedBy || '旅伴';
           this.lastRemoteAt = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -3240,7 +3302,7 @@ renderAll();
               window.renderSyncBar?.();
             } else {
               lastKnownRemoteRev = Math.max(lastKnownRemoteRev, remoteRev);
-              localStorage.setItem(ROOM_REV_KEY, String(lastKnownRemoteRev));
+              setRoomRev(roomId, lastKnownRemoteRev);
               if (remoteRev > localRev && payload.updatedByUid !== currentUid) {
                 isApplyingRemote = true;
                 window.applyRemoteState?.(remoteState);
@@ -3257,9 +3319,9 @@ renderAll();
           }
         } else {
           if (createFromLocalIfMissing) {
-            const rev = (Number(localStorage.getItem(ROOM_REV_KEY)) || 0) + 1;
+            const rev = 1;
             const curState = getCurState();
-            localStorage.setItem(ROOM_REV_KEY, String(rev));
+            setRoomRev(roomId, rev);
             await withTimeout(setDoc(roomRef, {
               roomId,
               rev,
@@ -3310,7 +3372,7 @@ renderAll();
         const remoteState = payload.state;
         if (!remoteState || !remoteState.trip || !Array.isArray(remoteState.days)) return;
 
-        const localRev = Number(localStorage.getItem(ROOM_REV_KEY)) || 0;
+        const localRev = getRoomRev(roomId);
         this.lastRemoteBy = payload.updatedBy || '旅伴';
         this.lastRemoteAt = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -3328,7 +3390,7 @@ renderAll();
           }
 
           lastKnownRemoteRev = remoteRev;
-          localStorage.setItem(ROOM_REV_KEY, String(remoteRev));
+          setRoomRev(roomId, remoteRev);
 
           if (payload.updatedByUid !== currentUid) {
             isApplyingRemote = true;
@@ -3359,7 +3421,10 @@ renderAll();
       }
       this.roomId = '';
       this.conflictPending = null;
+      lastKnownRemoteRev = 0;
+      lastPushedFingerprint = '';
       localStorage.removeItem(ROOM_STORAGE_KEY);
+      localStorage.setItem(ROOM_REV_KEY, '0');
       const url = new URL(location.href);
       url.searchParams.delete('room');
       history.replaceState(null, '', url.toString());
@@ -3378,8 +3443,8 @@ renderAll();
       if (fp && fp === lastPushedFingerprint) {
         return;
       }
-      const nextRev = (Number(localStorage.getItem(ROOM_REV_KEY)) || lastKnownRemoteRev || 0) + 1;
-      localStorage.setItem(ROOM_REV_KEY, String(nextRev));
+      const nextRev = (getRoomRev(this.roomId) || lastKnownRemoteRev || 0) + 1;
+      setRoomRev(this.roomId, nextRev);
       this.setStatus('syncing', `同步中 · ${this.roomId}...`);
 
       clearTimeout(pushTimer);
@@ -3424,8 +3489,8 @@ renderAll();
       if (!this.roomId) return;
       await this.initFirebase();
       const curState = getCurState();
-      const nextRev = Math.max(lastKnownRemoteRev, Number(localStorage.getItem(ROOM_REV_KEY)) || 0) + 1;
-      localStorage.setItem(ROOM_REV_KEY, String(nextRev));
+      const nextRev = Math.max(lastKnownRemoteRev, getRoomRev(this.roomId)) + 1;
+      setRoomRev(this.roomId, nextRev);
       const roomRef = doc(db, 'rooms', this.roomId);
       await setDoc(roomRef, {
         roomId: this.roomId,
@@ -3512,6 +3577,16 @@ renderAll();
       return loadRoomHistory();
     },
 
+    resetLocalRev() {
+      lastKnownRemoteRev = 0;
+      lastPushedFingerprint = '';
+      if (this.roomId) {
+        setRoomRev(this.roomId, 0);
+      } else {
+        localStorage.setItem(ROOM_REV_KEY, '0');
+      }
+    },
+
     removeHistory(roomId) {
       removeRoomFromHistory(roomId);
       window.openRoomManagerModal?.();
@@ -3580,7 +3655,7 @@ renderAll();
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.8)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.9)</strong>
         <button class="arcade-btn sm" onclick="closeModal()">✕</button>
       </div>
       <div class="callout-box">
@@ -3628,7 +3703,7 @@ renderAll();
     const hist = syncBridge.getHistory();
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.8)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.9)</strong>
         <button class="arcade-btn sm" onclick="openRoomModal()">← 返回</button>
       </div>
       <div class="callout-box">
