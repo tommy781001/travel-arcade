@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v2.0.9</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.1.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -752,6 +752,136 @@
   .sync-dot.offline { background: #EF4444; }
   .sync-dot.local { background: #60A5FA; }
 
+
+  /* Boarding Pass Flight & Stay Cards (v2.1.0) */
+  .flight-card-bp {
+    background: var(--white);
+    border: 2.5px solid var(--ink);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .flight-bp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .flight-dir-badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--white);
+    background: #B91C1C;
+    border: 2px solid var(--ink);
+  }
+  .flight-dir-badge.out { background: #1D4ED8; }
+  .flight-airline-text {
+    font-size: 12px;
+    font-weight: 900;
+    color: #991B1B;
+  }
+  .flight-bp-route {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .flight-time {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .flight-airport-name {
+    font-size: 11px;
+    font-weight: 800;
+    color: #374151;
+    margin-top: 3px;
+  }
+  .flight-code-pill {
+    display: inline-block;
+    margin-top: 4px;
+    background: #FEF3C7;
+    border: 1.5px solid #D97706;
+    color: #92400E;
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 10px;
+    font-weight: 900;
+  }
+  .flight-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 78px;
+  }
+  .flight-dur {
+    font-size: 11px;
+    font-weight: 900;
+    color: #4B5563;
+  }
+  .flight-line {
+    width: 100%;
+    border-top: 2px dashed #6B7280;
+    position: relative;
+    height: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .flight-line span {
+    background: var(--white);
+    padding: 0 4px;
+    font-size: 13px;
+    margin-top: -2px;
+  }
+  .flight-tag {
+    font-size: 10px;
+    font-weight: 800;
+    color: #6B7280;
+    white-space: nowrap;
+  }
+  .flight-bp-foot {
+    margin-top: 10px;
+    background: #FFFBEB;
+    border: 1.5px solid #FDE68A;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.45;
+    color: #374151;
+  }
+  .stay-box-dashed {
+    border: 2px dashed #CBD5E1;
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin-top: 8px;
+    background: #F8FAFC;
+  }
+  .stay-box-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #64748B;
+  }
+  .stay-box-val {
+    font-size: 14px;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+  .stay-box-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 3px;
+  }
+
   .badge-auto {
     display: inline-block;
     background: var(--mint);
@@ -771,13 +901,13 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v2.0.9 · 雲端存檔版</span>
+        <span id="topTripSub">v2.1.0 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
-      <button class="arcade-btn cream sm" onclick="toggleMode()">預設/空白</button>
+      <button class="arcade-btn cream sm" onclick="openNewTripModal()">＋ 新增</button>
       <button class="arcade-btn mint sm" onclick="openSettingsModal()">⚙ 設定</button>
-      <button class="arcade-btn lilac sm" onclick="openBackupModal()">☁ 雲端同步</button>
+      <button class="arcade-btn lilac sm" onclick="openRoomModal()">🧳 行程管理</button>
     </div>
   </div>
 </header>
@@ -1297,6 +1427,96 @@ function switchTab(tab) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+
+function openNewTripModal() {
+  const today = new Date();
+  const s = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14);
+  const e = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 17);
+  const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const suggestedCode = window.firebaseSync ? window.firebaseSync.generateRoomCode() : 'trip-new';
+
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong class="pixel-font" style="font-size:14px;">＋ 新增旅遊行程</strong>
+      <button class="arcade-btn sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="callout-box">
+      建立全新空白行程後，會自動切換至新行程代碼，並與朋友即時自動同步。原本的行程仍保留在雲端，隨時可從右上角「🧳 行程管理」切換回來！
+    </div>
+    <div class="field">
+      <label>目的地 *</label>
+      <input class="input" id="ntDest" placeholder="例如：香港、日本東京、韓國首爾" />
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>出發日期</label>
+        <input class="input" type="date" id="ntStart" value="${fmt(s)}" />
+      </div>
+      <div class="field">
+        <label>回程日期</label>
+        <input class="input" type="date" id="ntEnd" value="${fmt(e)}" />
+      </div>
+    </div>
+    <div class="field">
+      <label>新行程代碼（英文小寫與連字號，例如 <code>202702-hongkong</code>）</label>
+      <input class="input" id="ntCode" value="${esc(suggestedCode)}" />
+    </div>
+    <button class="arcade-btn pink block" onclick="createNewTripFromModal()">✨ 建立新行程並自動同步</button>
+  `);
+}
+
+async function createNewTripFromModal() {
+  const dest = (document.getElementById('ntDest')?.value || '').trim();
+  const startStr = document.getElementById('ntStart')?.value || '';
+  const endStr = document.getElementById('ntEnd')?.value || startStr;
+  const code = (document.getElementById('ntCode')?.value || '').trim();
+
+  if (!dest) {
+    alert('請輸入目的地！');
+    return;
+  }
+  if (startStr && endStr && endStr < startStr) {
+    alert('回程日期不可早於出發日期！');
+    return;
+  }
+
+  const preset = matchDestinationPreset(dest);
+  const daysCount = calcDaysBetween(startStr, endStr);
+  const next = getBlankState();
+  next.trip.destination = dest;
+  next.trip.arcadeTitle = preset ? preset.enTitle : `${dest.toUpperCase()} TRAVEL ARCADE`;
+  next.trip.startDate = startStr;
+  next.trip.endDate = endStr;
+  if (preset) {
+    next.trip.timezone = preset.timezone;
+    next.trip.utcOffset = preset.utcOffset;
+    next.trip.currencyCode = preset.currencyCode;
+    next.trip.currencySymbol = preset.currencySymbol;
+    next.trip.currencyName = preset.currencyName;
+    next.trip.exchangeRate = preset.defaultRate;
+    next.trip.lat = preset.lat;
+    next.trip.lon = preset.lon;
+  }
+  next.days = Array.from({ length: daysCount }, (_, idx) => ({
+    title: `STAGE 0${idx + 1}`,
+    subtitle: '點擊「＋新增行程」規劃今天關卡',
+    items: []
+  }));
+
+  state = next;
+  window.state = state;
+  if (typeof window.firebaseSync?.resetLocalRev === 'function') {
+    window.firebaseSync.resetLocalRev();
+  }
+  saveState(true);
+  closeModal();
+  renderAll();
+  if (code && window.firebaseSync?.connectRoom) {
+    await window.firebaseSync.connectRoom(code, { createFromLocalIfMissing: true });
+  }
+  showToast(`已建立「${dest}」新行程！`);
+}
+
 function toggleMode() {
   const nextIsBlank = state.mode === 'demo';
   const ok = confirm(nextIsBlank
@@ -1565,7 +1785,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v2.0.9 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.1.0 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -1577,6 +1797,116 @@ function renderAll() {
   else if (state.activeTab === 'bag') main.innerHTML = renderBagTab();
   else if (state.activeTab === 'coin') main.innerHTML = renderCoinTab();
   else if (state.activeTab === 'ready') main.innerHTML = renderReadyTab();
+}
+
+
+// 常見航班快速資料庫（輸入航班號碼可自動帶入出發/抵達/航廈/飛行時間）
+const FLIGHT_PRESETS = {
+  'HX253': { airline: '香港航空', flightNo: 'HX253', depCode: 'TPE T2', depName: '台北桃園國際機場 T2', depTime: '11:45', arrCode: 'HKG T1', arrName: '香港國際機場 T1', arrTime: '13:55', duration: '2h 10m', meal: '含機上餐點 · 2件7kg手提' },
+  'HX262': { airline: '香港航空', flightNo: 'HX262', depCode: 'HKG T1', depName: '香港國際機場 T1', depTime: '13:30', arrCode: 'TPE T2', arrName: '台北桃園國際機場 T2', arrTime: '15:15', duration: '1h 45m', meal: '含機上餐點 · 2件7kg手提' },
+  'CI936': { airline: '中華航空', flightNo: 'CI936', depCode: 'HKG T1', depName: '香港國際機場 T1', depTime: '20:45', arrCode: 'KHH', arrName: '高雄國際機場', arrTime: '22:15', duration: '1h 30m', meal: '含飛機餐 🍱' },
+  'CI933': { airline: '中華航空', flightNo: 'CI933', depCode: 'KHH', depName: '高雄國際機場', depTime: '07:50', arrCode: 'HKG T1', arrName: '香港國際機場 T1', arrTime: '09:30', duration: '1h 40m', meal: '含飛機餐 🍱' },
+  'BR194': { airline: '長榮航空', flightNo: 'BR194', depCode: 'TPE T2', depName: '台北桃園國際機場 T2', depTime: '07:45', arrCode: 'PUS', arrName: '釜山金海國際機場', arrTime: '11:00', duration: '2h 15m', meal: '含飛機餐 · 23kg托運' },
+  'BR193': { airline: '長榮航空', flightNo: 'BR193', depCode: 'PUS', depName: '釜山金海國際機場', depTime: '11:15', arrCode: 'TPE T2', arrName: '台北桃園國際機場 T2', arrTime: '12:45', duration: '2h 30m', meal: '含飛機餐 · 23kg托運' },
+  'MM922': { airline: '樂桃航空', flightNo: 'MM922', depCode: 'TPE T1', depName: '台北桃園國際機場 T1', depTime: '09:35', arrCode: 'OKA', arrName: '沖繩那霸機場', arrTime: '12:15', duration: '1h 40m', meal: '廉航 · 7kg手提' },
+  'MM923': { airline: '樂桃航空', flightNo: 'MM923', depCode: 'OKA', depName: '沖繩那霸機場', depTime: '08:15', arrCode: 'TPE T1', arrName: '台北桃園國際機場 T1', arrTime: '08:55', duration: '1h 40m', meal: '廉航 · 7kg手提' },
+  'BR198': { airline: '長榮航空', flightNo: 'BR198', depCode: 'TPE T2', depName: '台北桃園國際機場 T2', depTime: '08:50', arrCode: 'NRT T1', arrName: '東京成田機場 T1', arrTime: '13:15', duration: '3h 25m', meal: '含飛機餐' },
+  'BR197': { airline: '長榮航空', flightNo: 'BR197', depCode: 'NRT T1', depName: '東京成田機場 T1', depTime: '14:15', arrCode: 'TPE T2', arrName: '台北桃園國際機場 T2', arrTime: '16:55', duration: '3h 40m', meal: '含飛機餐' },
+  'JX800': { airline: '星宇航空', flightNo: 'JX800', depCode: 'TPE T1', depName: '台北桃園國際機場 T1', depTime: '08:30', arrCode: 'NRT T2', arrName: '東京成田機場 T2', arrTime: '12:45', duration: '3h 15m', meal: '含飛機餐' },
+  'JX801': { airline: '星宇航空', flightNo: 'JX801', depCode: 'NRT T2', depName: '東京成田機場 T2', depTime: '13:55', arrCode: 'TPE T1', arrName: '台北桃園國際機場 T1', arrTime: '16:35', duration: '3h 40m', meal: '含飛機餐' }
+};
+
+function getFlightList() {
+  if (Array.isArray(state.trip.flights) && state.trip.flights.length > 0) {
+    return state.trip.flights;
+  }
+  return [];
+}
+
+function getStayStructured() {
+  if (state.trip.stay && typeof state.trip.stay === 'object') {
+    return state.trip.stay;
+  }
+  const lines = String(state.trip.stayInfo || '').split('\n').map(s => s.trim()).filter(Boolean);
+  return {
+    name: lines[0] || '',
+    address: lines.slice(1).join(' '),
+    checkIn: '15:00 後可入住',
+    checkInNote: '',
+    checkOut: '12:00 前退房',
+    checkOutNote: ''
+  };
+}
+
+function renderFlightStayCardHtml() {
+  const flights = getFlightList();
+  const stay = getStayStructured();
+
+  const flightsHtml = flights.length > 0
+    ? flights.map((f, idx) => {
+        const isOut = (f.direction || (idx === 0 ? '去程' : '回程')).includes('去');
+        return `
+        <div class="flight-card-bp">
+          <div class="flight-bp-head">
+            <span class="flight-dir-badge ${isOut ? 'out' : ''}">${esc(f.label || (isOut ? '去程航班 · Day 1' : `回程航班 · Day ${state.days.length}`))}</span>
+            <span class="flight-airline-text">${esc(f.airline || '')} ${esc(f.flightNo || '')}</span>
+          </div>
+          <div class="flight-bp-route">
+            <div>
+              <div class="flight-time">${esc(f.depTime || '--:--')}</div>
+              <div class="flight-airport-name">${esc(f.depName || '')}</div>
+              ${f.depCode ? `<span class="flight-code-pill">${esc(f.depCode)}</span>` : ''}
+            </div>
+            <div class="flight-mid">
+              <div class="flight-dur">${esc(f.duration || '')}</div>
+              <div class="flight-line"><span>✈</span></div>
+              ${f.meal ? `<div class="flight-tag">${esc(f.meal)}</div>` : ''}
+            </div>
+            <div>
+              <div class="flight-time">${esc(f.arrTime || '--:--')}</div>
+              <div class="flight-airport-name">${esc(f.arrName || '')}</div>
+              ${f.arrCode ? `<span class="flight-code-pill">${esc(f.arrCode)}</span>` : ''}
+            </div>
+          </div>
+          ${(f.date || f.note) ? `
+            <div class="flight-bp-foot">
+              📅 ${esc(f.date || '')}${(f.date && f.note) ? ' ｜ ' : ''}${esc(f.note || '')}
+            </div>
+          ` : ''}
+        </div>`;
+      }).join('')
+    : `<div style="white-space:pre-line;font-size:13px;line-height:1.6;margin-bottom:10px;background:#F8FAFC;border:2px dashed #CBD5E1;border-radius:12px;padding:10px;">${esc(state.trip.flightInfo || '尚未填寫航班資訊，點右上角「✎ 編輯」輸入航班號碼自動帶入！')}</div>`;
+
+  const stayHtml = stay.name
+    ? `
+      <div class="flight-card-bp" style="margin-bottom:0;">
+        <div style="font-size:14px;font-weight:900;margin-bottom:4px;">🏨 住宿資訊 ｜ ${esc(stay.name)}</div>
+        ${stay.address ? `<div style="font-size:12px;color:#475569;margin-bottom:6px;">📍 ${esc(stay.address)}</div>` : ''}
+        <div class="stay-box-dashed">
+          <div class="stay-box-label">入住時間 (Check-in)</div>
+          <div class="stay-box-val">${esc(stay.checkIn || '15:00 後可入住')}</div>
+          ${stay.checkInNote ? `<div class="stay-box-note">${esc(stay.checkInNote)}</div>` : ''}
+        </div>
+        <div class="stay-box-dashed">
+          <div class="stay-box-label">退房時間 (Check-out)</div>
+          <div class="stay-box-val">${esc(stay.checkOut || '12:00 前退房')}</div>
+          ${stay.checkOutNote ? `<div class="stay-box-note">${esc(stay.checkOutNote)}</div>` : ''}
+        </div>
+      </div>`
+    : `<div style="white-space:pre-line;font-size:13px;line-height:1.6;">${esc(state.trip.stayInfo || '尚未填寫住宿資訊')}</div>`;
+
+  return `
+    <section class="window-card">
+      <div class="window-header">
+        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">FLIGHT & STAY</span><span>航空 · 住宿</span></div>
+        <button class="arcade-btn sm" onclick="openFlightStayModal()">✎ 編輯</button>
+      </div>
+      <div class="window-body">
+        ${flightsHtml}
+        ${stayHtml}
+      </div>
+    </section>
+  `;
 }
 
 function renderStartTab() {
@@ -1642,18 +1972,7 @@ function renderStartTab() {
       </div>
     </section>
 
-    <section class="window-card">
-      <div class="window-header">
-        <div class="dots-title"><span class="dots"><i></i><i></i><i></i></span><span class="pixel-font">FLIGHT & STAY</span><span>航空 · 住宿</span></div>
-        <button class="arcade-btn sm" onclick="openFlightStayModal()">✎ 編輯</button>
-      </div>
-      <div class="window-body" style="font-size:13px;line-height:1.6;">
-        <div style="font-weight:900;margin-bottom:4px;">✈ 航班資訊</div>
-        <div style="white-space:pre-line;margin-bottom:10px;">${esc(state.trip.flightInfo)}</div>
-        <div style="font-weight:900;margin-bottom:4px;">🏨 住宿資訊</div>
-        <div style="white-space:pre-line;">${esc(state.trip.stayInfo)}</div>
-      </div>
-    </section>
+    ${renderFlightStayCardHtml()}
 
     <section class="window-card">
       <div class="window-header pink">
@@ -2559,7 +2878,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.0.9)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.1.0)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2641,27 +2960,140 @@ function importTripJson(event) {
   reader.readAsText(file);
 }
 
+function lookupFlightPreset(prefix) {
+  const raw = (document.getElementById(prefix + 'No')?.value || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!raw) {
+    showToast('請先輸入航班號碼，例如 HX253、BR194');
+    return;
+  }
+  const p = FLIGHT_PRESETS[raw];
+  if (!p) {
+    showToast(`內建清單暫無 ${raw}，請手動填寫下方欄位`);
+    return;
+  }
+  document.getElementById(prefix + 'Airline').value = p.airline;
+  document.getElementById(prefix + 'No').value = p.flightNo;
+  document.getElementById(prefix + 'DepTime').value = p.depTime;
+  document.getElementById(prefix + 'ArrTime').value = p.arrTime;
+  document.getElementById(prefix + 'DepCode').value = p.depCode;
+  document.getElementById(prefix + 'ArrCode').value = p.arrCode;
+  document.getElementById(prefix + 'DepName').value = p.depName;
+  document.getElementById(prefix + 'ArrName').value = p.arrName;
+  document.getElementById(prefix + 'Dur').value = p.duration;
+  document.getElementById(prefix + 'Meal').value = p.meal || '';
+  showToast(`已自動帶入 ${p.airline} ${p.flightNo} 航班資訊！`);
+}
+
 function openFlightStayModal() {
+  const flights = getFlightList();
+  const f1 = flights[0] || { direction: '去程', label: '去程航班 · Day 1', airline: '', flightNo: '', depTime: '', arrTime: '', depCode: '', arrCode: '', depName: '', arrName: '', duration: '', meal: '', date: state.trip.startDate || '', note: '' };
+  const f2 = flights[1] || { direction: '回程', label: `回程航班 · Day ${state.days.length}`, airline: '', flightNo: '', depTime: '', arrTime: '', depCode: '', arrCode: '', depName: '', arrName: '', duration: '', meal: '', date: state.trip.endDate || '', note: '' };
+  const stay = getStayStructured();
+  const datalistOpts = Object.keys(FLIGHT_PRESETS).map(k => `<option value="${k}">${FLIGHT_PRESETS[k].airline} ${FLIGHT_PRESETS[k].depCode}→${FLIGHT_PRESETS[k].arrCode}</option>`).join('');
+
+  const renderFlightForm = (prefix, f, title) => `
+    <div style="background:var(--white);border:2px solid var(--ink);border-radius:14px;padding:10px;margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:900;margin-bottom:6px;">${title}</div>
+      <div class="field">
+        <label>航班號碼（輸入後點「自動帶入」，支援 HX253/HX262/CI933/CI936/BR194/BR193/MM922/MM923/BR198/BR197/JX800/JX801）</label>
+        <div style="display:flex;gap:6px;">
+          <input class="input" list="flightPresetList" id="${prefix}No" value="${esc(f.flightNo)}" placeholder="例如 HX253" />
+          <button class="arcade-btn mint sm" type="button" onclick="lookupFlightPreset('${prefix}')">自動帶入</button>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>航空公司</label><input class="input" id="${prefix}Airline" value="${esc(f.airline)}" placeholder="香港航空" /></div>
+        <div class="field"><label>飛行時間</label><input class="input" id="${prefix}Dur" value="${esc(f.duration)}" placeholder="2h 10m" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>出發時間</label><input class="input" id="${prefix}DepTime" value="${esc(f.depTime)}" placeholder="11:45" /></div>
+        <div class="field"><label>抵達時間</label><input class="input" id="${prefix}ArrTime" value="${esc(f.arrTime)}" placeholder="13:55" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>出發機場代碼</label><input class="input" id="${prefix}DepCode" value="${esc(f.depCode)}" placeholder="TPE T2" /></div>
+        <div class="field"><label>抵達機場代碼</label><input class="input" id="${prefix}ArrCode" value="${esc(f.arrCode)}" placeholder="HKG T1" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>出發機場名稱</label><input class="input" id="${prefix}DepName" value="${esc(f.depName)}" placeholder="台北桃園機場 T2" /></div>
+        <div class="field"><label>抵達機場名稱</label><input class="input" id="${prefix}ArrName" value="${esc(f.arrName)}" placeholder="香港國際機場 T1" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>出發日期</label><input class="input" id="${prefix}Date" value="${esc(f.date)}" placeholder="2026/12/31 (四)" /></div>
+        <div class="field"><label>餐點 / 行李標籤</label><input class="input" id="${prefix}Meal" value="${esc(f.meal)}" placeholder="含飛機餐 🍱" /></div>
+      </div>
+      <div class="field"><label>備註</label><input class="input" id="${prefix}Note" value="${esc(f.note)}" placeholder="例如：預留 2 小時辦理報到" /></div>
+    </div>
+  `;
+
   openModal(`
+    <datalist id="flightPresetList">${datalistOpts}</datalist>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <strong>✈ 編輯航班與住宿資訊</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕</button>
     </div>
-    <div class="field">
-      <label>航班資訊</label>
-      <textarea class="input" rows="4" id="fsFlight">${esc(state.trip.flightInfo)}</textarea>
+    ${renderFlightForm('f1', f1, '🛫 去程航班')}
+    ${renderFlightForm('f2', f2, '🛬 回程航班')}
+    <div style="background:var(--white);border:2px solid var(--ink);border-radius:14px;padding:10px;margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:900;margin-bottom:6px;">🏨 住宿資訊</div>
+      <div class="field"><label>飯店 / 民宿名稱</label><input class="input" id="stName" value="${esc(stay.name)}" placeholder="例如：城景國際" /></div>
+      <div class="field"><label>地址</label><input class="input" id="stAddr" value="${esc(stay.address)}" placeholder="香港九龍油麻地窩打老道23號" /></div>
+      <div class="row-2">
+        <div class="field"><label>Check-in 入住時間</label><input class="input" id="stIn" value="${esc(stay.checkIn)}" placeholder="15:00 後可入住" /></div>
+        <div class="field"><label>Check-out 退房時間</label><input class="input" id="stOut" value="${esc(stay.checkOut)}" placeholder="12:00 前退房" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>入住備註</label><input class="input" id="stInNote" value="${esc(stay.checkInNote)}" placeholder="放行李備註" /></div>
+        <div class="field"><label>退房備註</label><input class="input" id="stOutNote" value="${esc(stay.checkOutNote)}" placeholder="寄放行李備註" /></div>
+      </div>
     </div>
-    <div class="field">
-      <label>住宿資訊</label>
-      <textarea class="input" rows="3" id="fsStay">${esc(state.trip.stayInfo)}</textarea>
-    </div>
-    <button class="arcade-btn pink block" onclick="saveFlightStay()">✔ 儲存</button>
+    <button class="arcade-btn pink block" onclick="saveFlightStay()">✔ 儲存航班與住宿</button>
   `);
 }
 
 function saveFlightStay() {
-  state.trip.flightInfo = document.getElementById('fsFlight').value;
-  state.trip.stayInfo = document.getElementById('fsStay').value;
+  const readF = (p, dir, label) => {
+    const no = (document.getElementById(p + 'No')?.value || '').trim();
+    const airline = (document.getElementById(p + 'Airline')?.value || '').trim();
+    const depTime = (document.getElementById(p + 'DepTime')?.value || '').trim();
+    const arrTime = (document.getElementById(p + 'ArrTime')?.value || '').trim();
+    if (!no && !airline && !depTime && !arrTime) return null;
+    return {
+      direction: dir,
+      label,
+      airline,
+      flightNo: no,
+      depTime,
+      arrTime,
+      depCode: (document.getElementById(p + 'DepCode')?.value || '').trim(),
+      arrCode: (document.getElementById(p + 'ArrCode')?.value || '').trim(),
+      depName: (document.getElementById(p + 'DepName')?.value || '').trim(),
+      arrName: (document.getElementById(p + 'ArrName')?.value || '').trim(),
+      duration: (document.getElementById(p + 'Dur')?.value || '').trim(),
+      meal: (document.getElementById(p + 'Meal')?.value || '').trim(),
+      date: (document.getElementById(p + 'Date')?.value || '').trim(),
+      note: (document.getElementById(p + 'Note')?.value || '').trim()
+    };
+  };
+
+  const list = [
+    readF('f1', '去程', '去程航班 · Day 1'),
+    readF('f2', '回程', `回程航班 · Day ${state.days.length}`)
+  ].filter(Boolean);
+
+  state.trip.flights = list;
+  state.trip.flightInfo = list.map(f => `${f.flightNo} ${f.date} ${f.depCode} ${f.depTime} → ${f.arrCode} ${f.arrTime}`).join('\n');
+
+  const stayObj = {
+    name: (document.getElementById('stName')?.value || '').trim(),
+    address: (document.getElementById('stAddr')?.value || '').trim(),
+    checkIn: (document.getElementById('stIn')?.value || '').trim(),
+    checkInNote: (document.getElementById('stInNote')?.value || '').trim(),
+    checkOut: (document.getElementById('stOut')?.value || '').trim(),
+    checkOutNote: (document.getElementById('stOutNote')?.value || '').trim()
+  };
+  state.trip.stay = stayObj;
+  state.trip.stayInfo = [stayObj.name, stayObj.address].filter(Boolean).join('\n');
+
   saveState();
   closeModal();
   renderAll();
@@ -3294,25 +3726,19 @@ renderAll();
           this.lastRemoteAt = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
           if (remoteState && remoteState.trip && Array.isArray(remoteState.days)) {
-            const hasUnsyncedLocal = Boolean(pushTimer) || (localRev > lastKnownRemoteRev && lastKnownRemoteRev > 0 && remoteRev > lastKnownRemoteRev);
-            if (hasUnsyncedLocal && payload.updatedByUid !== currentUid) {
-              this.conflictPending = { remoteState, remoteRev, remoteBy: this.lastRemoteBy };
-              lastKnownRemoteRev = Math.max(lastKnownRemoteRev, remoteRev);
-              this.setStatus('conflict', `版本衝突（${this.lastRemoteBy} 已更新 rev ${remoteRev}）`);
-              window.renderSyncBar?.();
-            } else {
-              lastKnownRemoteRev = Math.max(lastKnownRemoteRev, remoteRev);
-              setRoomRev(roomId, lastKnownRemoteRev);
-              if (remoteRev > localRev && payload.updatedByUid !== currentUid) {
-                isApplyingRemote = true;
-                window.applyRemoteState?.(remoteState);
-                isApplyingRemote = false;
-              }
-              lastPushedFingerprint = getSyncFingerprint(remoteState);
-              recordRoomHistory(roomId, remoteRev, remoteState?.trip?.destination || '');
-              this.setStatus('live', `即時同步中 · ${roomId} (rev ${remoteRev})`);
-              window.renderSyncBar?.();
+            // 自動同步模式：直接採用雲端最新版本，不再跳出卡住畫面的「採納雲端 / 覆蓋上傳」
+            this.conflictPending = null;
+            lastKnownRemoteRev = Math.max(lastKnownRemoteRev, remoteRev);
+            setRoomRev(roomId, lastKnownRemoteRev);
+            if (payload.updatedByUid !== currentUid) {
+              isApplyingRemote = true;
+              window.applyRemoteState?.(remoteState);
+              isApplyingRemote = false;
             }
+            lastPushedFingerprint = getSyncFingerprint(remoteState);
+            recordRoomHistory(roomId, remoteRev, remoteState?.trip?.destination || '');
+            this.setStatus('live', `已自動同步 · ${roomId} (rev ${remoteRev})`);
+            window.renderSyncBar?.();
           } else {
             this.setStatus('live', `即時同步中 · ${roomId} (rev ${remoteRev})`);
             window.renderSyncBar?.();
@@ -3381,13 +3807,7 @@ renderAll();
         }
 
         if (remoteRev > lastKnownRemoteRev) {
-          const hasUnsyncedLocal = Boolean(pushTimer) || (localRev > lastKnownRemoteRev && lastKnownRemoteRev > 0);
-          if (hasUnsyncedLocal && payload.updatedByUid !== currentUid) {
-            this.conflictPending = { remoteState, remoteRev, remoteBy: this.lastRemoteBy };
-            this.setStatus('conflict', `版本衝突（${this.lastRemoteBy} 已更新 rev ${remoteRev}）`);
-            window.renderSyncBar?.();
-            return;
-          }
+          this.conflictPending = null;
 
           lastKnownRemoteRev = remoteRev;
           setRoomRev(roomId, remoteRev);
@@ -3511,11 +3931,11 @@ renderAll();
       const oldRoomId = this.roomId;
       const newRoomId = sanitizeRoomId(newRawRoomId);
       if (!newRoomId) {
-        alert('請輸入有效的新房間代碼（小寫英數與連字號）');
+        alert('請輸入有效的新行程代碼（小寫英數與連字號）');
         return;
       }
       if (newRoomId === oldRoomId) {
-        window.showToast?.('新舊房間代碼相同');
+        window.showToast?.('新舊行程代碼相同');
         return;
       }
       await this.initFirebase();
@@ -3634,7 +4054,7 @@ renderAll();
           ? `<button class="arcade-btn pink sm" onclick="window.firebaseSync.acceptConflictRemote()">採納雲端</button>
              <button class="arcade-btn cream sm" onclick="window.firebaseSync.forcePushLocal()">覆蓋上傳</button>`
           : `${showRetry ? `<button class="arcade-btn cream sm" onclick="window.firebaseSync.retryConnect()">重試</button>` : ''}
-             <button class="arcade-btn blue sm" onclick="openRoomModal()">${syncBridge.roomId ? '房間設定' : '建立/加入房間'}</button>`}
+             <button class="arcade-btn blue sm" onclick="openRoomModal()">${syncBridge.roomId ? '行程管理' : '建立/加入行程'}</button>`}
       </div>
     `;
   };
@@ -3655,7 +4075,7 @@ renderAll();
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🔗 COLLAB ROOM (v2.0.9)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🔗 TRIP SYNC (v2.1.0)</strong>
         <button class="arcade-btn sm" onclick="closeModal()">✕</button>
       </div>
       <div class="callout-box">
@@ -3668,15 +4088,15 @@ renderAll();
         </details>
       </div>
       <div class="field">
-        <label>房間代碼（小寫英數與連字號，例如 <code>busan-2027</code>）</label>
+        <label>行程代碼（小寫英數與連字號，例如 <code>busan-2027</code>）</label>
         <div style="display:flex;gap:6px;">
           <input class="input" id="roomCodeInput" value="${esc(currentRoom)}" placeholder="輸入或產生房間碼" />
           <button class="arcade-btn cream sm" type="button" onclick="document.getElementById('roomCodeInput').value = window.firebaseSync.generateRoomCode()">隨機產生</button>
         </div>
       </div>
       <div class="row-2" style="margin-bottom:10px;">
-        <button class="arcade-btn pink" onclick="joinRoomFromModal(false)">加入房間</button>
-        <button class="arcade-btn mint" onclick="joinRoomFromModal(true)">建立並上傳目前行程</button>
+        <button class="arcade-btn pink" onclick="joinRoomFromModal(false)">加入行程</button>
+        <button class="arcade-btn mint" onclick="joinRoomFromModal(true)">建立並同步目前行程</button>
       </div>
       ${inviteUrl ? `
         <div class="field">
@@ -3689,7 +4109,7 @@ renderAll();
         <button class="arcade-btn block" style="margin-top:6px;" onclick="window.firebaseSync.disconnectRoom();closeModal();">中斷連線（切回純本機）</button>
       ` : ''}
       <div style="margin-top:10px;padding-top:10px;border-top:2px dashed #D1D5DB;display:flex;gap:6px;">
-        <button class="arcade-btn cream block" onclick="openRoomManagerModal()">🗂 管理已建房間（清單 / 改名 / 刪除）</button>
+        <button class="arcade-btn cream block" onclick="openRoomManagerModal()">🗂 管理所有行程</button><button class="arcade-btn lilac sm" onclick="closeModal();openBackupModal();">JSON 備份</button>
       </div>
     `);
   };
@@ -3703,7 +4123,7 @@ renderAll();
     const hist = syncBridge.getHistory();
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🗂 ROOM MANAGER (v2.0.9)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🗂 TRIP MANAGER (v2.1.0)</strong>
         <button class="arcade-btn sm" onclick="openRoomModal()">← 返回</button>
       </div>
       <div class="callout-box">
@@ -3711,7 +4131,7 @@ renderAll();
         <div style="font-size:11px;opacity:0.8;margin-top:2px;">提示：Firestore 預設不支援前端直接列出全集合，此清單為本機已建立/連線過的房間紀錄（可手動補入或切換）。</div>
       </div>
       <div class="field">
-        <label>手動補登既有房間代碼（例如 okinawa-2026）</label>
+        <label>手動補登既有行程代碼（例如 okinawa-2026）</label>
         <div style="display:flex;gap:6px;">
           <input class="input" id="manualHistoryRoomInput" placeholder="輸入既有房間 ID" />
           <button class="arcade-btn blue sm" onclick="addManualRoomHistory()">加入清單</button>
@@ -3721,13 +4141,13 @@ renderAll();
         <div class="field">
           <label>重新命名 / 遷移目前房間（複製到新房名並切換）</label>
           <div style="display:flex;gap:6px;">
-            <input class="input" id="renameRoomInput" placeholder="輸入新房間代碼，例如 202612-okinawa-v2" />
+            <input class="input" id="renameRoomInput" placeholder="輸入新行程代碼，例如 202612-okinawa-v2" />
             <button class="arcade-btn cream sm" onclick="renameRoomFromModal()">改名遷移</button>
           </div>
         </div>
       ` : ''}
       <div style="margin-top:10px;">
-        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">房間清單（${hist.length}）</div>
+        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">我的行程清單（${hist.length}）</div>
         ${hist.length === 0
           ? '<div class="callout-box" style="text-align:center;">尚無房間紀錄，可於上方手動補登或建立房間。</div>'
           : hist.map(h => `
@@ -3753,7 +4173,7 @@ renderAll();
     const raw = document.getElementById('manualHistoryRoomInput')?.value || '';
     const clean = sanitizeRoomId(raw);
     if (!clean) {
-      alert('請輸入有效的房間代碼');
+      alert('請輸入有效的行程代碼');
       return;
     }
     recordRoomHistory(clean, 0, '');
@@ -3769,7 +4189,7 @@ renderAll();
   window.renameRoomFromModal = async function() {
     const newCode = document.getElementById('renameRoomInput')?.value || '';
     if (!newCode.trim()) {
-      alert('請先輸入新的房間代碼');
+      alert('請先輸入新的行程代碼');
       return;
     }
     closeModal();
@@ -3779,7 +4199,7 @@ renderAll();
   window.joinRoomFromModal = async function(createIfMissing) {
     const code = document.getElementById('roomCodeInput')?.value || '';
     if (!code.trim()) {
-      alert('請先輸入或產生房間代碼');
+      alert('請先輸入或產生行程代碼');
       return;
     }
     closeModal();
