@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>旅遊街機 | TRAVEL ARCADE v2.1.0</title>
+<title>旅遊街機 | TRAVEL ARCADE v2.1.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -753,7 +753,7 @@
   .sync-dot.local { background: #60A5FA; }
 
 
-  /* Boarding Pass Flight & Stay Cards (v2.1.0) */
+  /* Boarding Pass Flight & Stay Cards (v2.1.1) */
   .flight-card-bp {
     background: var(--white);
     border: 2.5px solid var(--ink);
@@ -882,6 +882,35 @@
     margin-top: 3px;
   }
 
+
+  .preset-chip-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .preset-chip {
+    flex-shrink: 0;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 9px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .preset-chip:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
+  .flight-parse-box {
+    background: #EFF6FF;
+    border: 2px dashed #3B82F6;
+    border-radius: 12px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+  }
+
   .badge-auto {
     display: inline-block;
     background: var(--mint);
@@ -901,7 +930,7 @@
       <div class="joy-icon">♥</div>
       <div class="brand-titles">
         <h1 class="pixel-font" id="topArcadeTitle">TRAVEL ARCADE</h1>
-        <span id="topTripSub">v2.1.0 · 雲端存檔版</span>
+        <span id="topTripSub">v2.1.1 · 雲端存檔版</span>
       </div>
     </div>
     <div class="top-actions">
@@ -1428,6 +1457,70 @@ function switchTab(tab) {
 }
 
 
+
+function quickFillModalFlight(noInputId, timeInputId) {
+  const raw = (document.getElementById(noInputId)?.value || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!raw) {
+    showToast('請先輸入航班號碼，如 HX253');
+    return;
+  }
+  const p = FLIGHT_PRESETS[raw];
+  if (!p) {
+    showToast(`內建清單暫無 ${raw}，請手動填寫時間`);
+    return;
+  }
+  document.getElementById(noInputId).value = p.flightNo;
+  const tEl = document.getElementById(timeInputId);
+  if (tEl && p.depTime) tEl.value = p.depTime;
+  showToast(`已帶入 ${p.airline} ${p.flightNo}（${p.depTime}）`);
+}
+
+function buildFlightsFromQuickInputs(f1NoRaw, f2NoRaw, startDate, startTime, endDate, endTime, daysCount) {
+  const mk = (raw, dir, label, date, fallbackDepTime) => {
+    const code = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (!code) return null;
+    const p = FLIGHT_PRESETS[code];
+    if (p) {
+      return {
+        direction: dir,
+        label,
+        airline: p.airline,
+        flightNo: p.flightNo,
+        depTime: fallbackDepTime || p.depTime,
+        arrTime: p.arrTime,
+        depCode: p.depCode,
+        arrCode: p.arrCode,
+        depName: p.depName,
+        arrName: p.arrName,
+        duration: p.duration,
+        meal: p.meal || '',
+        date: date || '',
+        note: ''
+      };
+    }
+    return {
+      direction: dir,
+      label,
+      airline: '',
+      flightNo: code,
+      depTime: fallbackDepTime || '',
+      arrTime: '',
+      depCode: '',
+      arrCode: '',
+      depName: '',
+      arrName: '',
+      duration: '',
+      meal: '',
+      date: date || '',
+      note: ''
+    };
+  };
+  return [
+    mk(f1NoRaw, '去程', '去程航班 · Day 1', startDate, startTime),
+    mk(f2NoRaw, '回程', `回程航班 · Day ${daysCount}`, endDate, endTime)
+  ].filter(Boolean);
+}
+
 function openNewTripModal() {
   const today = new Date();
   const s = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14);
@@ -1449,12 +1542,38 @@ function openNewTripModal() {
     </div>
     <div class="row-2">
       <div class="field">
+        <label>去程航班（選填，可自動帶入）</label>
+        <div style="display:flex;gap:4px;">
+          <input class="input" id="ntF1No" placeholder="如 HX253" />
+          <button class="arcade-btn mint sm" type="button" onclick="quickFillModalFlight('ntF1No','ntStartTime')">帶入</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>回程航班（選填，可自動帶入）</label>
+        <div style="display:flex;gap:4px;">
+          <input class="input" id="ntF2No" placeholder="如 HX262" />
+          <button class="arcade-btn mint sm" type="button" onclick="quickFillModalFlight('ntF2No','ntEndTime')">帶入</button>
+        </div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field">
         <label>出發日期</label>
         <input class="input" type="date" id="ntStart" value="${fmt(s)}" />
       </div>
       <div class="field">
         <label>回程日期</label>
         <input class="input" type="date" id="ntEnd" value="${fmt(e)}" />
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>出發時間（同步倒數）</label>
+        <input class="input" type="time" id="ntStartTime" value="09:00" />
+      </div>
+      <div class="field">
+        <label>回程時間（同步倒數）</label>
+        <input class="input" type="time" id="ntEndTime" value="18:00" />
       </div>
     </div>
     <div class="field">
@@ -1485,8 +1604,19 @@ async function createNewTripFromModal() {
   const next = getBlankState();
   next.trip.destination = dest;
   next.trip.arcadeTitle = preset ? preset.enTitle : `${dest.toUpperCase()} TRAVEL ARCADE`;
+  const ntStartTime = (document.getElementById('ntStartTime')?.value || '09:00').trim();
+  const ntEndTime = (document.getElementById('ntEndTime')?.value || '18:00').trim();
+  const ntF1 = (document.getElementById('ntF1No')?.value || '').trim();
+  const ntF2 = (document.getElementById('ntF2No')?.value || '').trim();
   next.trip.startDate = startStr;
+  next.trip.startTime = ntStartTime;
   next.trip.endDate = endStr;
+  next.trip.endTime = ntEndTime;
+  const quickFlights = buildFlightsFromQuickInputs(ntF1, ntF2, startStr, ntStartTime, endStr, ntEndTime, daysCount);
+  if (quickFlights.length > 0) {
+    next.trip.flights = quickFlights;
+    next.trip.flightInfo = quickFlights.map(f => `${f.flightNo} ${f.date} ${f.depCode} ${f.depTime} → ${f.arrCode} ${f.arrTime}`).join('\n');
+  }
   if (preset) {
     next.trip.timezone = preset.timezone;
     next.trip.utcOffset = preset.utcOffset;
@@ -1785,7 +1915,7 @@ async function fetchLiveExchangeRate() {
 function renderAll() {
   document.getElementById('topArcadeTitle').textContent = state.trip.arcadeTitle || 'TRAVEL ARCADE';
   const totalDays = state.days.length;
-  document.getElementById('topTripSub').textContent = `v2.1.0 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
+  document.getElementById('topTripSub').textContent = `v2.1.1 · ${state.trip.destination || '未設定'} · ${totalDays}天 · ${state.trip.currencyCode}`;
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
@@ -2715,6 +2845,23 @@ function openSettingsModal() {
 
     <div class="row-2">
       <div class="field">
+        <label>去程航班（儲存會覆蓋航班卡）</label>
+        <div style="display:flex;gap:4px;">
+          <input class="input" id="setF1No" value="${esc((getFlightList()[0]?.flightNo) || '')}" placeholder="如 HX253" />
+          <button class="arcade-btn mint sm" type="button" onclick="quickFillModalFlight('setF1No','setStartTime')">帶入</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>回程航班（儲存會覆蓋航班卡）</label>
+        <div style="display:flex;gap:4px;">
+          <input class="input" id="setF2No" value="${esc((getFlightList()[1]?.flightNo) || '')}" placeholder="如 HX262" />
+          <button class="arcade-btn mint sm" type="button" onclick="quickFillModalFlight('setF2No','setEndTime')">帶入</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
         <label>出發時間</label>
         <input class="input" type="time" id="setStartTime" value="${esc(state.trip.startTime || '00:00')}" />
       </div>
@@ -2847,6 +2994,13 @@ function saveTripSettings() {
   state.trip.startTime = startTimeVal;
   state.trip.endDate = endStr;
   state.trip.endTime = endTimeVal;
+  const sf1 = (document.getElementById('setF1No')?.value || '').trim();
+  const sf2 = (document.getElementById('setF2No')?.value || '').trim();
+  const setFlights = buildFlightsFromQuickInputs(sf1, sf2, startStr, startTimeVal, endStr, endTimeVal, newDaysCount);
+  if (setFlights.length > 0) {
+    state.trip.flights = setFlights;
+    state.trip.flightInfo = setFlights.map(f => `${f.flightNo} ${f.date} ${f.depCode} ${f.depTime} → ${f.arrCode} ${f.arrTime}`).join('\n');
+  }
   state.trip.timezone = document.getElementById('setTz').value;
   state.trip.currencyCode = (document.getElementById('setCurrCode').value.trim() || 'TWD').toUpperCase();
   state.trip.currencySymbol = document.getElementById('setCurrSym').value || '$';
@@ -2878,7 +3032,7 @@ function openBackupModal() {
 
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.1.0)</strong>
+      <strong class="pixel-font" style="font-size:14px;">☁ 雲端 JSON 同步 (v2.1.1)</strong>
       <button class="arcade-btn sm" onclick="closeModal()">✕ 關閉</button>
     </div>
 
@@ -2960,6 +3114,68 @@ function importTripJson(event) {
   reader.readAsText(file);
 }
 
+
+function parseFlightTextToFields(rawText, prefix) {
+  const txt = String(rawText || '').trim();
+  if (!txt) {
+    showToast('請先貼上訂票信或航班文字');
+    return;
+  }
+  const upper = txt.toUpperCase();
+  // Match flight number like HX253, BR194, CI936, MM922, JX800
+  const fnoMatch = upper.match(/\b([A-Z]{2}\s?\d{2,4})\b/);
+  const fno = fnoMatch ? fnoMatch[1].replace(/\s+/g, '') : '';
+  const times = [...txt.matchAll(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g)].map(m => `${m[1].padStart(2,'0')}:${m[2]}`);
+  const dateMatch = txt.match(/(\d{4}[-\/]\d{1,2}[-\/]\d{1,2})/) || txt.match(/\b(\d{1,2}\/\d{1,2})\b/);
+  const codes = [...upper.matchAll(/\b(TPE|TSA|KHH|RMQ|HKG|MFM|NRT|HND|KIX|OKA|CTS|FUK|ICN|GMP|PUS|CJU|BKK|SIN|ZRH|MUC|FRA|CDG|LHR)(?:\s*T\d)?\b/g)].map(m => m[0].replace(/\s+/g, ' '));
+
+  if (fno) {
+    const elNo = document.getElementById(prefix + 'No');
+    if (elNo) elNo.value = fno;
+    if (FLIGHT_PRESETS[fno]) {
+      lookupFlightPreset(prefix);
+    }
+  }
+  if (times.length >= 1) {
+    const elDep = document.getElementById(prefix + 'DepTime');
+    if (elDep) elDep.value = times[0];
+  }
+  if (times.length >= 2) {
+    const elArr = document.getElementById(prefix + 'ArrTime');
+    if (elArr) elArr.value = times[1];
+  }
+  if (dateMatch) {
+    const elDate = document.getElementById(prefix + 'Date');
+    if (elDate) {
+      let dStr = dateMatch[1].replace(/\//g, '-');
+      const parts = dStr.split('-');
+      if (parts.length === 3) dStr = `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
+      elDate.value = dStr;
+    }
+  }
+  if (codes.length >= 1) {
+    const elDC = document.getElementById(prefix + 'DepCode');
+    if (elDC) elDC.value = codes[0];
+  }
+  if (codes.length >= 2) {
+    const elAC = document.getElementById(prefix + 'ArrCode');
+    if (elAC) elAC.value = codes[1];
+  }
+  showToast(`已解析${fno ? ' ' + fno : ''}${times.length ? ' 時間 ' + times.slice(0,2).join('→') : ''}！`);
+}
+
+function applyPresetChip(prefix, code) {
+  const el = document.getElementById(prefix + 'No');
+  if (el) el.value = code;
+  lookupFlightPreset(prefix);
+}
+
+function buildFlightPresetChipsHtml(prefix) {
+  return `<div class="preset-chip-row">${Object.keys(FLIGHT_PRESETS).map(k =>
+    `<button type="button" class="preset-chip" onclick="applyPresetChip('${prefix}','${k}')">${k}</button>`
+  ).join('')}</div>`;
+}
+
 function lookupFlightPreset(prefix) {
   const raw = (document.getElementById(prefix + 'No')?.value || '').trim().toUpperCase().replace(/\s+/g, '');
   if (!raw) {
@@ -2994,12 +3210,20 @@ function openFlightStayModal() {
   const renderFlightForm = (prefix, f, title) => `
     <div style="background:var(--white);border:2px solid var(--ink);border-radius:14px;padding:10px;margin-bottom:10px;">
       <div style="font-size:12px;font-weight:900;margin-bottom:6px;">${title}</div>
+      <div class="flight-parse-box">
+        <div style="font-size:11px;font-weight:900;margin-bottom:4px;">📋 貼上訂票信／行程文字一鍵解析</div>
+        <div style="display:flex;gap:6px;">
+          <input class="input" id="${prefix}Paste" placeholder="例：HX253 2026/12/31 TPE T2 11:45 → HKG T1 13:55" />
+          <button class="arcade-btn blue sm" type="button" onclick="parseFlightTextToFields(document.getElementById('${prefix}Paste').value, '${prefix}')">解析</button>
+        </div>
+      </div>
       <div class="field">
-        <label>航班號碼（輸入後點「自動帶入」，支援 HX253/HX262/CI933/CI936/BR194/BR193/MM922/MM923/BR198/BR197/JX800/JX801）</label>
+        <label>航班號碼（點選快捷或手動輸入，未收錄航班可直接填寫）</label>
         <div style="display:flex;gap:6px;">
           <input class="input" list="flightPresetList" id="${prefix}No" value="${esc(f.flightNo)}" placeholder="例如 HX253" />
           <button class="arcade-btn mint sm" type="button" onclick="lookupFlightPreset('${prefix}')">自動帶入</button>
         </div>
+        ${buildFlightPresetChipsHtml(prefix)}
       </div>
       <div class="row-2">
         <div class="field"><label>航空公司</label><input class="input" id="${prefix}Airline" value="${esc(f.airline)}" placeholder="香港航空" /></div>
@@ -4053,8 +4277,7 @@ renderAll();
         ${hasConflict
           ? `<button class="arcade-btn pink sm" onclick="window.firebaseSync.acceptConflictRemote()">採納雲端</button>
              <button class="arcade-btn cream sm" onclick="window.firebaseSync.forcePushLocal()">覆蓋上傳</button>`
-          : `${showRetry ? `<button class="arcade-btn cream sm" onclick="window.firebaseSync.retryConnect()">重試</button>` : ''}
-             <button class="arcade-btn blue sm" onclick="openRoomModal()">${syncBridge.roomId ? '行程管理' : '建立/加入行程'}</button>`}
+          : `${showRetry ? `<button class="arcade-btn cream sm" onclick="window.firebaseSync.retryConnect()">重試</button>` : ''}`}
       </div>
     `;
   };
@@ -4075,7 +4298,7 @@ renderAll();
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🔗 TRIP SYNC (v2.1.0)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🔗 TRIP SYNC (v2.1.1)</strong>
         <button class="arcade-btn sm" onclick="closeModal()">✕</button>
       </div>
       <div class="callout-box">
@@ -4123,7 +4346,7 @@ renderAll();
     const hist = syncBridge.getHistory();
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong class="pixel-font" style="font-size:14px;">🗂 TRIP MANAGER (v2.1.0)</strong>
+        <strong class="pixel-font" style="font-size:14px;">🗂 TRIP MANAGER (v2.1.1)</strong>
         <button class="arcade-btn sm" onclick="openRoomModal()">← 返回</button>
       </div>
       <div class="callout-box">
